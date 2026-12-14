@@ -1,0 +1,602 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440">
+<defs>
+<marker id="ah-ink" viewBox="0 0 12 12" refX="10.2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="#1f2733"/></marker>
+<marker id="ah-blue" viewBox="0 0 12 12" refX="10.2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="#3f74a8"/></marker>
+<marker id="ah-orange" viewBox="0 0 12 12" refX="10.2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="#e08a2e"/></marker>
+<marker id="ah-purple" viewBox="0 0 12 12" refX="10.2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="#7a6bb0"/></marker>
+<marker id="ah-green" viewBox="0 0 12 12" refX="10.2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="#3f8a5c"/></marker>
+<marker id="ah-gray" viewBox="0 0 12 12" refX="10.2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="#9aa6b2"/></marker>
+<marker id="ah-ink2" viewBox="0 0 12 12" refX="10.2" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 11 6 L 1 11 z" fill="#55636f"/></marker>
+</defs>
+<rect x="0" y="0" width="2560" height="1440" fill="#ffffff" stroke="none" stroke-width="2" rx="0"/>
+<rect x="0" y="0" width="2560" height="110" fill="#f4f8fc" stroke="none" stroke-width="2" rx="0"/>
+<line x1="0" y1="110" x2="2560" y2="110" stroke="#dbe4ee" stroke-width="1.5" stroke-linecap="butt"/>
+<rect x="56" y="22" width="9" height="58" fill="#e08a2e" stroke="none" stroke-width="2" rx="4"/>
+<text x="80" y="54" font-size="35" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">双相机高光谱展开重建网络 · 总体结构</text>
+<text x="81" y="86" font-size="17.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">演示文稿1 最终方案  ｜  成像模型 → K 个展开阶段（D<tspan dy="3.85" font-size="11.9">R</tspan><tspan dy="-3.85" font-size="17.5"></tspan> → D<tspan dy="3.85" font-size="11.9">C</tspan><tspan dy="-3.85" font-size="17.5"></tspan> → 先验 P）→ DST / SFHCA 先验网络 → 重建输出</text>
+<rect x="2392.74" y="32" width="119.26" height="28" fill="#ffffff" stroke="#d5dfe9" stroke-width="1.5" rx="14"/>
+<text x="2452.37" y="51" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">μ<tspan dy="2.97" font-size="9.18">1</tspan><tspan dy="-2.97" font-size="13.5"></tspan> μ<tspan dy="2.97" font-size="9.18">2</tspan><tspan dy="-2.97" font-size="13.5"></tspan> β 逐阶段</text>
+<rect x="2234.24" y="32" width="149.5" height="28" fill="#ffffff" stroke="#d5dfe9" stroke-width="1.5" rx="14"/>
+<text x="2308.99" y="51" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">注意力 C×C = 28×28</text>
+<rect x="2150.8" y="32" width="74.44" height="28" fill="#ffffff" stroke="#d5dfe9" stroke-width="1.5" rx="14"/>
+<text x="2188.02" y="51" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">DST × N</text>
+<rect x="1928.04" y="32" width="213.76" height="28" fill="#ffffff" stroke="#d5dfe9" stroke-width="1.5" rx="14"/>
+<text x="2034.92" y="51" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">K = 3（代码默认）/ 9（论文）</text>
+<rect x="48" y="122" width="430" height="324" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<rect x="64" y="136" width="28" height="28" fill="#3f74a8" stroke="none" stroke-width="2" rx="8" opacity="0.15"/>
+<text x="78" y="157" font-size="16" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f74a8" text-anchor="middle" font-weight="700">①</text>
+<text x="102" y="157" font-size="20" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">输入与成像模型</text>
+<text x="66" y="180" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">DCCHI 双相机（沿用 DTDU §2）</text>
+<rect x="66" y="192" width="68" height="50" fill="#dce9f6" stroke="#a9c3dc" stroke-width="1" rx="3"/>
+<rect x="70" y="188" width="68" height="50" fill="#dce9f6" stroke="#a9c3dc" stroke-width="1" rx="3"/>
+<rect x="74" y="184" width="68" height="50" fill="#c7dbef" stroke="#a9c3dc" stroke-width="1" rx="3"/>
+<rect x="62" y="188" width="68" height="50" fill="#b7d2ea" stroke="#3f74a8" stroke-width="1.5" rx="3"/>
+<line x1="84.6667" y1="188" x2="84.6667" y2="238" stroke="#8fb0cd" stroke-width="1" stroke-linecap="butt"/>
+<line x1="107.333" y1="188" x2="107.333" y2="238" stroke="#8fb0cd" stroke-width="1" stroke-linecap="butt"/>
+<text x="96" y="216" font-size="15" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#ffffff" text-anchor="middle" font-weight="700" font-style="italic">X</text>
+<path d="M 138 208 L 158 208" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="158" y="190" width="64" height="36" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="190" y="206" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊙ M</text>
+<text x="190" y="219" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">H×W</text>
+<path d="M 222 208 L 234 208" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="234" y="190" width="62" height="36" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="265" y="206" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">色散 d</text>
+<text x="265" y="219" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">d = 2 / 1</text>
+<path d="M 296 208 L 308 208" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="308" y="190" width="62" height="36" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="339" y="206" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Σ<tspan dy="2.64" font-size="8.16">c</tspan><tspan dy="-2.64" font-size="12"></tspan></text>
+<text x="339" y="219" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">积分</text>
+<path d="M 370 208 L 382 208" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="382" y="190" width="78" height="36" fill="#e9f1f9" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="421" y="206" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">y<tspan dy="2.64" font-size="8.16">c</tspan><tspan dy="-2.64" font-size="12"></tspan></text>
+<text x="421" y="219" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">256×310</text>
+<line x1="138" y1="232" x2="150" y2="232" stroke="#3f74a8" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="150" y1="232" x2="150" y2="302" stroke="#3f74a8" stroke-width="1.8" stroke-linecap="butt"/>
+<path d="M 150 302 L 162 302" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="162" y="284" width="118" height="36" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="221" y="300" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">S<tspan dy="2.64" font-size="8.16">r</tspan><tspan dy="-2.64" font-size="12"></tspan><tspan dy="-5.04" font-size="8.16">T</tspan><tspan dy="5.04" font-size="12"></tspan></text>
+<text x="221" y="313" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">C×3 光谱响应</text>
+<path d="M 280 302 L 292 302" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="292" y="284" width="170" height="36" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="377" y="300" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊗ I<tspan dy="2.64" font-size="8.16">HW</tspan><tspan dy="-2.64" font-size="12"></tspan>  →  y<tspan dy="2.64" font-size="8.16">r</tspan><tspan dy="-2.64" font-size="12"></tspan></text>
+<text x="377" y="313" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">3HW = 196,608</text>
+<text x="62" y="338" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">X ∈ ℝ<tspan dy="-5.25" font-size="8.5">H×W×C</tspan><tspan dy="5.25" font-size="12.5"></tspan> ；  y<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan> = Φ<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan>x + n<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan> ,  y<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan> = Φ<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan>x + n<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan></text>
+<text x="62" y="362" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">Φ<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan> = S<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan><tspan dy="-5.25" font-size="8.5">T</tspan><tspan dy="5.25" font-size="12.5"></tspan> ⊗ I<tspan dy="2.75" font-size="8.5">HW</tspan><tspan dy="-2.75" font-size="12.5"></tspan> ,   Φ<tspan dy="2.75" font-size="8.5">s</tspan><tspan dy="-2.75" font-size="12.5"></tspan> = diag(Φ<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan>Φ<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan><tspan dy="-5.25" font-size="8.5">T</tspan><tspan dy="5.25" font-size="12.5"></tspan>)</text>
+<text x="62" y="388" font-size="12.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="start" font-weight="400">ΦΦ<tspan dy="-5.25" font-size="8.5">T</tspan><tspan dy="5.25" font-size="12.5"></tspan> 非对角（交叉块 ≠ 0 + 3×3 块对角）</text>
+<text x="62" y="410" font-size="12.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">⇒ 数据项不能直接求逆，须引入 x<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan> 解耦</text>
+<rect x="492" y="122" width="270" height="324" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<rect x="508" y="136" width="28" height="28" fill="#3f74a8" stroke="none" stroke-width="2" rx="8" opacity="0.15"/>
+<text x="522" y="157" font-size="16" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f74a8" text-anchor="middle" font-weight="700">②</text>
+<text x="546" y="157" font-size="20" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">初始化 + PE</text>
+<text x="510" y="180" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">InitialNet（沿用 DTDU）</text>
+<rect x="508" y="194" width="238" height="44" fill="#ffffff" stroke="#3f74a8" stroke-width="1.4" rx="8"/>
+<text x="627" y="213" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="middle" font-weight="400" font-style="italic">Concat[ shift(y<tspan dy="2.53" font-size="7.82">c</tspan><tspan dy="-2.53" font-size="11.5"></tspan>) , Φ<tspan dy="2.53" font-size="7.82">c</tspan><tspan dy="-2.53" font-size="11.5"></tspan> ,</text>
+<text x="627" y="230" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="middle" font-weight="400" font-style="italic">pad(y<tspan dy="2.53" font-size="7.82">r</tspan><tspan dy="-2.53" font-size="11.5"></tspan>) ]  =  59 通道</text>
+<path d="M 627 238 L 627 252" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="508" y="252" width="238" height="32" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="627" y="272.5" font-size="12.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Conv 1×1（59 → C）</text>
+<path d="M 627 284 L 627 296" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="508" y="296" width="238" height="30" fill="#e9f1f9" stroke="#3f74a8" stroke-width="1.4" rx="8"/>
+<text x="627" y="316" font-size="12.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">融合特征 F<tspan dy="2.75" font-size="8.5">0</tspan><tspan dy="-2.75" font-size="12.5"></tspan>（C = 28）</text>
+<line x1="627" y1="326" x2="627" y2="340" stroke="#3f74a8" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="562" y1="340" x2="690" y2="340" stroke="#3f74a8" stroke-width="1.8" stroke-linecap="butt"/>
+<path d="M 562 340 L 562 352" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<path d="M 690 340 L 690 352" fill="none" stroke="#3f74a8" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-blue)"/>
+<rect x="498" y="352" width="128" height="50" fill="#ffffff" stroke="#3f74a8" stroke-width="1.4" rx="8"/>
+<text x="562" y="372" font-size="10.8" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="middle" font-weight="400" font-style="italic">z<tspan dy="2.376" font-size="7.344">0</tspan><tspan dy="-2.376" font-size="10.8"></tspan> → shift_back</text>
+<text x="562" y="390" font-size="10.2" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">得 x<tspan dy="2.244" font-size="6.936">0</tspan><tspan dy="-2.244" font-size="10.2"></tspan>（C×H×W）</text>
+<rect x="634" y="352" width="118" height="50" fill="#f0edf8" stroke="#7a6bb0" stroke-width="1.4" rx="8" stroke-dasharray="4 3"/>
+<text x="693" y="368" font-size="9.2" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">PE：1×1 → 3×3↓2</text>
+<text x="693" y="381" font-size="9.2" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">→ GAP → 1×1×3</text>
+<text x="693" y="394" font-size="9.2" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">→ Softplus</text>
+<path d="M 752 377 L 776 377" fill="none" stroke="#7a6bb0" stroke-width="1.8" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-purple)"/>
+<text x="627" y="422" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="middle" font-weight="400">PE 与 InitialNet 共享同一融合特征</text>
+<text x="627" y="438" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="middle" font-weight="400">输出 3K 个正标量（每阶段 3 个）</text>
+<rect x="776" y="122" width="1450" height="324" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<rect x="792" y="136" width="28" height="28" fill="#e08a2e" stroke="none" stroke-width="2" rx="8" opacity="0.15"/>
+<text x="806" y="157" font-size="16" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="middle" font-weight="700">③</text>
+<text x="830" y="157" font-size="20" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">K 个展开阶段：数据项 → 先验项</text>
+<text x="794" y="180" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">每阶段 D<tspan dy="2.97" font-size="9.18">R</tspan><tspan dy="-2.97" font-size="13.5"></tspan> → D<tspan dy="2.97" font-size="9.18">C</tspan><tspan dy="-2.97" font-size="13.5"></tspan> → P；K = 3（代码 num_iterations 默认）/ 9（DTDU 论文实验）</text>
+<rect x="1798" y="136" width="277.46" height="24" fill="#f0edf8" stroke="#7a6bb0" stroke-width="1.3" rx="12" stroke-dasharray="4 3"/>
+<text x="1936.73" y="152.14" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7a6bb0" text-anchor="middle" font-weight="400">PE 输出：μ<tspan dy="2.53" font-size="7.82">1</tspan><tspan dy="-2.53" font-size="11.5"></tspan><tspan dy="-4.83" font-size="7.82">k</tspan><tspan dy="4.83" font-size="11.5"></tspan> , μ<tspan dy="2.53" font-size="7.82">2</tspan><tspan dy="-2.53" font-size="11.5"></tspan><tspan dy="-4.83" font-size="7.82">k</tspan><tspan dy="4.83" font-size="11.5"></tspan> , β<tspan dy="-4.83" font-size="7.82">k</tspan><tspan dy="4.83" font-size="11.5"></tspan>（每阶段一组，共 K 组）</text>
+<text x="2204" y="152" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7a6bb0" text-anchor="end" font-weight="400">紫虚线 = 参数流</text>
+<rect x="792" y="196" width="1420" height="236" fill="#ffffff" stroke="#c9d3de" stroke-width="1.5" rx="12" stroke-dasharray="7 5"/>
+<text x="2196" y="416" font-size="18" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="end" font-weight="700">×K</text>
+<line x1="812" y1="212" x2="2088" y2="212" stroke="#7a6bb0" stroke-width="1.4" stroke-linecap="butt" stroke-dasharray="5 4"/>
+<path d="M 838 212 L 838 230" fill="none" stroke="#7a6bb0" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ah-purple)"/>
+<path d="M 1386 212 L 1386 230" fill="none" stroke="#7a6bb0" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ah-purple)"/>
+<path d="M 1888 212 L 1888 230" fill="none" stroke="#7a6bb0" stroke-width="1.4" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ah-purple)"/>
+<text x="846" y="226" font-size="10" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#7a6bb0" text-anchor="start" font-weight="400" font-style="italic">μ<tspan dy="2.2" font-size="6.8">1</tspan><tspan dy="-2.2" font-size="10"></tspan><tspan dy="-4.2" font-size="6.8">k</tspan><tspan dy="4.2" font-size="10"></tspan></text>
+<text x="1394" y="226" font-size="10" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#55636f" text-anchor="start" font-weight="400" font-style="italic">z<tspan dy="2.2" font-size="6.8">k−1</tspan><tspan dy="-2.2" font-size="10"></tspan></text>
+<text x="1896" y="226" font-size="10" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#55636f" text-anchor="start" font-weight="400" font-style="italic">y<tspan dy="2.2" font-size="6.8">r</tspan><tspan dy="-2.2" font-size="10"></tspan> , β<tspan dy="-4.2" font-size="6.8">k</tspan><tspan dy="4.2" font-size="10"></tspan></text>
+<rect x="812" y="230" width="372" height="132" fill="#ffffff" stroke="#3f74a8" stroke-width="2.2" rx="12"/>
+<rect x="812" y="230" width="372" height="28" fill="#3f74a8" stroke="none" stroke-width="2" rx="12" opacity="0.14"/>
+<text x="826" y="250" font-size="16" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="700" font-style="italic">D<tspan dy="3.52" font-size="10.88">R</tspan><tspan dy="-3.52" font-size="16"></tspan></text>
+<text x="884" y="250" font-size="14" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">RGB 数据项</text>
+<text x="1170" y="250" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f74a8" text-anchor="end" font-weight="400">闭式解（3×3 逆）</text>
+<text x="826" y="276" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">无可学习卷积，只有 μ<tspan dy="2.42" font-size="7.48">1</tspan><tspan dy="-2.42" font-size="11"></tspan><tspan dy="-4.62" font-size="7.48">k</tspan><tspan dy="4.62" font-size="11"></tspan></text>
+<text x="826" y="292" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">把 3HW×3HW 的逆降为 3×3</text>
+<text x="826" y="314" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">x<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan><tspan dy="-4.41" font-size="7.14">k</tspan><tspan dy="4.41" font-size="10.5"></tspan> = Ẋ<tspan dy="2.31" font-size="7.14">k−1</tspan><tspan dy="-2.31" font-size="10.5"></tspan> + Y<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan>S<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan><tspan dy="-4.41" font-size="7.14">T</tspan><tspan dy="4.41" font-size="10.5"></tspan>/μ<tspan dy="2.31" font-size="7.14">1</tspan><tspan dy="-2.31" font-size="10.5"></tspan> − (Y<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan>S<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan><tspan dy="-4.41" font-size="7.14">T</tspan><tspan dy="4.41" font-size="10.5"></tspan></text>
+<text x="826" y="330" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">      + μ<tspan dy="2.31" font-size="7.14">1</tspan><tspan dy="-2.31" font-size="10.5"></tspan>Ẋ<tspan dy="2.31" font-size="7.14">k−1</tspan><tspan dy="-2.31" font-size="10.5"></tspan>) S<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan>(S<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan><tspan dy="-4.41" font-size="7.14">T</tspan><tspan dy="4.41" font-size="10.5"></tspan>S<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan>+μ<tspan dy="2.31" font-size="7.14">1</tspan><tspan dy="-2.31" font-size="10.5"></tspan>I)<tspan dy="-4.41" font-size="7.14">−1</tspan><tspan dy="4.41" font-size="10.5"></tspan>S<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan><tspan dy="-4.41" font-size="7.14">T</tspan><tspan dy="4.41" font-size="10.5"></tspan>/μ<tspan dy="2.31" font-size="7.14">1</tspan><tspan dy="-2.31" font-size="10.5"></tspan></text>
+<rect x="1200" y="230" width="372" height="132" fill="#ffffff" stroke="#3f74a8" stroke-width="2.2" rx="12"/>
+<rect x="1200" y="230" width="372" height="28" fill="#3f74a8" stroke="none" stroke-width="2" rx="12" opacity="0.14"/>
+<text x="1214" y="250" font-size="16" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="700" font-style="italic">D<tspan dy="3.52" font-size="10.88">C</tspan><tspan dy="-3.52" font-size="16"></tspan></text>
+<text x="1272" y="250" font-size="14" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">CASSI 数据项</text>
+<text x="1558" y="250" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f74a8" text-anchor="end" font-weight="400">逐元素除法</text>
+<text x="1214" y="276" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">Φ<tspan dy="2.42" font-size="7.48">c</tspan><tspan dy="-2.42" font-size="11"></tspan>Φ<tspan dy="2.42" font-size="7.48">c</tspan><tspan dy="-2.42" font-size="11"></tspan><tspan dy="-4.62" font-size="7.48">T</tspan><tspan dy="4.62" font-size="11"></tspan> 对角 ⇒ 只需 Φ<tspan dy="2.42" font-size="7.48">s</tspan><tspan dy="-2.42" font-size="11"></tspan> 的逐元素倒数</text>
+<text x="1214" y="292" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">两路融合 + 一次残差修正</text>
+<text x="1214" y="314" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">x<tspan dy="2.31" font-size="7.14">k</tspan><tspan dy="-2.31" font-size="10.5"></tspan> = (μ<tspan dy="2.31" font-size="7.14">1</tspan><tspan dy="-2.31" font-size="10.5"></tspan>x<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan><tspan dy="-4.41" font-size="7.14">k</tspan><tspan dy="4.41" font-size="10.5"></tspan>+μ<tspan dy="2.31" font-size="7.14">2</tspan><tspan dy="-2.31" font-size="10.5"></tspan>z<tspan dy="2.31" font-size="7.14">k−1</tspan><tspan dy="-2.31" font-size="10.5"></tspan>)/μ + A<tspan dy="-4.41" font-size="7.14">T</tspan><tspan dy="4.41" font-size="10.5"></tspan>[ (μ y<tspan dy="2.31" font-size="7.14">c</tspan><tspan dy="-2.31" font-size="10.5"></tspan> −</text>
+<text x="1214" y="330" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">   A(μ<tspan dy="2.31" font-size="7.14">1</tspan><tspan dy="-2.31" font-size="10.5"></tspan>x<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan><tspan dy="-4.41" font-size="7.14">k</tspan><tspan dy="4.41" font-size="10.5"></tspan>+μ<tspan dy="2.31" font-size="7.14">2</tspan><tspan dy="-2.31" font-size="10.5"></tspan>z<tspan dy="2.31" font-size="7.14">k−1</tspan><tspan dy="-2.31" font-size="10.5"></tspan>)) / (μ+Φ<tspan dy="2.31" font-size="7.14">s</tspan><tspan dy="-2.31" font-size="10.5"></tspan>) ] ,  μ=μ<tspan dy="2.31" font-size="7.14">1</tspan><tspan dy="-2.31" font-size="10.5"></tspan>+μ<tspan dy="2.31" font-size="7.14">2</tspan><tspan dy="-2.31" font-size="10.5"></tspan></text>
+<rect x="1588" y="230" width="600" height="132" fill="#fdf1df" stroke="#e08a2e" stroke-width="2.2" rx="12"/>
+<rect x="1588" y="230" width="600" height="28" fill="#e08a2e" stroke="none" stroke-width="2" rx="12" opacity="0.16"/>
+<text x="1602" y="250" font-size="16" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="700" font-style="italic">P</text>
+<text x="1624" y="250" font-size="14" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">先验去噪：HST</text>
+<text x="2172" y="250" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="end" font-weight="400">几乎全部参数在此</text>
+<text x="1602" y="276" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">z<tspan dy="2.42" font-size="7.48">k</tspan><tspan dy="-2.42" font-size="11"></tspan> = P( x<tspan dy="2.42" font-size="7.48">k</tspan><tspan dy="-2.42" font-size="11"></tspan> , y<tspan dy="2.42" font-size="7.48">r</tspan><tspan dy="-2.42" font-size="11"></tspan> , β<tspan dy="-4.62" font-size="7.48">k</tspan><tspan dy="4.62" font-size="11"></tspan> )，3 尺度 U-Net（256²/128²/64²，28/56/112 通道）</text>
+<text x="1602" y="292" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">每层 HSAB = 1 个 DST 块；同时接收第 k−1 阶段的 enc / bottle / dec 特征</text>
+<text x="1602" y="308" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">（跨阶段特征递推，承担 PADUT 里 FFT-SF 的阶段融合角色）</text>
+<text x="1602" y="330" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="start" font-weight="400">→ 结构见 ⑤ DST 与 ⑥ HST，内部算子见 ⑦ SFHCA</text>
+<path d="M 1184 296 L 1198 296" fill="none" stroke="#1f2733" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1572 296 L 1586 296" fill="none" stroke="#1f2733" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="1191" y="284" font-size="10" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#55636f" text-anchor="middle" font-weight="400" font-style="italic">x<tspan dy="2.2" font-size="6.8">r</tspan><tspan dy="-2.2" font-size="10"></tspan><tspan dy="-4.2" font-size="6.8">k</tspan><tspan dy="4.2" font-size="10"></tspan></text>
+<text x="1579" y="284" font-size="10" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#55636f" text-anchor="middle" font-weight="400" font-style="italic">x<tspan dy="2.2" font-size="6.8">k</tspan><tspan dy="-2.2" font-size="10"></tspan></text>
+<path d="M 2110 362 L 2110 384 L 868 384 L 868 362" fill="none" stroke="#1f2733" stroke-width="2" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="1490" y="378" font-size="12.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">第 k−1 阶段输出 → 第 k 阶段输入（共 K 次）</text>
+<path d="M 2188 296 L 2218 296" fill="none" stroke="#e08a2e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<text x="2202" y="284" font-size="10" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#e08a2e" text-anchor="middle" font-weight="400" font-style="italic">z<tspan dy="2.2" font-size="6.8">k</tspan><tspan dy="-2.2" font-size="10"></tspan></text>
+<rect x="2240" y="122" width="272" height="324" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<rect x="2256" y="136" width="28" height="28" fill="#3f8a5c" stroke="none" stroke-width="2" rx="8" opacity="0.15"/>
+<text x="2270" y="157" font-size="16" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f8a5c" text-anchor="middle" font-weight="700">④</text>
+<text x="2294" y="157" font-size="20" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">重建输出</text>
+<text x="2258" y="196" font-size="15" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">x̂ = z<tspan dy="3.3" font-size="10.2">K</tspan><tspan dy="-3.3" font-size="15"></tspan></text>
+<path d="M 2268 208 L 2268 230" fill="none" stroke="#3f8a5c" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-green)"/>
+<rect x="2256" y="230" width="240" height="34" fill="#ffffff" stroke="#3f8a5c" stroke-width="1.5" rx="8"/>
+<text x="2376" y="252" font-size="12.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">shift_back + reshape</text>
+<path d="M 2376 264 L 2376 288" fill="none" stroke="#3f8a5c" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-green)"/>
+<rect x="2330" y="288" width="92" height="54" fill="#cfe6d6" stroke="#3f8a5c" stroke-width="1.5" rx="3"/>
+<line x1="2360.67" y1="288" x2="2360.67" y2="342" stroke="#9dc4ab" stroke-width="1" stroke-linecap="butt"/>
+<line x1="2391.33" y1="288" x2="2391.33" y2="342" stroke="#9dc4ab" stroke-width="1" stroke-linecap="butt"/>
+<text x="2256" y="368" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">X̂ ∈ ℝ<tspan dy="-5.25" font-size="8.5">H×W×C</tspan><tspan dy="5.25" font-size="12.5"></tspan></text>
+<text x="2256" y="386" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">C = 28 / 26</text>
+<text x="2256" y="412" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">评估：PSNR / SSIM / SAM</text>
+<text x="2256" y="432" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">逐阶段输出 z<tspan dy="2.2" font-size="6.8">K</tspan><tspan dy="-2.2" font-size="10"></tspan> 即重建结果</text>
+<rect x="48" y="458" width="300" height="682" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<rect x="64" y="472" width="28" height="28" fill="#e08a2e" stroke="none" stroke-width="2" rx="8" opacity="0.15"/>
+<text x="78" y="493" font-size="16" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="middle" font-weight="700">⑤</text>
+<text x="102" y="493" font-size="20" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">DST 块</text>
+<text x="66" y="516" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">文稿 (a)；HSAB 内的 1 个 block</text>
+<text x="188" y="530" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">输入 x（C×H×W）</text>
+<path d="M 188 536 L 188 560" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="84" y="560" width="208" height="36" fill="#e7f0e2" stroke="#4f8a55" stroke-width="1.6" rx="8"/>
+<text x="188" y="584" font-size="13" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Layer Norm</text>
+<path d="M 188 596 L 188 616" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="84" y="616" width="208" height="52" fill="#fdf1df" stroke="#e08a2e" stroke-width="2" rx="8"/>
+<text x="188" y="638" font-size="15" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">SFHCA</text>
+<text x="188" y="656" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="middle" font-weight="400">见 ⑦</text>
+<path d="M 188 668 L 188 690" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<circle cx="188" cy="702" r="13" fill="#ffffff" stroke="#e08a2e" stroke-width="2"/>
+<text x="188" y="707.4" font-size="15" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="middle" font-weight="400">⊕</text>
+<path d="M 188 715 L 188 734" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="84" y="734" width="208" height="36" fill="#e7f0e2" stroke="#4f8a55" stroke-width="1.6" rx="8"/>
+<text x="188" y="758" font-size="13" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Layer Norm</text>
+<path d="M 188 770 L 188 790" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="84" y="790" width="208" height="52" fill="#dfe7f4" stroke="#4a6f9c" stroke-width="1.8" rx="8"/>
+<text x="188" y="810" font-size="15" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">FFN</text>
+<text x="188" y="828" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="middle" font-weight="400">1×1 → GeLU → DW3×3 → GeLU → 1×1</text>
+<path d="M 188 842 L 188 864" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<circle cx="188" cy="876" r="13" fill="#ffffff" stroke="#e08a2e" stroke-width="2"/>
+<text x="188" y="881.4" font-size="15" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="middle" font-weight="400">⊕</text>
+<path d="M 188 889 L 188 910" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<text x="188" y="928" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">输出（下一块 / 下一阶段）</text>
+<line x1="292" y1="578" x2="316" y2="578" stroke="#e08a2e" stroke-width="1.8" stroke-linecap="butt"/>
+<line x1="316" y1="578" x2="316" y2="702" stroke="#e08a2e" stroke-width="1.8" stroke-linecap="butt"/>
+<path d="M 316 702 L 303 702" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<line x1="316" y1="702" x2="316" y2="876" stroke="#e08a2e" stroke-width="1.8" stroke-linecap="butt"/>
+<path d="M 316 876 L 303 876" fill="none" stroke="#e08a2e" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<text x="70" y="962" font-size="10.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="400">DST = LN → SFHCA → ⊕</text>
+<text x="70" y="978" font-size="10.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="400">     → LN → FFN → ⊕</text>
+<text x="70" y="1000" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">两处残差均为 Pre-Norm</text>
+<text x="70" y="1018" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">HSAB 内 num_blocks = 1</text>
+<text x="70" y="1036" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">每阶段 5 个 HSAB（2 编码 +</text>
+<text x="70" y="1052" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">1 瓶颈 + 2 解码）⇒ 5 个 DST</text>
+<text x="70" y="1074" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">FFN 隐层 4C = 112；C = 28</text>
+<text x="70" y="1096" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">每阶段一个独立 HST</text>
+<text x="70" y="1112" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">（阶段间不共享权重）</text>
+<rect x="360" y="458" width="502" height="682" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<rect x="376" y="472" width="28" height="28" fill="#e08a2e" stroke="none" stroke-width="2" rx="8" opacity="0.15"/>
+<text x="390" y="493" font-size="16" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="middle" font-weight="700">⑥</text>
+<text x="414" y="493" font-size="20" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">先验网络 P = HST</text>
+<text x="378" y="516" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">3 尺度 U-Net（代码 HST）</text>
+<text x="529" y="540" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">输入 cat[ x<tspan dy="2.31" font-size="7.14">k</tspan><tspan dy="-2.31" font-size="10.5"></tspan> , y<tspan dy="2.31" font-size="7.14">r</tspan><tspan dy="-2.31" font-size="10.5"></tspan> , β<tspan dy="-4.41" font-size="7.14">k</tspan><tspan dy="4.41" font-size="10.5"></tspan> ] = 32 通道</text>
+<path d="M 529 546 L 529 560" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="424" y="560" width="210" height="28" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="529" y="577.78" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Conv 3×3（32 → 28）</text>
+<path d="M 529 588 L 529 602" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="424" y="602" width="210" height="44" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.8" rx="8"/>
+<text x="529" y="621" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">HSAB（1 个 DST）</text>
+<text x="529" y="637" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">256² · 28 ch</text>
+<rect x="424" y="696" width="210" height="44" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.8" rx="8"/>
+<text x="529" y="715" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">HSAB（1 个 DST）</text>
+<text x="529" y="731" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">128² · 56 ch</text>
+<rect x="424" y="790" width="210" height="44" fill="#fbe3c4" stroke="#e08a2e" stroke-width="2" rx="8"/>
+<text x="529" y="809" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">HSAB（1 个 DST）bottleneck</text>
+<text x="529" y="825" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">64² · 112 ch</text>
+<rect x="424" y="884" width="210" height="44" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.8" rx="8"/>
+<text x="529" y="903" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">HSAB（1 个 DST）</text>
+<text x="529" y="919" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">128² · 56 ch</text>
+<rect x="424" y="978" width="210" height="44" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.8" rx="8"/>
+<text x="529" y="997" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">HSAB（1 个 DST）</text>
+<text x="529" y="1013" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="middle" font-weight="400">256² · 28 ch</text>
+<path d="M 529 646 L 529 660" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="450" y="660" width="184" height="26" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="542" y="676.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Conv 4×4 /2（28→56）↓</text>
+<path d="M 529 740 L 529 754" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="450" y="754" width="184" height="26" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="542" y="770.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Conv 4×4 /2（56→112）↓</text>
+<path d="M 529 834 L 529 848" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="444" y="848" width="190" height="26" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="539" y="864.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">ConvT 2×2（112→56）+ Concat</text>
+<path d="M 529 922 L 529 936" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="444" y="936" width="190" height="26" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="539" y="952.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">ConvT（56→28）+ Concat + 1×1</text>
+<path d="M 529 1022 L 529 1036" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="450" y="1036" width="184" height="26" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="542" y="1052.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Conv 3×3（28→28）</text>
+<path d="M 529 1062 L 529 1076" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<text x="529" y="1092" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">z<tspan dy="2.31" font-size="7.14">k</tspan><tspan dy="-2.31" font-size="10.5"></tspan> = 映射输出 + x<tspan dy="2.31" font-size="7.14">k</tspan><tspan dy="-2.31" font-size="10.5"></tspan>（跳连）</text>
+<text x="529" y="1110" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="middle" font-weight="400">→ 送回 ③ 的第 k+1 阶段</text>
+<line x1="398" y1="608" x2="398" y2="1000" stroke="#e08a2e" stroke-width="1.5" stroke-linecap="butt"/>
+<path d="M 398 624 L 422 624" fill="none" stroke="#e08a2e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-orange)"/>
+<path d="M 398 718 L 422 718" fill="none" stroke="#e08a2e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-orange)"/>
+<path d="M 398 812 L 422 812" fill="none" stroke="#e08a2e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-orange)"/>
+<path d="M 398 906 L 422 906" fill="none" stroke="#e08a2e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-orange)"/>
+<path d="M 398 1000 L 422 1000" fill="none" stroke="#e08a2e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-orange)"/>
+<text x="418" y="556" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="end" font-weight="400">k−1 阶段</text>
+<text x="418" y="569" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="end" font-weight="400">enc/dec</text>
+<path d="M 638 624 L 664 624" fill="none" stroke="#3f8a5c" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-green)"/>
+<text x="668" y="627" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f8a5c" text-anchor="start" font-weight="400">RGB 28</text>
+<path d="M 638 718 L 664 718" fill="none" stroke="#3f8a5c" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-green)"/>
+<text x="668" y="721" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f8a5c" text-anchor="start" font-weight="400">RGB 56</text>
+<path d="M 638 812 L 664 812" fill="none" stroke="#3f8a5c" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#ah-green)"/>
+<text x="668" y="815" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f8a5c" text-anchor="start" font-weight="400">RGB 112</text>
+<text x="668" y="560" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f8a5c" text-anchor="start" font-weight="400">RGBeature</text>
+<text x="668" y="573" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f8a5c" text-anchor="start" font-weight="400">ExTractor</text>
+<rect x="874" y="458" width="838" height="682" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<rect x="890" y="472" width="28" height="28" fill="#e08a2e" stroke="none" stroke-width="2" rx="8" opacity="0.15"/>
+<text x="904" y="493" font-size="16" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="middle" font-weight="700">⑦</text>
+<text x="928" y="493" font-size="20" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">SFHCA 内部（代码 HS_MSA）</text>
+<rect x="890" y="528" width="486" height="254" fill="#ffffff" stroke="#3f74a8" stroke-width="1.3" rx="12" stroke-dasharray="6 4"/>
+<text x="904" y="548" font-size="13" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f74a8" text-anchor="start" font-weight="700"></text>
+<text x="904" y="521" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#3f74a8" text-anchor="start" font-weight="700">空间支路：非局部光谱注意力（Q , K , V → C×C）</text>
+<rect x="1386" y="528" width="304" height="254" fill="#ffffff" stroke="#7a6bb0" stroke-width="1.3" rx="12" stroke-dasharray="6 4"/>
+<text x="1400" y="548" font-size="13" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7a6bb0" text-anchor="start" font-weight="700"></text>
+<text x="1676" y="521" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7a6bb0" text-anchor="end" font-weight="700">跨域融合</text>
+<text x="1402" y="572" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7a6bb0" text-anchor="start" font-weight="700">融合规则</text>
+<text x="1402" y="598" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">① ⊙：注意力输出 × T</text>
+<text x="1402" y="616" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">② ⊕：与注意力输出残差相加</text>
+<text x="1402" y="640" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">H<tspan dy="2.31" font-size="7.14">out</tspan><tspan dy="-2.31" font-size="10.5"></tspan> = H<tspan dy="2.31" font-size="7.14">attn</tspan><tspan dy="-2.31" font-size="10.5"></tspan> ⊙ (1 + T)</text>
+<rect x="890" y="796" width="486" height="208" fill="#ffffff" stroke="#e08a2e" stroke-width="1.3" rx="12" stroke-dasharray="6 4"/>
+<text x="904" y="816" font-size="13" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="start" font-weight="700"></text>
+<text x="904" y="990" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="start" font-weight="700">频域支路：FFT → 振幅 / 相位分治 → IFFT</text>
+<text x="898" y="592" font-size="12" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">X<tspan dy="2.64" font-size="8.16">e</tspan><tspan dy="-2.64" font-size="12"></tspan></text>
+<text x="898" y="620" font-size="12" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">X</text>
+<path d="M 922 588 L 942 588" fill="none" stroke="#1f2733" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 916 616 L 942 616" fill="none" stroke="#1f2733" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<rect x="946" y="576" width="64" height="60" fill="#dfe7f4" stroke="#4a6f9c" stroke-width="1.8" rx="8"/>
+<text x="978" y="604" font-size="12.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">ESI</text>
+<text x="978" y="620" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="middle" font-weight="400">EIN</text>
+<line x1="1010" y1="606" x2="1026" y2="606" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<line x1="1026" y1="598" x2="1026" y2="762" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<line x1="1026" y1="598" x2="1036" y2="598" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<line x1="1026" y1="656" x2="1036" y2="656" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<line x1="1026" y1="740" x2="1036" y2="740" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<rect x="1036" y="576" width="56" height="44" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1064" y="601.78" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1092" y="576" width="60" height="44" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1122" y="601.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW 3×3</text>
+<text x="1064" y="568" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="middle" font-weight="400" font-style="italic">Q</text>
+<rect x="1036" y="634" width="56" height="44" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1064" y="659.78" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1092" y="634" width="60" height="44" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1122" y="659.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW 3×3</text>
+<text x="1064" y="626" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="middle" font-weight="400" font-style="italic">K</text>
+<rect x="1036" y="718" width="56" height="44" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1064" y="743.78" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1092" y="718" width="60" height="44" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1122" y="743.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW 3×3</text>
+<text x="1064" y="710" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="middle" font-weight="400" font-style="italic">V</text>
+<line x1="1152" y1="598" x2="1192" y2="598" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<path d="M 1192 598 L 1192 614" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<line x1="1152" y1="656" x2="1192" y2="656" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<path d="M 1192 656 L 1192 640" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="1192" cy="627" r="11" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="1192" y="631.32" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">×</text>
+<path d="M 1204 627 L 1218 627" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<rect x="1218" y="601" width="74" height="52" fill="#cfd8e6" stroke="#4a6f9c" stroke-width="1.5" rx="6"/>
+<text x="1255" y="631" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Softmax</text>
+<path d="M 1292 627 L 1304 627" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<rect x="1304" y="595" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1304" y="616.333" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1304" y="637.667" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1313.33" y="605.667" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1313.33" y="627" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1313.33" y="648.333" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1322.67" y="595" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1322.67" y="616.333" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1322.67" y="637.667" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1332" y="605.667" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1332" y="627" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1332" y="648.333" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1341.33" y="595" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1341.33" y="616.333" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1341.33" y="637.667" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1350.67" y="605.667" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1350.67" y="627" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<rect x="1350.67" y="648.333" width="9.73333" height="11.0667" fill="#1f2733" stroke="none" stroke-width="2" rx="0"/>
+<text x="1332" y="588" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">C×C</text>
+<text x="1348" y="676" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">28×28</text>
+<line x1="1332" y1="659" x2="1332" y2="728" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<circle cx="1332" cy="740" r="11" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="1332" y="744.32" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">×</text>
+<line x1="1152" y1="740" x2="1320" y2="740" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<text x="1250" y="732" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="middle" font-weight="400" font-style="italic">V</text>
+<path d="M 1344 740 L 1402 740" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="1360" y="762" font-size="8.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#55636f" text-anchor="end" font-weight="400" font-style="italic">H<tspan dy="1.87" font-size="5.78">attn</tspan><tspan dy="-1.87" font-size="8.5"></tspan></text>
+<line x1="1402" y1="740" x2="1410" y2="740" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<line x1="1410" y1="740" x2="1410" y2="690" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<path d="M 1410 690 L 1614 690" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1614 690 L 1614 727" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1410 740 L 1434 740" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="1458" cy="740" r="13" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="1458" y="745.04" font-size="14" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊙</text>
+<path d="M 1471 740 L 1574 740" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="1596" cy="740" r="13" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="1596" y="745.04" font-size="14" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊕</text>
+<path d="M 1609 740 L 1676 740" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="1626" y="730" font-size="9.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">H<tspan dy="2.09" font-size="6.46">out</tspan><tspan dy="-2.09" font-size="9.5"></tspan></text>
+<text x="898" y="850" font-size="12" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#3f8a5c" text-anchor="start" font-weight="400" font-style="italic">F</text>
+<text x="898" y="952" font-size="12" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#e08a2e" text-anchor="start" font-weight="400" font-style="italic">X<tspan dy="2.64" font-size="8.16">d</tspan><tspan dy="-2.64" font-size="12"></tspan></text>
+<path d="M 912 846 L 942 846" fill="none" stroke="#3f8a5c" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-green)"/>
+<line x1="906" y1="620" x2="906" y2="866" stroke="#1f2733" stroke-width="1.6" stroke-linecap="butt"/>
+<path d="M 906 866 L 942 866" fill="none" stroke="#1f2733" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 912 948 L 1052 948" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<path d="M 1052 948 L 1052 894" fill="none" stroke="#e08a2e" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="946" y="824" width="64" height="60" fill="#dfe7f4" stroke="#4a6f9c" stroke-width="1.8" rx="8"/>
+<text x="978" y="850" font-size="11.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">GAT</text>
+<text x="978" y="864" font-size="8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="middle" font-weight="400">RGB 门控</text>
+<path d="M 1010 854 L 1024 854" fill="none" stroke="#1f2733" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<rect x="1024" y="818" width="62" height="76" fill="#cfd8e6" stroke="#4a6f9c" stroke-width="1.5" rx="6"/>
+<text x="1055" y="848" font-size="11" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">FFT</text>
+<text x="1055" y="862" font-size="8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="middle" font-weight="400">rfft2</text>
+<path d="M 1086 833 L 1122 833" fill="none" stroke="#e08a2e" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<text x="1087" y="826" font-size="8" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">A / A<tspan dy="1.76" font-size="5.44">d</tspan><tspan dy="-1.76" font-size="8"></tspan></text>
+<path d="M 1086 887 L 1122 887" fill="none" stroke="#e08a2e" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<text x="1087" y="880" font-size="8" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">P / P<tspan dy="1.76" font-size="5.44">d</tspan><tspan dy="-1.76" font-size="8"></tspan></text>
+<rect x="1122" y="810" width="132" height="46" fill="#fbe3c4" stroke="#e08a2e" stroke-width="1.8" rx="10"/>
+<text x="1188" y="840" font-size="14.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">AIM</text>
+<rect x="1122" y="864" width="132" height="46" fill="#fbe3c4" stroke="#e08a2e" stroke-width="1.8" rx="10"/>
+<text x="1188" y="894" font-size="14.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="700">PGM</text>
+<path d="M 1254 833 L 1268 833" fill="none" stroke="#e08a2e" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<path d="M 1254 887 L 1268 887" fill="none" stroke="#e08a2e" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-orange)"/>
+<rect x="1268" y="806" width="44" height="108" fill="#cfd8e6" stroke="#4a6f9c" stroke-width="1.5" rx="6"/>
+<text x="1290" y="864" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">IFFT</text>
+<rect x="1318" y="806" width="44" height="108" fill="#cfd8e6" stroke="#4a6f9c" stroke-width="1.5" rx="6"/>
+<text x="1340" y="864" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">Norm</text>
+<line x1="1362" y1="860" x2="1458" y2="860" stroke="#1f2733" stroke-width="1.9" stroke-linecap="butt"/>
+<path d="M 1458 860 L 1458 754" fill="none" stroke="#1f2733" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="1466" y="854" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">T</text>
+<rect x="1480" y="796" width="210" height="208" fill="#fbfbfd" stroke="#cfd8e6" stroke-width="1.3" rx="10"/>
+<text x="1494" y="822" font-size="12.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">频域插入点</text>
+<text x="1494" y="848" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">把 A、P 当作振幅 / 相位</text>
+<text x="1494" y="866" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">合成复数谱 → IFFT 回空域</text>
+<text x="1494" y="884" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">→ Norm 后作为门控，乘到</text>
+<text x="1494" y="902" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">注意力输出上，再加残差</text>
+<text x="1494" y="926" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">与 PADUT 的 FFT-SF 同源，</text>
+<text x="1494" y="942" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">但改为振幅/相位双向学习</text>
+<text x="1494" y="966" font-size="9.3" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">（rfft2 → 复数重建 → irfft2</text>
+<text x="1494" y="981" font-size="9.3" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">→ LayerNorm）；第 1 阶段无</text>
+<text x="1494" y="996" font-size="9.3" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">prev 特征，退化为 EIN(x,x)</text>
+<text x="890" y="1024" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">空间：Q,K,V = 1×1 → DW3×3( x<tspan dy="2.156" font-size="6.664">ein</tspan><tspan dy="-2.156" font-size="9.8"></tspan> )；attn = Softmax( K<tspan dy="-4.116" font-size="6.664">T</tspan><tspan dy="4.116" font-size="9.8"></tspan>Q · rescale )，Q,K 先 L2 归一化</text>
+<text x="890" y="1042" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">out<tspan dy="2.156" font-size="6.664">c</tspan><tspan dy="-2.156" font-size="9.8"></tspan> = attn · V + pos_emb(V)（1×1 投影回 C 通道）</text>
+<text x="890" y="1060" font-size="9.8" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">振幅：A = DW3×3(1×1(A<tspan dy="2.156" font-size="6.664">x</tspan><tspan dy="-2.156" font-size="9.8"></tspan>)) ⊙ DW3×3( 1×1<tspan dy="2.156" font-size="6.664">2C→C</tspan><tspan dy="-2.156" font-size="9.8"></tspan>[ AF(A<tspan dy="2.156" font-size="6.664">x</tspan><tspan dy="-2.156" font-size="9.8"></tspan>, A<tspan dy="2.156" font-size="6.664">d</tspan><tspan dy="-2.156" font-size="9.8"></tspan>) ] )</text>
+<text x="890" y="1078" font-size="9.8" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">相位：Pha = σ( DW3×3(1×1(P<tspan dy="2.156" font-size="6.664">d</tspan><tspan dy="-2.156" font-size="9.8"></tspan>)) ) ⊙ 1×1(P<tspan dy="2.156" font-size="6.664">x</tspan><tspan dy="-2.156" font-size="9.8"></tspan>) + P<tspan dy="2.156" font-size="6.664">x</tspan><tspan dy="-2.156" font-size="9.8"></tspan></text>
+<text x="890" y="1096" font-size="9.8" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">H<tspan dy="2.156" font-size="6.664">out</tspan><tspan dy="-2.156" font-size="9.8"></tspan> = out<tspan dy="2.156" font-size="6.664">c</tspan><tspan dy="-2.156" font-size="9.8"></tspan> ⊙ (1 + T)，T = Norm( IFFT( A·e<tspan dy="-4.116" font-size="6.664">jPha</tspan><tspan dy="4.116" font-size="9.8"></tspan> ) )；C = 28 ⇒ 注意力图 28×28</text>
+<rect x="1724" y="458" width="788" height="682" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<rect x="1740" y="472" width="28" height="28" fill="#e08a2e" stroke="none" stroke-width="2" rx="8" opacity="0.15"/>
+<text x="1754" y="493" font-size="16" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="middle" font-weight="700">⑧</text>
+<text x="1778" y="493" font-size="20" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">SFHCA 的子模块</text>
+<text x="1742" y="516" font-size="13.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">ESI / GAT / AIM / PGM-dsct（代码实现）</text>
+<rect x="1738" y="498" width="760" height="152" fill="#ffffff" stroke="#e3e9f1" stroke-width="1.4" rx="10"/>
+<text x="1752" y="522" font-size="14.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">ESI</text>
+<text x="1798" y="522" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">代码 EIN：增强空间交互</text>
+<text x="1748" y="570" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">X<tspan dy="2.31" font-size="7.14">e</tspan><tspan dy="-2.31" font-size="10.5"></tspan></text>
+<text x="1748" y="620" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">X</text>
+<rect x="1786" y="550" width="54" height="30" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1813" y="568.42" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1840" y="550" width="54" height="30" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1867" y="568.42" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW</text>
+<rect x="1894" y="550" width="50" height="30" fill="#ffffff" stroke="#b0b8c4" stroke-width="1.5" rx="6"/>
+<text x="1919" y="568.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">GeLU</text>
+<rect x="1786" y="600" width="54" height="30" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1813" y="618.42" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1840" y="600" width="54" height="30" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1867" y="618.42" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW</text>
+<path d="M 1764 566 L 1782 566" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1764 616 L 1782 616" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="2000" cy="592" r="11" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="2000" y="596.32" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊙</text>
+<line x1="1944" y1="565" x2="1982" y2="565" stroke="#1f2733" stroke-width="1.5" stroke-linecap="butt"/>
+<path d="M 1982 565 L 1982 583" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<line x1="1894" y1="616" x2="1982" y2="616" stroke="#1f2733" stroke-width="1.5" stroke-linecap="butt"/>
+<path d="M 1982 616 L 1982 602" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 2011 592 L 2040 592" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<rect x="2040" y="578" width="46" height="30" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="2063" y="596.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<path d="M 2086 592 L 2112 592" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="2128" cy="592" r="11" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="2128" y="596.32" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊕</text>
+<line x1="1776" y1="616" x2="1776" y2="634" stroke="#1f2733" stroke-width="1.5" stroke-linecap="butt"/>
+<line x1="1776" y1="634" x2="2128" y2="634" stroke="#1f2733" stroke-width="1.5" stroke-linecap="butt"/>
+<path d="M 2128 634 L 2128 604" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 2139 592 L 2168 592" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="2176" y="596" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">→ Q / K / V</text>
+<text x="1752" y="642" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">out = 1×1( to<tspan dy="2.09" font-size="6.46">e</tspan><tspan dy="-2.09" font-size="9.5"></tspan>(X<tspan dy="2.09" font-size="6.46">e</tspan><tspan dy="-2.09" font-size="9.5"></tspan>) ⊙ to<tspan dy="2.09" font-size="6.46">d</tspan><tspan dy="-2.09" font-size="9.5"></tspan>(X) ) + X</text>
+<rect x="1738" y="660" width="760" height="152" fill="#ffffff" stroke="#e3e9f1" stroke-width="1.4" rx="10"/>
+<text x="1752" y="684" font-size="14.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">GAT</text>
+<text x="1790" y="684" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">代码 GAT：RGB 门控</text>
+<text x="1741" y="723" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">X</text>
+<text x="1741" y="779" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#3f8a5c" text-anchor="start" font-weight="400" font-style="italic">F</text>
+<rect x="1762" y="708" width="48" height="30" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1786" y="726.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1810" y="708" width="48" height="30" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1834" y="726.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW</text>
+<rect x="1762" y="764" width="48" height="30" fill="#ffffff" stroke="#3f8a5c" stroke-width="1.5" rx="6"/>
+<text x="1786" y="782.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1810" y="764" width="48" height="30" fill="#ffffff" stroke="#3f8a5c" stroke-width="1.5" rx="6"/>
+<text x="1834" y="782.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW</text>
+<circle cx="1892" cy="751" r="10" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="1892" y="754.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">c</text>
+<line x1="1858" y1="723" x2="1882" y2="723" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<line x1="1882" y1="723" x2="1882" y2="742" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<line x1="1858" y1="779" x2="1882" y2="779" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<path d="M 1882 779 L 1882 761" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1902 751 L 1918 751" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<rect x="1918" y="735" width="42" height="32" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1939" y="754.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1960" y="735" width="44" height="32" fill="#ffffff" stroke="#b0b8c4" stroke-width="1.5" rx="6"/>
+<text x="1982" y="753.88" font-size="8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">LReLU</text>
+<rect x="2004" y="735" width="42" height="32" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="2025" y="754.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="2046" y="735" width="38" height="32" fill="#ffffff" stroke="#b0b8c4" stroke-width="1.5" rx="6"/>
+<text x="2065" y="754.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">BN</text>
+<circle cx="2102" cy="751" r="10" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="2102" y="754.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">σ</text>
+<circle cx="2144" cy="751" r="11" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="2144" y="755.32" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊙</text>
+<path d="M 2084 751 L 2092 751" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 2112 751 L 2133 751" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<line x1="1756" y1="723" x2="1756" y2="698" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<line x1="1756" y1="698" x2="2144" y2="698" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<path d="M 2144 700 L 2144 740" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 2155 751 L 2184 751" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="2192" y="755" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">→ FFT</text>
+<text x="1752" y="800" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">g = σ(BN(1×1(LReLU(1×1[c])))) ，out = g ⊙ DW(1×1(X))</text>
+<rect x="1738" y="820" width="760" height="148" fill="#ffffff" stroke="#e3e9f1" stroke-width="1.4" rx="10"/>
+<text x="1752" y="844" font-size="14.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">AIM</text>
+<text x="1790" y="844" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">代码 AF + to<tspan dy="2.31" font-size="7.14">1</tspan><tspan dy="-2.31" font-size="10.5"></tspan> / to<tspan dy="2.31" font-size="7.14">2</tspan><tspan dy="-2.31" font-size="10.5"></tspan>：振幅融合</text>
+<text x="1744" y="880" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#e08a2e" text-anchor="start" font-weight="400" font-style="italic">A<tspan dy="2.31" font-size="7.14">d</tspan><tspan dy="-2.31" font-size="10.5"></tspan></text>
+<text x="1744" y="936" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">A</text>
+<rect x="1772" y="862" width="86" height="30" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.5" rx="6"/>
+<text x="1815" y="880.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1→GeLU→1×1</text>
+<rect x="1772" y="918" width="86" height="30" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.5" rx="6"/>
+<text x="1815" y="936.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1→GeLU→1×1</text>
+<path d="M 1766 874 L 1768 874" fill="none" stroke="#1f2733" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1766 930 L 1768 930" fill="none" stroke="#1f2733" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="1878" cy="896" r="10" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="1878" y="899.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">c</text>
+<line x1="1858" y1="877" x2="1868" y2="877" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<line x1="1868" y1="877" x2="1868" y2="887" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<line x1="1858" y1="933" x2="1868" y2="933" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<path d="M 1868 933 L 1868 906" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1888 896 L 1902 896" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<rect x="1902" y="880" width="44" height="30" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.5" rx="6"/>
+<text x="1924" y="898.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1946" y="880" width="48" height="30" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.5" rx="6"/>
+<text x="1970" y="898.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW</text>
+<rect x="1902" y="918" width="44" height="28" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1924" y="935.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1946" y="918" width="48" height="28" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1970" y="935.06" font-size="8.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW</text>
+<path d="M 1994 895 L 2024 895" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="2042" cy="896" r="11" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="2042" y="900.32" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊙</text>
+<line x1="1994" y1="932" x2="2030" y2="932" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<path d="M 2030 932 L 2030 909" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 2053 896 L 2082 896" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="2090" y="900" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">→ IFFT</text>
+<text x="1752" y="956" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">A = DW(1×1(A)) ⊙ DW( 1×1<tspan dy="2.09" font-size="6.46">2C→C</tspan><tspan dy="-2.09" font-size="9.5"></tspan>( [AIM-of-A , A<tspan dy="2.09" font-size="6.46">d</tspan><tspan dy="-2.09" font-size="9.5"></tspan>] ) )</text>
+<rect x="1738" y="976" width="760" height="148" fill="#ffffff" stroke="#e3e9f1" stroke-width="1.4" rx="10"/>
+<text x="1752" y="1000" font-size="14.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">PGM-dsct</text>
+<text x="1834" y="1000" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">相位门控（文稿 (b)）</text>
+<text x="1745" y="1036" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">P</text>
+<text x="1744" y="1094" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#e08a2e" text-anchor="start" font-weight="400" font-style="italic">P<tspan dy="2.31" font-size="7.14">d</tspan><tspan dy="-2.31" font-size="10.5"></tspan></text>
+<rect x="1766" y="1020" width="50" height="32" fill="#ffffff" stroke="#3f74a8" stroke-width="1.5" rx="6"/>
+<text x="1791" y="1039.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1766" y="1078" width="50" height="32" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.5" rx="6"/>
+<text x="1791" y="1097.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">1×1</text>
+<rect x="1816" y="1078" width="50" height="32" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.5" rx="6"/>
+<text x="1841" y="1097.24" font-size="9" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">DW</text>
+<path d="M 1760 1036 L 1762 1036" fill="none" stroke="#1f2733" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1760 1094 L 1762 1094" fill="none" stroke="#1f2733" stroke-width="1.3" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="1894" cy="1094" r="10" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="1894" y="1097.6" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">σ</text>
+<path d="M 1866 1094 L 1882 1094" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<line x1="1816" y1="1036" x2="1930" y2="1036" stroke="#1f2733" stroke-width="1.5" stroke-linecap="butt"/>
+<line x1="1930" y1="1036" x2="1930" y2="1066" stroke="#1f2733" stroke-width="1.5" stroke-linecap="butt"/>
+<circle cx="1978" cy="1066" r="11" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="1978" y="1070.32" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊙</text>
+<path d="M 1906 1094 L 1962 1094" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1962 1094 L 1962 1079" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1930 1066 L 1965 1066" fill="none" stroke="#1f2733" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 1990 1066 L 2028 1066" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<circle cx="2046" cy="1066" r="11" fill="#ffffff" stroke="#1f2733" stroke-width="2"/>
+<text x="2046" y="1070.32" font-size="12" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="middle" font-weight="400">⊕</text>
+<line x1="1790" y1="1036" x2="1790" y2="1014" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<line x1="1790" y1="1014" x2="2046" y2="1014" stroke="#1f2733" stroke-width="1.4" stroke-linecap="butt"/>
+<path d="M 2046 1014 L 2046 1053" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<path d="M 2058 1066 L 2096 1066" fill="none" stroke="#1f2733" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#ah-ink)"/>
+<text x="2104" y="1070" font-size="10.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">P′<tspan dy="2.31" font-size="7.14">dsct</tspan><tspan dy="-2.31" font-size="10.5"></tspan></text>
+<text x="1752" y="1110" font-size="9.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">Pha = σ( DW(1×1(P<tspan dy="2.09" font-size="6.46">d</tspan><tspan dy="-2.09" font-size="9.5"></tspan>)) ) ⊙ 1×1(P) + P</text>
+<rect x="48" y="1152" width="1424" height="250" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<text x="68" y="1180" font-size="14" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="start" font-weight="700">⑨</text>
+<text x="94" y="1180" font-size="17" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">符号与张量维度</text>
+<text x="250" y="1180" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">（仿真：H = W = 256，C = 28，d = 2；真实：350×260×26，d = 1）</text>
+<text x="72" y="1212" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">X ∈ ℝ<tspan dy="-5.25" font-size="8.5">H×W×C</tspan><tspan dy="5.25" font-size="12.5"></tspan></text>
+<text x="72" y="1228" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">高光谱数据立方体（待重建）</text>
+<text x="540" y="1212" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">y<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan> ∈ ℝ<tspan dy="-5.25" font-size="8.5">H(W+d(C−1))</tspan><tspan dy="5.25" font-size="12.5"></tspan></text>
+<text x="540" y="1228" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">CASSI 压缩测量，256×310</text>
+<text x="1008" y="1212" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">y<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan> ∈ ℝ<tspan dy="-5.25" font-size="8.5">3HW</tspan><tspan dy="5.25" font-size="12.5"></tspan></text>
+<text x="1008" y="1228" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">RGB 测量，3×256×256</text>
+<text x="72" y="1258" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">Φ<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan> , Φ<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan></text>
+<text x="72" y="1274" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">CASSI / RGB 感知矩阵</text>
+<text x="540" y="1258" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">Φ<tspan dy="2.75" font-size="8.5">s</tspan><tspan dy="-2.75" font-size="12.5"></tspan> = diag(Φ<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan>Φ<tspan dy="2.75" font-size="8.5">c</tspan><tspan dy="-2.75" font-size="12.5"></tspan><tspan dy="-5.25" font-size="8.5">T</tspan><tspan dy="5.25" font-size="12.5"></tspan>)</text>
+<text x="540" y="1274" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">各波段掩膜平方和</text>
+<text x="1008" y="1258" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">S<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan> ∈ ℝ<tspan dy="-5.25" font-size="8.5">C×3</tspan><tspan dy="5.25" font-size="12.5"></tspan></text>
+<text x="1008" y="1274" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">相机光谱响应（已归一化）</text>
+<text x="72" y="1304" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">x<tspan dy="2.75" font-size="8.5">r</tspan><tspan dy="-2.75" font-size="12.5"></tspan><tspan dy="-5.25" font-size="8.5">k</tspan><tspan dy="5.25" font-size="12.5"></tspan> , x<tspan dy="2.75" font-size="8.5">k</tspan><tspan dy="-2.75" font-size="12.5"></tspan> , z<tspan dy="2.75" font-size="8.5">k</tspan><tspan dy="-2.75" font-size="12.5"></tspan></text>
+<text x="72" y="1320" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">RGB / CASSI / 先验三变量</text>
+<text x="540" y="1304" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">μ<tspan dy="2.75" font-size="8.5">1</tspan><tspan dy="-2.75" font-size="12.5"></tspan><tspan dy="-5.25" font-size="8.5">k</tspan><tspan dy="5.25" font-size="12.5"></tspan> , μ<tspan dy="2.75" font-size="8.5">2</tspan><tspan dy="-2.75" font-size="12.5"></tspan><tspan dy="-5.25" font-size="8.5">k</tspan><tspan dy="5.25" font-size="12.5"></tspan> , β<tspan dy="-5.25" font-size="8.5">k</tspan><tspan dy="5.25" font-size="12.5"></tspan></text>
+<text x="540" y="1320" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">PE 逐阶段正标量，μ=μ<tspan dy="2.2" font-size="6.8">1</tspan><tspan dy="-2.2" font-size="10"></tspan>+μ<tspan dy="2.2" font-size="6.8">2</tspan><tspan dy="-2.2" font-size="10"></tspan></text>
+<text x="1008" y="1304" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">K</text>
+<text x="1008" y="1320" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">展开阶段数：3（代码）/ 9（论文）</text>
+<text x="72" y="1350" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">Q , K , V</text>
+<text x="72" y="1366" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">1×1 → DW3×3，L2 归一化</text>
+<text x="540" y="1350" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">A , P</text>
+<text x="540" y="1366" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">频谱振幅 / 相位（文稿写作花体 A / P）</text>
+<text x="1008" y="1350" font-size="12.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">M ∈ ℝ<tspan dy="-5.25" font-size="8.5">H×W</tspan><tspan dy="5.25" font-size="12.5"></tspan></text>
+<text x="1008" y="1366" font-size="10" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">编码孔径掩膜</text>
+<rect x="1488" y="1152" width="1024" height="250" fill="#f7f9fc" stroke="#dbe3ec" stroke-width="1.8" rx="16"/>
+<text x="1508" y="1180" font-size="14" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="start" font-weight="700">⑩</text>
+<text x="1534" y="1180" font-size="17" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#1f2733" text-anchor="start" font-weight="700">图例与说明</text>
+<text x="1512" y="1208" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">⊕</text>
+<text x="1580" y="1208" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">逐元素相加</text>
+<text x="1512" y="1229" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">× / ⊗</text>
+<text x="1580" y="1229" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">矩阵乘、注意力加权</text>
+<text x="1512" y="1250" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">⊙</text>
+<text x="1580" y="1250" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">门控逐元素乘</text>
+<text x="1512" y="1271" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">σ</text>
+<text x="1580" y="1271" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">Sigmoid</text>
+<text x="1512" y="1292" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">c</text>
+<text x="1580" y="1292" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">通道拼接</text>
+<text x="1512" y="1313" font-size="11.5" font-family="Noto Serif CJK SC, Nimbus Roman, DejaVu Serif, serif" fill="#1f2733" text-anchor="start" font-weight="400" font-style="italic">虚线框/箭头</text>
+<text x="1580" y="1313" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">参数流、跨阶段特征</text>
+<rect x="1770" y="1196" width="13" height="13" fill="#fdf1df" stroke="#e08a2e" stroke-width="1.3" rx="3"/>
+<text x="1790" y="1207" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">文稿新增：DST / SFHCA / ESI / GAT / AIM / PGM</text>
+<rect x="1770" y="1222" width="13" height="13" fill="#ffffff" stroke="#3f74a8" stroke-width="1.3" rx="3"/>
+<text x="1790" y="1233" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">沿用 DTDU：D<tspan dy="2.31" font-size="7.14">R</tspan><tspan dy="-2.31" font-size="10.5"></tspan> / D<tspan dy="2.31" font-size="7.14">C</tspan><tspan dy="-2.31" font-size="10.5"></tspan> / 初始化 / PE</text>
+<rect x="1770" y="1248" width="13" height="13" fill="#cfd8e6" stroke="#4a6f9c" stroke-width="1.3" rx="3"/>
+<text x="1790" y="1259" font-size="10.5" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#55636f" text-anchor="start" font-weight="400">固定算子：Conv / FFT / Softmax / Norm</text>
+<text x="1512" y="1342" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">X<tspan dy="2.156" font-size="6.664">e</tspan><tspan dy="-2.156" font-size="9.8"></tspan>、X<tspan dy="2.156" font-size="6.664">d</tspan><tspan dy="-2.156" font-size="9.8"></tspan>：第 k−1 阶段的解码 / 编码特征（跨阶段传递）；F：同尺度 RGB 特征。</text>
+<text x="1512" y="1360" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#e08a2e" text-anchor="start" font-weight="400">代码中 HSAB 以 attn(x, x<tspan dy="2.156" font-size="6.664">e</tspan><tspan dy="-2.156" font-size="9.8"></tspan>=x<tspan dy="2.156" font-size="6.664">d</tspan><tspan dy="-2.156" font-size="9.8"></tspan>, x<tspan dy="2.156" font-size="6.664">d</tspan><tspan dy="-2.156" font-size="9.8"></tspan>=x<tspan dy="2.156" font-size="6.664">e</tspan><tspan dy="-2.156" font-size="9.8"></tspan>) 互换传入，符号名与来源方向相反。</text>
+<text x="1512" y="1378" font-size="9.8" font-family="Noto Sans CJK SC, Noto Sans, DejaVu Sans, sans-serif" fill="#7b8894" text-anchor="start" font-weight="400">文稿未画：U-Net 骨架、V 支路 pos_emb、融合后的 project_out（1×1）；阶段数取代码默认 3。</text>
+</svg>
