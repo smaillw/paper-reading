@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卷积核图鉴 · 标准 / 深度 / 点 / 深度可分离 / 转置</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee; --chip:#eef3fd;
+    --blue:#2456c8; --blue-l:#dce8fb; --green:#0e7c66; --green-l:#dff2ea;
+    --orange:#b4531a; --orange-l:#fbe7d6; --violet:#6b4fa8; --violet-l:#ece5f8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:96px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.78; font-size:15.5px;
+  }
+  a{color:var(--acc);}
+  /* ===== 顶部（吸顶，不用 fixed） ===== */
+  .stick{position:sticky; top:0; z-index:60;}
+  .gnav{
+    display:flex; align-items:center; gap:2px; padding:0 12px; height:34px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{
+    height:48px; background:rgba(255,255,255,.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:12.8px; padding:4px 9px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chip); color:var(--acc);}
+
+  /* ===== 布局 ===== */
+  .wrap{max-width:1060px; margin:0 auto; padding:34px 22px 60px;}
+  section{margin:44px 0;}
+  h1{font-size:32px; line-height:1.28; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.4px;
+  }
+  h3{font-size:16.5px; margin:20px 0 8px;}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:5px 0;}
+  .lead{font-size:16.5px; color:var(--ink2);}
+
+  /* ===== 首屏 ===== */
+  .hero{
+    background:#222b3d; color:#e8ecf5; border-radius:14px;
+    padding:34px 34px 30px; margin-top:6px;
+    box-shadow:0 10px 28px rgba(20,30,55,.18);
+  }
+  .hero .kick{font-size:12.5px; letter-spacing:2px; color:#8fb4ff; font-weight:700;}
+  .hero h1{color:#fff; margin-top:8px;}
+  .hero .sub{color:#a9b6cd; margin-top:10px; font-size:14.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:rgba(80,140,255,.16); color:#bcd2ff; border:1px solid rgba(120,165,255,.35);
+  }
+  .badge.g{background:rgba(14,124,102,.18); color:#a9e3d4; border-color:rgba(60,180,150,.35);}
+  .badge.o{background:rgba(180,83,26,.18); color:#f3c9a9; border-color:rgba(220,130,70,.35);}
+
+  /* ===== 卡片与提示 ===== */
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{border-left:4px solid var(--acc2); background:#f2faf7; padding:11px 16px;
+    border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);}
+  .warnbox{border-left:4px solid var(--warn); background:#fdf6ef; padding:11px 16px;
+    border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);}
+  .key{
+    border:1px solid #f0d3b8; background:linear-gradient(180deg,#fffaf4,#fdf3e8);
+    border-radius:12px; padding:18px 22px; margin:16px 0;
+  }
+  .key h3{margin-top:0; color:var(--warn);}
+  .key p{margin:6px 0;}
+  .yes{color:var(--acc2); font-weight:700;}
+  .no{color:#b03a2e; font-weight:700;}
+
+  /* ===== 公式 ===== */
+  .eq{
+    background:#f7f9fe; border:1px solid #dce4f5; border-radius:10px;
+    padding:12px 16px; margin:12px 0; overflow-x:auto;
+  }
+  .eq math{font-size:18px;}
+  .eq .tag{float:right; color:var(--mut); font-size:12px; font-family:Consolas,monospace;}
+  .formula{font-family:"Cambria Math",Cambria,"Times New Roman",serif; font-size:17.5px;}
+  .formula i{font-style:italic;}
+  .var{font-style:italic; font-family:"Cambria Math",Cambria,serif;}
+
+  /* ===== 图 ===== */
+  figure{margin:16px 0 6px; text-align:center;}
+  figure svg{width:100%; height:auto; background:#fff; border:1px solid var(--line); border-radius:12px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px; text-align:center;}
+
+  /* 两栏：图文并排 */
+  .split{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:18px; align-items:start;}
+  @media(max-width:860px){ .split{grid-template-columns:1fr;} }
+
+  /* ===== 表格 ===== */
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:13.8px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:8px 11px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .tagcell{font-weight:700; color:var(--acc); white-space:nowrap;}
+
+  /* ===== 参数小卡 ===== */
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0;}
+  .stat{background:#f8fafd; border:1px solid var(--line); border-radius:10px; padding:10px 13px;}
+  .stat .k{font-size:12px; color:var(--mut); letter-spacing:.5px;}
+  .stat .v{font-size:15px; color:var(--ink); font-weight:700; margin-top:2px;}
+
+  /* ===== 估算器 ===== */
+  .calc{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 22px;}
+  .ctrls{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  @media(max-width:760px){ .ctrls{grid-template-columns:1fr 1fr;} }
+  .ctrl label{display:block; font-size:12.5px; color:var(--mut); margin-bottom:4px;}
+  .ctrl input[type=range]{width:100%; accent-color:var(--acc);}
+  .ctrl .val{font-weight:700; color:var(--acc); font-size:15px;}
+  .modes{display:flex; gap:8px; margin:14px 0 4px;}
+  .mode{border:1px solid var(--line); background:#fff; border-radius:16px; padding:4px 13px; font-size:13px; color:var(--ink2); cursor:pointer;}
+  .mode.on{background:var(--chip); border-color:#b9cbf0; color:var(--acc); font-weight:700;}
+  .bars{margin-top:12px;}
+  .bar{display:grid; grid-template-columns:150px 1fr 96px; gap:10px; align-items:center; margin:8px 0;}
+  @media(max-width:620px){ .bar{grid-template-columns:96px 1fr 84px;} }
+  .bar .nm{font-size:13.5px; color:var(--ink); font-weight:600;}
+  .bar .track{height:16px; background:#eef1f6; border-radius:8px; overflow:hidden; display:block;}
+  .bar .fill{height:100%; width:0; border-radius:8px; transition:width .18s; display:block;}
+  .bar .num{font-size:12.5px; color:var(--ink2); text-align:right; font-family:Consolas,monospace;}
+  .calcnote{font-size:12.5px; color:var(--mut); margin-top:10px;}
+
+  /* ===== 目录 ===== */
+  .toc{display:none;}
+  @media(min-width:1320px){
+    .toc{display:block; position:fixed; left:calc(50% - 530px - 196px); top:116px; width:176px; font-size:13px;}
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line);
+    font-size:13px; color:var(--mut); text-align:center;}
+  @media print{ .stick,.toc{display:none;} body{background:#fff;} .hero{background:#fff; color:#000; box-shadow:none;} .hero h1{color:#000;} }
+</style>
+</head>
+<body>
+
+<div class="stick">
+  <div class="gnav">
+    <a class="home" href="../../index.html" title="返回论文总目录">← 总目录</a><span class="sep">|</span>
+    <a href="../../论文精读/11_U-Net/website/index.html">U-Net</a><span class="sep">|</span>
+    <a href="../../论文精读/01_CASSI/website/index.html">CASSI</a><span class="sep">|</span>
+    <a href="../../论文精读/02_ISS-DIP/website/index.html">ISS-DIP</a><span class="sep">|</span>
+    <a href="../../论文精读/03_DCCHI/website/index.html">DCCHI</a><span class="sep">|</span>
+    <a href="../../论文精读/04_DCCHI-DIP-GF/website/index.html">DCCHI-GF</a><span class="sep">|</span>
+    <a href="../../论文精读/05_DSPP/website/index.html">DSPP</a><span class="sep">|</span>
+    <a href="../../论文精读/06_In2SET/website/index.html">In2SET</a><span class="sep">|</span>
+    <a href="../../论文精读/07_AD-Unfolding/website/index.html">AD-UNF</a><span class="sep">|</span>
+    <a href="../../论文精读/10_MST/website/index.html">MST</a><span class="sep">|</span>
+    <a href="../../论文精读/09_DAUHST/website/index.html">DAUHST</a><span class="sep">|</span>
+    <a href="../../论文精读/08_DTDU/website/index.html">DTDU</a><span class="sep">|</span>
+    <span class="cur" title="卷积核图鉴">卷积核</span>
+  </div>
+  <div class="topbar">
+    <b>卷积核图鉴</b>
+    <nav class="topnav">
+      <a href="#s0">纠正</a><a href="#s1">标准卷积</a><a href="#s2">深度卷积</a>
+      <a href="#s3">点卷积</a><a href="#s4">深度可分离</a><a href="#s5">转置卷积</a>
+      <a href="#s6">对比表</a><a href="#s7">算一算</a><a href="#s8">回到 MST</a>
+    </nav>
+  </div>
+</div>
+
+<nav class="toc">
+  <a href="#s0">0 · 一句话纠正</a>
+  <a href="#s1">1 · 标准卷积</a>
+  <a href="#s2">2 · 深度卷积 DW</a>
+  <a href="#s3">3 · 点卷积 PW</a>
+  <a href="#s4">4 · 深度可分离 DS</a>
+  <a href="#s5">5 · 转置卷积</a>
+  <a href="#s6">6 · 五种卷积对比</a>
+  <a href="#s7">7 · 参数量 / FLOPs 算例</a>
+  <a href="#s8">8 · 回到 MST 的 5×5 DW</a>
+  <a href="#s9">9 · 易错点清单</a>
+</nav>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="kick">基础知识 · 卷积核</div>
+  <h1>深度学习中的卷积核</h1>
+  <p class="sub">标准卷积 · 深度卷积 · 点卷积 · 深度可分离卷积 · 转置卷积<br>
+  把「空间混合」与「通道混合」彻底拆开，五类卷积一次讲清。</p>
+  <div class="badges">
+    <span class="badge">结构图</span>
+    <span class="badge g">参数量 / FLOPs 公式</span>
+    <span class="badge o">DW ≠ DSConv</span>
+    <span class="badge">交互估算器</span>
+  </div>
+</header>
+
+<!-- ================= 0 ================= -->
+<section id="s0">
+  <h2>0 · 先拆概念：一句话纠正</h2>
+  <div class="key">
+    <h3>正常标准卷积 ≠ 深度可分离卷积</h3>
+    <p><b>标准卷积</b>（Standard / Vanilla Conv）一步同时做两件事：<b>空间特征提取</b> + <b>跨通道融合</b>。</p>
+    <p><b>深度可分离卷积</b>（Depthwise Separable Conv, DSConv）是标准卷积的一种<b>轻量化替代方案</b>，固定拆成两步串行：<b>深度卷积 DW</b>（只做空间，通道隔离）→ <b>点卷积 PW</b>（只做通道融合）。</p>
+    <p>所以：<span class="yes">DSConv 里包含 DWConv</span>，但<span class="no">单独一个 DWConv 不等于 DSConv</span>。平时说「用深度可分离代替普通卷积」，指的是用 <b>DW + PW 的组合</b>去替换原来那一层标准卷积。</p>
+  </div>
+
+  <div class="card">
+    <p><b>三者的包含关系：</b>标准卷积 ⊃ 分组卷积 ⊃ 深度卷积。分组卷积把通道分成 <span class="var">g</span> 组，每组内部做标准卷积；当 <span class="var">g = C</span> 时就是深度卷积。深度可分离卷积则是在深度卷积后面再接一个 1×1 点卷积。</p>
+    <p style="margin-bottom:0"><b>一句话记忆：</b>DW 只负责「每个通道自己看自己的邻域」，PW 才负责「把通道放在一起加权」。少了 PW，通道之间永远不互通。</p>
+  </div>
+</section>
+
+<!-- ================= 1 ================= -->
+<section id="s1">
+  <h2>1 · 标准卷积 Standard Conv</h2>
+  <p>最普通的一层 <code>nn.Conv2d(in_c, out_c, k)</code>，<b>groups=1</b>（默认）。对每一个输出通道，都有 <span class="var">C<sub>in</sub></span> 个 <span class="var">k×k</span> 的核，分别覆盖全部输入通道，在同一个空间位置相乘后求和，再加上偏置。</p>
+
+  <figure>
+    <svg viewBox="0 0 960 340" role="img" aria-label="标准卷积结构示意">
+      <defs>
+        <marker id="ar1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#2456c8"/>
+        </marker>
+      </defs>
+      <!-- 输入堆叠 -->
+      <g>
+        <rect x="72" y="104" width="118" height="132" rx="8" fill="#eef3fd" stroke="#b9cbf0"/>
+        <rect x="58" y="92" width="118" height="132" rx="8" fill="#e3edfd" stroke="#9fbcf0"/>
+        <rect x="44" y="80" width="118" height="132" rx="8" fill="#dce8fb" stroke="#2456c8" stroke-width="1.5"/>
+        <!-- 3x3 窗口 -->
+        <rect x="74" y="120" width="54" height="54" fill="#ffffff" stroke="#b4531a" stroke-width="2"/>
+        <g stroke="#e2b18c" stroke-width="1">
+          <line x1="92" y1="120" x2="92" y2="174"/><line x1="110" y1="120" x2="110" y2="174"/>
+          <line x1="74" y1="138" x2="128" y2="138"/><line x1="74" y1="156" x2="128" y2="156"/>
+        </g>
+        <text x="103" y="238" font-size="14" fill="#1c2333" text-anchor="middle" font-weight="700">输入 C_in 个通道</text>
+        <text x="103" y="258" font-size="12" fill="#8a94a6" text-anchor="middle">同一空间位置取 k×k 小块</text>
+      </g>
+      <!-- 箭头 -->
+      <line x1="172" y1="150" x2="286" y2="150" stroke="#2456c8" stroke-width="2" marker-end="url(#ar1)"/>
+      <text x="230" y="138" font-size="12" fill="#2456c8" text-anchor="middle">逐通道卷积</text>
+      <!-- 卷积核立方 -->
+      <g>
+        <rect x="330" y="112" width="86" height="86" rx="6" fill="#f4e6d8" stroke="#d8a97f"/>
+        <rect x="316" y="98" width="86" height="86" rx="6" fill="#f8efe5" stroke="#d8a97f"/>
+        <rect x="302" y="84" width="86" height="86" rx="6" fill="#fbe7d6" stroke="#b4531a" stroke-width="1.5"/>
+        <g stroke="#d9a276" stroke-width="1">
+          <line x1="330" y1="84" x2="330" y2="170"/><line x1="359" y1="84" x2="359" y2="170"/>
+          <line x1="302" y1="113" x2="388" y2="113"/><line x1="302" y1="141" x2="388" y2="141"/>
+        </g>
+        <text x="345" y="192" font-size="14" fill="#1c2333" text-anchor="middle" font-weight="700">k×k×C_in</text>
+        <text x="345" y="210" font-size="12" fill="#8a94a6" text-anchor="middle">C_in 个 k×k 核</text>
+      </g>
+      <!-- 求和符号 -->
+      <circle cx="470" cy="150" r="24" fill="#fff" stroke="#2456c8" stroke-width="1.5"/>
+      <text x="470" y="158" font-size="24" fill="#2456c8" text-anchor="middle" font-family="Cambria Math,serif">Σ</text>
+      <line x1="392" y1="150" x2="444" y2="150" stroke="#2456c8" stroke-width="2" marker-end="url(#ar1)"/>
+      <!-- 输出堆叠 -->
+      <g>
+        <rect x="600" y="104" width="118" height="132" rx="8" fill="#e8f6f1" stroke="#b7dfd2"/>
+        <rect x="586" y="92" width="118" height="132" rx="8" fill="#eef9f5" stroke="#b7dfd2"/>
+        <rect x="572" y="80" width="118" height="132" rx="8" fill="#dff2ea" stroke="#0e7c66" stroke-width="1.5"/>
+        <rect x="596" y="104" width="18" height="18" fill="#fff" stroke="#0e7c66" stroke-width="1.5"/>
+        <text x="640" y="238" font-size="14" fill="#1c2333" text-anchor="middle" font-weight="700">输出 C_out 个通道</text>
+        <text x="640" y="258" font-size="12" fill="#8a94a6" text-anchor="middle">每个通道 = 全部输入通道求和 + 偏置</text>
+      </g>
+      <line x1="496" y1="150" x2="566" y2="150" stroke="#2456c8" stroke-width="2" marker-end="url(#ar1)"/>
+      <line x1="712" y1="150" x2="816" y2="150" stroke="#2456c8" stroke-width="2" marker-end="url(#ar1)"/>
+      <text x="864" y="146" font-size="13" fill="#2456c8" text-anchor="middle" font-weight="700">重复</text>
+      <text x="864" y="164" font-size="13" fill="#2456c8" text-anchor="middle">C_out 次</text>
+      <!-- 标注 -->
+      <text x="44" y="52" font-size="12" fill="#8a94a6">① 取小块</text>
+      <text x="306" y="52" font-size="12" fill="#8a94a6">② 乘 k×k×C_in 的核</text>
+      <text x="452" y="52" font-size="12" fill="#8a94a6">③ 全部输入通道求和</text>
+      <text x="568" y="52" font-size="12" fill="#8a94a6">④ 得到 1 个输出通道</text>
+    </svg>
+    <figcaption>标准卷积：一个输出通道要「看全部输入通道」，空间与通道在同一层里同时完成。</figcaption>
+  </figure>
+
+  <div class="split">
+    <div>
+      <h3>参数量与计算量</h3>
+      <div class="eq"><span class="formula"><i>P</i><sub>std</sub> = <i>k</i><sup>2</sup> · <i>C</i><sub>in</sub> · <i>C</i><sub>out</sub></span><span class="tag">+ 偏置 C_out</span></div>
+      <div class="eq"><span class="formula"><i>MAC</i><sub>std</sub> = <i>k</i><sup>2</sup> · <i>C</i><sub>in</sub> · <i>C</i><sub>out</sub> · <i>H</i> · <i>W</i></span></div>
+      <p>以 <span class="var">Conv2d(28, 28, 5)</span> 为例：每个输出通道都有 <b>28 个 5×5 核</b>，一层就是 <b>28 × 28 × 25 = 19,600</b> 个参数；若特征图 64×64，乘加次数约 <b>80.3 M</b>。</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <p style="margin-top:0"><b>直觉：</b>标准卷积的卷积核是一个三维立方体 <span class="var">k×k×C<sub>in</sub></span>，输出每个通道用掉一整个立方体。</p>
+      <p style="margin-bottom:0"><b>代价：</b>参数与 <span class="var">C<sub>in</sub>C<sub>out</sub>k<sup>2</sup></span> 成正比；通道一多，参数和 FLOPs 都迅速膨胀。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="s2">
+  <h2>2 · 深度卷积 Depthwise Conv (DW)</h2>
+  <p><code>nn.Conv2d(C, C, k, groups=C)</code>，也常写作 <span class="var">groups=C</span> 的分组卷积。输入通道被分成 <span class="var">C</span> 组，每组只有 1 个通道：<b>第 i 个通道只用第 i 个 k×k 核</b>，输出第 i 个通道。通道之间没有任何求和，因此也叫「通道隔离卷积」。</p>
+
+  <figure>
+    <svg viewBox="0 0 960 350" role="img" aria-label="深度卷积结构示意">
+      <defs>
+        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#2456c8"/>
+        </marker>
+      </defs>
+      <!-- lane 1 -->
+      <g>
+        <rect x="60" y="54" width="120" height="72" rx="8" fill="#dce8fb" stroke="#2456c8"/>
+        <rect x="86" y="72" width="36" height="36" fill="#fff" stroke="#b4531a" stroke-width="1.5"/>
+        <text x="120" y="146" font-size="12.5" fill="#4a5568" text-anchor="middle">通道 1</text>
+        <line x1="184" y1="90" x2="286" y2="90" stroke="#2456c8" stroke-width="2" marker-end="url(#ar2)"/>
+        <rect x="296" y="66" width="48" height="48" rx="4" fill="#fbe7d6" stroke="#b4531a"/>
+        <g stroke="#d9a276" stroke-width="1"><line x1="312" y1="66" x2="312" y2="114"/><line x1="328" y1="66" x2="328" y2="114"/><line x1="296" y1="82" x2="344" y2="82"/><line x1="296" y1="98" x2="344" y2="98"/></g>
+        <text x="320" y="146" font-size="12" fill="#8a94a6" text-anchor="middle">k×k 核 1</text>
+        <line x1="348" y1="90" x2="470" y2="90" stroke="#2456c8" stroke-width="2" marker-end="url(#ar2)"/>
+        <rect x="480" y="54" width="120" height="72" rx="8" fill="#dff2ea" stroke="#0e7c66"/>
+        <rect x="506" y="72" width="18" height="18" fill="#fff" stroke="#0e7c66" stroke-width="1.5"/>
+        <text x="540" y="146" font-size="12.5" fill="#4a5568" text-anchor="middle">输出通道 1</text>
+      </g>
+      <!-- lane 2 -->
+      <g>
+        <rect x="60" y="164" width="120" height="72" rx="8" fill="#e3edfd" stroke="#2456c8"/>
+        <rect x="86" y="182" width="36" height="36" fill="#fff" stroke="#b4531a" stroke-width="1.5"/>
+        <text x="120" y="256" font-size="12.5" fill="#4a5568" text-anchor="middle">通道 2</text>
+        <line x1="184" y1="200" x2="286" y2="200" stroke="#2456c8" stroke-width="2" marker-end="url(#ar2)"/>
+        <rect x="296" y="176" width="48" height="48" rx="4" fill="#fbe7d6" stroke="#b4531a"/>
+        <g stroke="#d9a276" stroke-width="1"><line x1="312" y1="176" x2="312" y2="224"/><line x1="328" y1="176" x2="328" y2="224"/><line x1="296" y1="192" x2="344" y2="192"/><line x1="296" y1="208" x2="344" y2="208"/></g>
+        <text x="320" y="256" font-size="12" fill="#8a94a6" text-anchor="middle">k×k 核 2</text>
+        <line x1="348" y1="200" x2="470" y2="200" stroke="#2456c8" stroke-width="2" marker-end="url(#ar2)"/>
+        <rect x="480" y="164" width="120" height="72" rx="8" fill="#e8f6f1" stroke="#0e7c66"/>
+        <rect x="506" y="182" width="18" height="18" fill="#fff" stroke="#0e7c66" stroke-width="1.5"/>
+        <text x="540" y="256" font-size="12.5" fill="#4a5568" text-anchor="middle">输出通道 2</text>
+      </g>
+      <!-- lane C -->
+      <g>
+        <rect x="60" y="274" width="120" height="56" rx="8" fill="#eef3fd" stroke="#9fbcf0"/>
+        <text x="120" y="307" font-size="12.5" fill="#4a5568" text-anchor="middle">通道 C</text>
+        <line x1="184" y1="302" x2="286" y2="302" stroke="#9fbcf0" stroke-width="2" marker-end="url(#ar2)"/>
+        <rect x="296" y="282" width="48" height="48" rx="4" fill="#f8efe5" stroke="#d8a97f"/>
+        <text x="320" y="307" font-size="12" fill="#8a94a6" text-anchor="middle">核 C</text>
+        <line x1="348" y1="302" x2="470" y2="302" stroke="#9fbcf0" stroke-width="2" marker-end="url(#ar2)"/>
+        <rect x="480" y="282" width="120" height="48" rx="8" fill="#f1faf7" stroke="#b7dfd2"/>
+        <text x="540" y="307" font-size="12.5" fill="#4a5568" text-anchor="middle">输出通道 C</text>
+      </g>
+      <!-- 说明 -->
+      <g>
+        <rect x="650" y="88" width="276" height="132" rx="10" fill="#fff8f1" stroke="#f0d3b8"/>
+        <text x="668" y="116" font-size="13.5" fill="#b4531a" font-weight="700">groups = C</text>
+        <text x="668" y="140" font-size="12.5" fill="#4a5568">每条 lane 内部完成卷积；</text>
+        <text x="668" y="160" font-size="12.5" fill="#4a5568">通道之间没有连线、没有求和。</text>
+        <text x="668" y="184" font-size="12.5" fill="#4a5568">输出通道数 = 输入通道数 = C。</text>
+        <text x="668" y="204" font-size="12" fill="#8a94a6">若想升/降通道，需另接 PW。</text>
+      </g>
+    </svg>
+    <figcaption>深度卷积：一个通道配一个 k×k 核，只做通道内的空间滤波，不跨通道混合。</figcaption>
+  </figure>
+
+  <div class="split">
+    <div>
+      <div class="eq"><span class="formula"><i>P</i><sub>DW</sub> = <i>k</i><sup>2</sup> · <i>C</i></span><span class="tag">C_in = C_out = C</span></div>
+      <div class="eq"><span class="formula"><i>MAC</i><sub>DW</sub> = <i>k</i><sup>2</sup> · <i>C</i> · <i>H</i> · <i>W</i></span></div>
+      <p>同 k、C<sub>in</sub>=C<sub>out</sub>=C 时，参数只有标准卷积的 <span class="formula">1/C</span>。仍以 64×64、C=28、k=5 为例：参数 <b>700</b>，乘加约 <b>2.87 M</b>，约为标准卷积的 1/28。</p>
+      <p><b>它买不到什么：</b>通道之间完全不互通。每个输出通道只由对应输入通道决定，表达能力被刻意限制。</p>
+      <p style="font-size:13px; color:var(--mut)">PyTorch 约束：groups=C 时 out_channels 必须是 C 的倍数；depth multiplier=1 时输入输出同为 C，本页按此说明。</p>
+    </div>
+    <div class="warnbox" style="margin-top:14px">
+      <p style="margin-top:0"><b>常见误读：</b>「用了 groups 分组，所以就是深度可分离卷积」——不对。深度卷积只是 DSConv 的<b>前半段</b>；没有后面的 1×1 PW，就只是深度卷积。</p>
+      <p style="margin-bottom:0"><b>另一个误读：</b>1×1 卷积不是深度卷积。1×1 恰好相反，它只混合通道、不看邻域。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="s3">
+  <h2>3 · 点卷积 Pointwise Conv (PW)</h2>
+  <p><code>nn.Conv2d(C_in, C_out, 1)</code>，即 <b>1×1 卷积</b>。卷积核空间尺寸只有 1×1，因此不看邻域，只在每个像素位置上，把 <span class="var">C<sub>in</sub></span> 维向量做一次线性组合，得到 <span class="var">C<sub>out</sub></span> 维向量。它等价于对每个像素施加同一个 <span class="var">C<sub>out</sub>×C<sub>in</sub></span> 矩阵。</p>
+
+  <figure>
+    <svg viewBox="0 0 960 320" role="img" aria-label="点卷积结构示意">
+      <defs>
+        <marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#2456c8"/>
+        </marker>
+      </defs>
+      <!-- 输入通道 -->
+      <g>
+        <rect x="62" y="92" width="104" height="120" rx="7" fill="#eef3fd" stroke="#b9cbf0"/>
+        <rect x="48" y="80" width="104" height="120" rx="7" fill="#e3edfd" stroke="#9fbcf0"/>
+        <rect x="34" y="68" width="104" height="120" rx="7" fill="#dce8fb" stroke="#2456c8"/>
+        <circle cx="86" cy="96" r="7" fill="#fff" stroke="#2456c8"/>
+        <text x="86" y="206" font-size="13" fill="#1c2333" text-anchor="middle" font-weight="700">C_in 个通道</text>
+        <text x="86" y="224" font-size="11.5" fill="#8a94a6" text-anchor="middle">同一个像素位置</text>
+      </g>
+      <!-- 汇聚箭头 -->
+      <g stroke="#2456c8" stroke-width="1.6" marker-end="url(#ar3)">
+        <line x1="150" y1="100" x2="300" y2="128"/>
+        <line x1="164" y1="128" x2="300" y2="150"/>
+        <line x1="178" y1="156" x2="300" y2="172"/>
+      </g>
+      <!-- 1x1xC 柱 -->
+      <g>
+        <rect x="306" y="88" width="58" height="116" rx="8" fill="#fbe7d6" stroke="#b4531a" stroke-width="1.5"/>
+        <g fill="#fff" stroke="#b4531a">
+          <rect x="320" y="100" width="30" height="20"/><rect x="320" y="126" width="30" height="20"/>
+          <rect x="320" y="152" width="30" height="20"/>
+        </g>
+        <text x="335" y="220" font-size="12.5" fill="#1c2333" text-anchor="middle" font-weight="700">1×1×C_in</text>
+      </g>
+      <line x1="366" y1="146" x2="486" y2="146" stroke="#2456c8" stroke-width="2" marker-end="url(#ar3)"/>
+      <text x="426" y="134" font-size="11.5" fill="#2456c8" text-anchor="middle">加权求和</text>
+      <!-- 输出 -->
+      <g>
+        <rect x="556" y="86" width="104" height="120" rx="7" fill="#e8f6f1" stroke="#b7dfd2"/>
+        <rect x="542" y="74" width="104" height="120" rx="7" fill="#eef9f5" stroke="#b7dfd2"/>
+        <rect x="528" y="62" width="104" height="120" rx="7" fill="#dff2ea" stroke="#0e7c66"/>
+        <circle cx="580" cy="90" r="7" fill="#fff" stroke="#0e7c66"/>
+        <text x="580" y="200" font-size="13" fill="#1c2333" text-anchor="middle" font-weight="700">C_out 个通道</text>
+        <text x="580" y="218" font-size="11.5" fill="#8a94a6" text-anchor="middle">同一像素、同一矩阵</text>
+      </g>
+      <!-- 矩阵 -->
+      <g>
+        <rect x="700" y="90" width="86" height="86" rx="6" fill="#fff" stroke="#8a94a6"/>
+        <g stroke="#d5dbe6" stroke-width="1">
+          <line x1="700" y1="112" x2="786" y2="112"/><line x1="700" y1="134" x2="786" y2="134"/><line x1="700" y1="156" x2="786" y2="156"/>
+          <line x1="722" y1="90" x2="722" y2="176"/><line x1="744" y1="90" x2="744" y2="176"/><line x1="766" y1="90" x2="766" y2="176"/>
+        </g>
+        <text x="743" y="204" font-size="12" fill="#4a5568" text-anchor="middle">C_in × C_out 权重</text>
+        <text x="743" y="224" font-size="11.5" fill="#8a94a6" text-anchor="middle">所有像素共享</text>
+      </g>
+      <text x="34" y="48" font-size="12" fill="#8a94a6">① 取一个像素的 C_in 维向量</text>
+      <text x="700" y="48" font-size="12" fill="#8a94a6">② 乘同一个通道混合矩阵</text>
+    </svg>
+    <figcaption>点卷积：空间核 1×1，只做通道线性组合；它不产生任何空间邻域建模。</figcaption>
+  </figure>
+
+  <div class="split">
+    <div>
+      <div class="eq"><span class="formula"><i>P</i><sub>PW</sub> = <i>C</i><sub>in</sub> · <i>C</i><sub>out</sub></span><span class="tag">1×1 核</span></div>
+      <div class="eq"><span class="formula"><i>MAC</i><sub>PW</sub> = <i>C</i><sub>in</sub> · <i>C</i><sub>out</sub> · <i>H</i> · <i>W</i></span></div>
+      <p>参数量很小，但乘加次数与特征图面积成正比：在高分辨率浅层，1×1 卷积往往比 k×k 卷积更贵。</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <p style="margin-top:0"><b>作用：</b>升降维、跨通道信息融合、改变通道数。</p>
+      <p style="margin-bottom:0"><b>位置：</b>常出现在瓶颈结构、注意力块的投影层，以及 DSConv 的后半段。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="s4">
+  <h2>4 · 深度可分离卷积 DSConv = DW + PW</h2>
+  <p>把标准卷积拆成固定两步串行：先 <b>DW</b>（每个通道独立做 k×k，groups=C），再 <b>PW</b>（1×1 跨通道加权）。DW 负责空间，PW 负责通道；合起来才具备「空间 + 通道」的完整表达能力，但参数与 FLOPs 大幅下降。</p>
+
+  <figure>
+    <svg viewBox="0 0 960 360" role="img" aria-label="深度可分离卷积结构示意">
+      <defs>
+        <marker id="ar4" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#2456c8"/>
+        </marker>
+      </defs>
+      <!-- 标准卷积一行 -->
+      <g>
+        <text x="24" y="56" font-size="13" font-weight="700" fill="#1c2333">标准卷积</text>
+        <rect x="24" y="70" width="120" height="66" rx="8" fill="#eef3fd" stroke="#9fbcf0"/>
+        <text x="84" y="108" font-size="12.5" fill="#4a5568" text-anchor="middle">输入 C×H×W</text>
+        <line x1="148" y1="103" x2="236" y2="103" stroke="#2456c8" stroke-width="2" marker-end="url(#ar4)"/>
+        <rect x="246" y="62" width="220" height="82" rx="8" fill="#fbe7d6" stroke="#b4531a" stroke-width="1.5"/>
+        <text x="356" y="96" font-size="13" fill="#1c2333" text-anchor="middle" font-weight="700">k×k 标准卷积</text>
+        <text x="356" y="118" font-size="12" fill="#8a94a6" text-anchor="middle">groups = 1；空间 + 通道一步完成</text>
+        <line x1="470" y1="103" x2="558" y2="103" stroke="#2456c8" stroke-width="2" marker-end="url(#ar4)"/>
+        <rect x="568" y="70" width="120" height="66" rx="8" fill="#dff2ea" stroke="#0e7c66"/>
+        <text x="628" y="108" font-size="12.5" fill="#4a5568" text-anchor="middle">输出 C_out×H×W</text>
+        <text x="716" y="98" font-size="12" fill="#8a94a6">参数 k²·C·C_out</text>
+        <text x="716" y="118" font-size="12" fill="#8a94a6">MAC 再乘 H·W</text>
+      </g>
+      <!-- 分隔线 -->
+      <line x1="24" y1="164" x2="936" y2="164" stroke="#e3e7ee"/>
+      <text x="24" y="196" font-size="13" font-weight="700" fill="#0e7c66">深度可分离</text>
+      <rect x="24" y="210" width="104" height="66" rx="8" fill="#eef3fd" stroke="#9fbcf0"/>
+      <text x="76" y="248" font-size="12" fill="#4a5568" text-anchor="middle">输入 C×H×W</text>
+      <line x1="132" y1="243" x2="204" y2="243" stroke="#2456c8" stroke-width="2" marker-end="url(#ar4)"/>
+      <rect x="214" y="202" width="196" height="82" rx="10" fill="#dce8fb" stroke="#2456c8" stroke-width="1.5"/>
+      <text x="312" y="236" font-size="13.5" fill="#1c2333" text-anchor="middle" font-weight="700">DW：k×k，groups=C</text>
+      <text x="312" y="258" font-size="12" fill="#4a5568" text-anchor="middle">逐通道空间滤波，通道不混合</text>
+      <line x1="414" y1="243" x2="478" y2="243" stroke="#2456c8" stroke-width="2" marker-end="url(#ar4)"/>
+      <rect x="488" y="202" width="196" height="82" rx="10" fill="#fbe7d6" stroke="#b4531a" stroke-width="1.5"/>
+      <text x="586" y="236" font-size="13.5" fill="#1c2333" text-anchor="middle" font-weight="700">PW：1×1</text>
+      <text x="586" y="258" font-size="12" fill="#4a5568" text-anchor="middle">跨通道加权，通道数 C → C_out</text>
+      <line x1="688" y1="243" x2="752" y2="243" stroke="#2456c8" stroke-width="2" marker-end="url(#ar4)"/>
+      <rect x="762" y="210" width="120" height="66" rx="8" fill="#dff2ea" stroke="#0e7c66"/>
+      <text x="822" y="248" font-size="12" fill="#4a5568" text-anchor="middle">输出 C_out×H×W</text>
+      <!-- 参数注 -->
+      <text x="214" y="318" font-size="11.5" fill="#8a94a6">P = k²·C</text>
+      <text x="488" y="318" font-size="11.5" fill="#8a94a6">P = C·C_out</text>
+      <text x="24" y="318" font-size="11.5" fill="#8a94a6">总参数 = k²·C + C·C_out</text>
+      <text x="560" y="196" font-size="12" fill="#0e7c66">= 两步固定串行，不可省掉 PW</text>
+    </svg>
+    <figcaption>深度可分离卷积：DW 只做空间、PW 只做通道；两步顺序固定，合起来才等价于一层「轻量标准卷积」。</figcaption>
+  </figure>
+
+  <div class="split">
+    <div>
+      <div class="eq"><span class="formula"><i>P</i><sub>DS</sub> = <i>k</i><sup>2</sup><i>C</i> + <i>C</i>·<i>C</i><sub>out</sub></span></div>
+      <div class="eq"><span class="formula"><i>P</i><sub>DS</sub> / <i>P</i><sub>std</sub> = 1/<i>C</i><sub>out</sub> + 1/<i>k</i><sup>2</sup></span><span class="tag">C_in = C</span></div>
+      <p>k=3、C_out=256 时，参数量约为标准卷积的 <b>11%</b>；k=5、C_out=28 时约为 <b>7.6%</b>。k 越大、输出通道越多，省得越多。</p>
+    </div>
+    <div class="note" style="margin-top:14px">
+      <p style="margin-top:0"><b>它不是「更弱的卷积」的笼统说法：</b>DSConv 是结构固定的两层组合，推理时可以融合 BN，部署时常被单独识别和优化。</p>
+      <p style="margin-bottom:0"><b>也不是所有轻量化都用它：</b>分组卷积、低秩分解、剪枝、蒸馏都是不同路线。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="s5">
+  <h2>5 · 转置卷积 Transposed Conv</h2>
+  <p><code>nn.ConvTranspose2d(C_in, C_out, k, stride, padding)</code>。它<b>不是卷积的逆运算</b>，而是卷积「矩阵形式」的转置：普通卷积可写成 <span class="var">Y = W·X</span>（W 是稀疏的「输出位置 × 输入位置」矩阵），转置卷积就是用 <span class="var">Wᵀ</span> 去乘一个小输入，所以输出反而变大。它常用于上采样、解码器和特征图放大。</p>
+
+  <figure>
+    <svg viewBox="0 0 960 370" role="img" aria-label="转置卷积示意">
+      <defs>
+        <marker id="ar5" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#6b4fa8"/>
+        </marker>
+      </defs>
+      <!-- 输入 2x2 -->
+      <g>
+        <text x="52" y="96" font-size="13" font-weight="700" fill="#1c2333">输入 2×2</text>
+        <rect x="52" y="112" width="96" height="96" fill="#f7f9fe" stroke="#8a94a6"/>
+        <line x1="100" y1="112" x2="100" y2="208" stroke="#c9d0dc"/>
+        <line x1="52" y1="160" x2="148" y2="160" stroke="#c9d0dc"/>
+        <text x="76" y="142" font-size="15" fill="#2456c8" text-anchor="middle" font-weight="700">1</text>
+        <text x="124" y="142" font-size="15" fill="#b4531a" text-anchor="middle" font-weight="700">2</text>
+        <text x="76" y="190" font-size="15" fill="#0e7c66" text-anchor="middle" font-weight="700">3</text>
+        <text x="124" y="190" font-size="15" fill="#6b4fa8" text-anchor="middle" font-weight="700">4</text>
+        <text x="52" y="252" font-size="12" fill="#8a94a6">stride = 2，k = 3</text>
+        <text x="52" y="272" font-size="12" fill="#8a94a6">每个输入元素盖一个 3×3 核</text>
+      </g>
+      <!-- 扇形箭头 -->
+      <g stroke="#6b4fa8" stroke-width="1.8" marker-end="url(#ar5)">
+        <line x1="160" y1="130" x2="470" y2="120"/>
+        <line x1="160" y1="180" x2="470" y2="250"/>
+      </g>
+      <!-- 输出网格 5x5 -->
+      <g>
+        <text x="486" y="76" font-size="13" font-weight="700" fill="#1c2333">输出 5×5（重叠处相加）</text>
+        <rect x="486" y="86" width="240" height="240" fill="#fbfbfd" stroke="#8a94a6"/>
+        <!-- 四个 3x3 footprint -->
+        <rect x="486" y="86" width="144" height="144" fill="rgba(36,86,200,.18)" stroke="rgba(36,86,200,.55)"/>
+        <rect x="582" y="86" width="144" height="144" fill="rgba(180,83,26,.16)" stroke="rgba(180,83,26,.5)"/>
+        <rect x="486" y="182" width="144" height="144" fill="rgba(14,124,102,.16)" stroke="rgba(14,124,102,.5)"/>
+        <rect x="582" y="182" width="144" height="144" fill="rgba(107,79,168,.15)" stroke="rgba(107,79,168,.5)"/>
+        <!-- 网格线 -->
+        <g stroke="#d5dbe6" stroke-width="1">
+          <line x1="534" y1="86" x2="534" y2="326"/><line x1="582" y1="86" x2="582" y2="326"/><line x1="630" y1="86" x2="630" y2="326"/><line x1="678" y1="86" x2="678" y2="326"/>
+          <line x1="486" y1="134" x2="726" y2="134"/><line x1="486" y1="182" x2="726" y2="182"/><line x1="486" y1="230" x2="726" y2="230"/><line x1="486" y1="278" x2="726" y2="278"/>
+        </g>
+        <!-- 重叠强调 -->
+        <rect x="582" y="182" width="48" height="48" fill="rgba(20,30,60,.22)"/>
+        <text x="606" y="212" font-size="11" fill="#1c2333" text-anchor="middle">Σ</text>
+      </g>
+      <!-- 公式 -->
+      <g>
+        <rect x="760" y="112" width="190" height="126" rx="10" fill="#f4f0fb" stroke="#cdbfe6"/>
+        <text x="774" y="140" font-size="12.5" fill="#6b4fa8" font-weight="700">输出尺寸</text>
+        <text x="774" y="168" font-size="11.5" fill="#1c2333" font-family="Cambria Math,serif">H_out = (H−1)s − 2p + k + op</text>
+        <text x="774" y="196" font-size="11.5" fill="#4a5568">本例 p=0：(2−1)×2 + 3 = 5</text>
+        <text x="774" y="216" font-size="11.5" fill="#8a94a6">图中取 p=0、k=3、s=2，输出 5×5；</text>
+        <text x="774" y="234" font-size="11.5" fill="#8a94a6">若 p=1，则 (2−1)×2 − 2 + 3 = 3。</text>
+      </g>
+      <!-- 图例 -->
+      <g font-size="11.5" fill="#4a5568">
+        <rect x="486" y="344" width="12" height="12" fill="rgba(36,86,200,.35)"/><text x="504" y="354">输入 1 的贡献</text>
+        <rect x="586" y="344" width="12" height="12" fill="rgba(180,83,26,.35)"/><text x="604" y="354">输入 2</text>
+        <rect x="656" y="344" width="12" height="12" fill="rgba(14,124,102,.35)"/><text x="674" y="354">输入 3</text>
+        <rect x="726" y="344" width="12" height="12" fill="rgba(107,79,168,.35)"/><text x="744" y="354">输入 4</text>
+      </g>
+    </svg>
+    <figcaption>转置卷积：输入元素按 stride 散布到输出网格，每个位置盖一个 k×k 核，重叠位置求和；它不是把卷积「反算回去」。</figcaption>
+  </figure>
+
+  <div class="split">
+    <div>
+      <div class="eq"><span class="formula"><i>P</i><sub>T</sub> = <i>k</i><sup>2</sup> · <i>C</i><sub>in</sub> · <i>C</i><sub>out</sub></span><span class="tag">权重 [C_in, C_out, k, k]</span></div>
+      <div class="eq"><span class="formula"><i>MAC</i><sub>T</sub> = <i>k</i><sup>2</sup> · <i>C</i><sub>in</sub> · <i>C</i><sub>out</sub> · <i>H</i><sub>in</sub> · <i>W</i><sub>in</sub></span></div>
+      <div class="eq"><span class="formula"><i>H</i><sub>out</sub> = (<i>H</i><sub>in</sub>−1)<i>s</i> − 2<i>p</i> + <i>k</i> + <i>op</i></span><span class="tag">dilation = 1</span></div>
+      <p>参数量与同尺寸标准卷积相同（输入/输出通道互换），但乘加按<b>输入</b>尺寸计。stride 越大，输出越大，重叠越少。</p>
+      <p><b>棋盘格伪影：</b>当 k 不能被 stride 整除时，不同输出位置收到的核覆盖次数不均匀，容易产生方格纹；用 k=2s、重叠插值或 resize+conv 可缓解。</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <p style="margin-top:0"><b>矩阵视角：</b>普通卷积 <span class="var">Y = WX</span> 中 W 是「输出位置 × 输入位置」的稀疏矩阵；转置卷积就是 <span class="var">X' = WᵀY</span>，所以形状从「大→小」变成「小→大」。</p>
+      <p style="margin-bottom:0"><b>不是逆运算：</b>Wᵀ 只在维度上转置，数值上并不能还原被卷积丢掉的信息；要真正反解需要正则化或学习。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="s6">
+  <h2>6 · 五种卷积并排对比</h2>
+  <table>
+    <thead>
+      <tr><th>类型</th><th>结构</th><th>groups</th><th>能力</th><th>参数量（C<sub>in</sub>=C<sub>out</sub>=C）</th><th>典型用途</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="tagcell">标准卷积</td><td>单步 k×k</td><td>1</td><td>空间 + 通道融合</td><td>k²·C²</td><td>通用主干、分类/检测</td></tr>
+      <tr><td class="tagcell">分组卷积</td><td>单步 k×k，通道分组</td><td>g</td><td>组内空间 + 通道，组间隔离</td><td>k²·C²/g</td><td>ResNeXt、ShuffleNet</td></tr>
+      <tr><td class="tagcell">深度卷积 DW</td><td>单步 k×k，每通道独立</td><td>C</td><td>仅空间，通道隔离</td><td>k²·C</td><td>MobileNet、MST 的 5×5 DW</td></tr>
+      <tr><td class="tagcell">点卷积 PW</td><td>1×1</td><td>1</td><td>仅通道混合</td><td>C²</td><td>升降维、DSConv 后半段</td></tr>
+      <tr><td class="tagcell">深度可分离 DS</td><td>DW → PW 串行</td><td>DW:C，PW:1</td><td>空间 + 通道，轻量</td><td>k²·C + C²</td><td>MobileNetV1/V2、边缘部署</td></tr>
+      <tr><td class="tagcell">转置卷积</td><td>k×k，stride 上采样</td><td>1</td><td>空间 + 通道，放大分辨率</td><td>k²·C²</td><td>U-Net 解码、生成模型</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px; color:var(--mut)">注：表中参数量省略偏置；转置卷积按 PyTorch 权重形状 [C<sub>in</sub>, C<sub>out</sub>, k, k] 计。</p>
+</section>
+
+<!-- ================= 7 ================= -->
+<section id="s7">
+  <h2>7 · 算一算：参数量与 FLOPs</h2>
+  <p>下面这个小估算器按 <b>MAC（一次乘加）</b>计，输入输出都取 <span class="var">C</span> 通道、特征图 <span class="var">H×H</span>。拖动滑杆看五类卷积的差距。</p>
+  <div class="calc">
+    <div class="ctrls">
+      <div class="ctrl"><label for="rH">特征图边长 H</label><input id="rH" type="range" min="16" max="128" step="8" value="64"><div class="val" id="vH">64</div></div>
+      <div class="ctrl"><label for="rC">通道数 C</label><input id="rC" type="range" min="8" max="256" step="4" value="28"><div class="val" id="vC">28</div></div>
+      <div class="ctrl"><label for="rK">卷积核 k</label><input id="rK" type="range" min="3" max="11" step="2" value="5"><div class="val" id="vK">5</div></div>
+      <div class="ctrl"><label for="rO">输出通道 C_out</label><input id="rO" type="range" min="8" max="256" step="4" value="28"><div class="val" id="vO">28</div></div>
+    </div>
+    <div class="modes">
+      <button class="mode on" id="mPar" type="button">按参数量</button>
+      <button class="mode" id="mMac" type="button">按 MACs</button>
+    </div>
+    <div class="bars" id="bars"></div>
+    <p class="calcnote" id="extra"></p>
+    <p class="calcnote">估算按 MAC（一次乘加）计：1 MAC ≈ 2 FLOPs（一次乘 + 一次加），所以常说的 FLOPs 约为表中数值的 2 倍。</p>
+    <p class="calcnote">标准 / DW / PW 公式见 §1–§4；DS = DW + PW；转置卷积按输入 H×H、stride=2、p=1 计，输出边长为 (H−1)×2 − 2 + k。</p>
+  </div>
+</section>
+
+<!-- ================= 8 ================= -->
+<section id="s8">
+  <h2>8 · 回到 MST：5×5 DWConv 只是深度卷积</h2>
+  <div class="warnbox">
+    <p style="margin-top:0"><b>定位：</b>MST 的掩膜引导模块里，<span class="var">f<sub>dw</sub></span> 是 <b>5×5 深度卷积</b>（groups = 28），输出仍是 28 个波段。它<b>后面没有 1×1 PW</b>，所以它是 DWConv，<b>不是 DSConv</b>。</p>
+    <p style="margin-bottom:0"><b>为什么刻意这样设计：</b>掩膜的置信度是<b>逐波段</b>的，不希望相邻波段在生成注意力图时互相污染；跨波段的信息交互交给后面的 S-MSA。若在这里加 PW，反而会把本应独立的掩膜通道混在一起。</p>
+  </div>
+  <p>对照一下：MST 的 FFN/GDFN 里也有 3×3 深度卷积，但它后面紧跟一个 1×1 投影（承担 PW 的角色），整体是「1×1 升维 → DW → 1×1 降维」的深度可分离式 FFN；而掩膜分支的 5×5 DW 是单独使用的，前后没有配对成 DSConv。</p>
+  <p>详细位置与代码见 <a href="../../论文精读/10_MST/website/index.html#s5">MST 站 §5 掩膜引导 MM</a>；那边也讨论了「为什么深度卷积反向在 cuDNN 里会慢 200×」。</p>
+</section>
+
+<!-- ================= 9 ================= -->
+<section id="s9">
+  <h2>9 · 易错点清单</h2>
+  <div class="card">
+    <ol style="margin:4px 0 4px 22px">
+      <li><b>DW ≠ DSConv。</b>DSConv = DW + PW；单独一个 DW 只做通道内空间滤波。</li>
+      <li><b>1×1 卷积不是深度卷积。</b>1×1 只混合通道、不看邻域；DW 只看邻域、不混合通道。</li>
+      <li><b>groups=C 不等于「深度可分离」。</b>只有 groups=C 且后接 1×1 PW，才是 DSConv 的标准形态。</li>
+      <li><b>转置卷积不是逆卷积。</b>它只是卷积矩阵的转置，用来上采样；数值上不能还原被卷积丢弃的信息。</li>
+      <li><b>参数量少 ≠ FLOPs 少。</b>1×1 卷积参数少，但在高分辨率特征图上乘加次数可能很大。</li>
+      <li><b>深度卷积不改变通道数。</b>要升/降通道，必须再接 PW（或 1×1 卷积）。</li>
+      <li><b>DSConv 的两步顺序固定。</b>先 DW 后 PW；反过来先 PW 再 DW 不是标准 DSConv，表达的东西也不同。</li>
+    </ol>
+  </div>
+  <div class="note">
+    <p style="margin:0"><b>一句话总结：</b>标准卷积 = 空间 + 通道一起做；DW = 只做空间；PW = 只做通道；DS = DW + PW；转置卷积 = 用 Wᵀ 做上采样。把「谁混合空间、谁混合通道」看清楚，五类卷积就不会再混。</p>
+  </div>
+</section>
+
+<footer>
+  卷积核图鉴 · 与论文学习总目录共用导航 · 公式与图示为本页自制，数值为示例<br>
+  参考：PyTorch nn.Conv2d / nn.ConvTranspose2d 文档、MobileNetV1/V2、MST（2022）
+</footer>
+</div>
+
+<script>
+(function(){
+  var H=document.getElementById('rH'), C=document.getElementById('rC'),
+      K=document.getElementById('rK'), O=document.getElementById('rO');
+  var vH=document.getElementById('vH'), vC=document.getElementById('vC'),
+      vK=document.getElementById('vK'), vO=document.getElementById('vO');
+  var bars=document.getElementById('bars'), extra=document.getElementById('extra');
+  var metric='par';
+  var items=[
+    {id:'std', name:'标准卷积', color:'#2456c8'},
+    {id:'dw',  name:'深度卷积 DW', color:'#0e7c66'},
+    {id:'pw',  name:'点卷积 PW', color:'#b4531a'},
+    {id:'ds',  name:'深度可分离 DS', color:'#6b4fa8'},
+    {id:'tr',  name:'转置卷积', color:'#8a94a6'}
+  ];
+  var rows={};
+  bars.innerHTML=items.map(function(it){
+    return '<div class="bar"><span class="nm">'+it.name+'</span>'+
+      '<span class="track"><span class="fill" id="f_'+it.id+'" style="background:'+it.color+'"></span></span>'+
+      '<span class="num" id="n_'+it.id+'">0</span></div>';
+  }).join('');
+  items.forEach(function(it){ rows[it.id]={f:document.getElementById('f_'+it.id), n:document.getElementById('n_'+it.id)}; });
+
+  function fmt(x){
+    if(x>=1e9) return (x/1e9).toFixed(2)+' G';
+    if(x>=1e6) return (x/1e6).toFixed(2)+' M';
+    if(x>=1e3) return (x/1e3).toFixed(1)+' K';
+    return String(Math.round(x));
+  }
+  function calc(){
+    var h=+H.value, c=+C.value, k=+K.value, o=+O.value;
+    vH.textContent=h; vC.textContent=c; vK.textContent=k; vO.textContent=o;
+    var par={
+      std:k*k*c*o,
+      dw:k*k*c,
+      pw:c*o,
+      ds:k*k*c + c*o,
+      tr:k*k*c*o
+    };
+    var mac={
+      std:k*k*c*o*h*h,
+      dw:k*k*c*h*h,
+      pw:c*o*h*h,
+      ds:(k*k*c + c*o)*h*h,
+      tr:k*k*c*o*h*h
+    };
+    var data = metric==='par'?par:mac;
+    var max = Math.max(data.std, data.tr);
+    items.forEach(function(it){
+      var v=data[it.id];
+      rows[it.id].f.style.width=(max? (v/max*100):0)+'%';
+      rows[it.id].n.textContent=fmt(v);
+    });
+    var out=(h-1)*2-2+k;
+    extra.textContent='本例：标准卷积 '+fmt(par.std)+' 参数 / '+fmt(mac.std)+
+      ' MACs；深度可分离 '+fmt(par.ds)+' 参数 / '+fmt(mac.ds)+' MACs；'+
+      '转置卷积输出 '+out+'×'+out+'（stride 2, p=1, k='+k+'）。';
+  }
+  [H,C,K,O].forEach(function(el){ el.addEventListener('input',calc); });
+  document.getElementById('mPar').addEventListener('click',function(){
+    metric='par'; this.classList.add('on'); document.getElementById('mMac').classList.remove('on'); calc();
+  });
+  document.getElementById('mMac').addEventListener('click',function(){
+    metric='mac'; this.classList.add('on'); document.getElementById('mPar').classList.remove('on'); calc();
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

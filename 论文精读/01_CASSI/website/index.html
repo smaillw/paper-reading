@@ -1,0 +1,857 @@
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CASSI 论文学习站 · 单色散器编码孔径快照光谱成像</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  /* ===== 批注折叠 ===== */
+  .note.fold, .warnbox.fold{padding:0; overflow:hidden;}
+  .fold-h{
+    display:flex; align-items:center; gap:8px; width:100%;
+    padding:9px 16px; background:none; border:0; border-radius:0;
+    font:inherit; font-size:14.5px; font-weight:600; line-height:1.6;
+    color:var(--ink); text-align:left; cursor:pointer;
+  }
+  .fold-h:hover{background:rgba(0,0,0,.025);}
+  .fold-h:focus-visible{outline:2px solid var(--acc); outline-offset:-2px;}
+  .fold-t{flex:1 1 auto; min-width:0;}
+  .fold-i{
+    flex:0 0 auto; width:7px; height:7px; margin-left:6px;
+    border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor;
+    transform:rotate(-45deg); opacity:.45; transition:transform .2s;
+  }
+  .fold-h[aria-expanded="true"] .fold-i{transform:rotate(45deg);}
+  .fold-b{padding:2px 16px 11px;}
+  .fold-b[hidden]{display:none;}
+  @media print{
+    .fold-b[hidden]{display:block !important;}
+    .fold-h{display:none;}
+    .fold-b{padding:0 16px;}
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  .kbd{background:#2b3446; color:#e8ecf5; border-radius:6px; padding:2px 8px; font-family:Consolas,monospace; font-size:13px;}
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .concept-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:14px 0;
+  }
+  .concept-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .concept-card h4{color:var(--acc); font-size:15px; margin-bottom:6px;}
+  .concept-card p{font-size:14px; margin:0;}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><span class="cur" title="CASSI：单色散器编码孔径快照光谱成像（2008）">CASSI</span><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>CASSI 学习站</b>
+  <nav class="topnav">
+    <a href="#s0">导读</a><a href="#s0b">0.5 答疑</a><a href="#s1">1 引言</a><a href="#s2p">2.0 零光学</a><a href="#s2">2 系统模型</a>
+    <a href="#s3">3 重建方法</a><a href="#s4">4 实验装置</a><a href="#s5">5 实验结果</a>
+    <a href="#s6">6 总结</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s0">0 导读</a>
+  <a href="#s0b">0.5 答疑笔记</a>
+  <a href="#s1">1 引言</a>
+  <a href="#s2p">2.0 零光学基础</a>
+  <a href="#s2">2 系统模型</a>
+  <a href="#s3">3 数据立方体重建</a>
+  <a href="#s4">4 实验装置</a>
+  <a href="#s5">5 实验结果与讨论</a>
+  <a href="#s6">6 总结</a>
+</nav>
+
+<div class="wrap">
+
+<h1>Single Disperser Design for Coded Aperture Snapshot Spectral Imaging<br><span style="font-size:20px; color:var(--ink2);">单色散器编码孔径快照光谱成像（SD-CASSI）· 中文学习站</span></h1>
+<div class="badges">
+  <span class="badge">Ashwin Wagadarikar, Renu John, Rebecca Willett, David Brady</span>
+  <span class="badge g">Applied Optics, Vol. 47, No. 10, pp. B44–B51</span>
+  <span class="badge g">2008 年 4 月 1 日出版</span>
+  <span class="badge o">杜克大学 电气与计算机工程系</span>
+  <span class="badge o">CASSI 开山硬件论文</span>
+</div>
+
+<!-- ================= 导读 ================= -->
+<section id="s0">
+<h2>0 导读：这篇论文在你知识体系中的位置</h2>
+<p class="lead">你已经熟知 CASSI 的数学模型 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><mi>shift</mi><mo>(</mo><msub><mi>F</mi><mi>k</mi></msub><mo>⊙</mo><mi>M</mi><mo>)</mo></math>、MAP/HQS 深度展开、MST 与 DAUHST。这一切的<b>物理源头</b>就是本文：2008 年 Duke 大学 Brady 组搭建的第一台单棱镜 CASSI 原型机。读这篇论文的重点不是学新数学，而是看清<b>每一个数学符号背后对应哪个光学元件、哪一步物理操作</b>。</p>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <h4>光路五步（对应 y=Σshift(F) 的每一步）</h4>
+    <p>物镜成像 → 编码掩膜调制（⊙M）→ 中继镜 1:1 转像 → 棱镜按波长平移（shift_k）→ CCD 沿波长积分（Σ_k）。</p>
+  </div>
+  <div class="concept-card">
+    <h4>为什么每波段落在固定列范围</h4>
+    <p>棱镜的线性色散 α(λ−λ_c) 把第 k 个波段整体平移约 k 列像素，于是 N×N×K 的立方体被"剪切"后摊在 N×(N+K−1) 的探测器上。</p>
+  </div>
+  <div class="concept-card">
+    <h4>SD 与 DD 的本质区别</h4>
+    <p>DD-CASSI 用第二色散臂"反剪切"，探测器上图像空间配准，只混光谱；SD-CASSI 不反剪切，空间+光谱一起混。</p>
+  </div>
+  <div class="concept-card">
+    <h4>2008 年的重建：没有深度学习</h4>
+    <p>小波域 ℓ₁ 稀疏正则 + GPSR 梯度投影求解（同期还有 TwIST）。一次重建 100 次迭代要跑 14 分钟。</p>
+  </div>
+</div>
+
+<div class="note fold" data-fid="n1"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n1-b"><span class="fold-t">阅读建议：若你觉得光学名词陌生</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n1-b" hidden><b>阅读建议：</b>若你觉得光学名词陌生，<b>先读 2.0 节的「零光学基础」</b>——那里把每个光学符号都翻译成你熟悉的「掩膜 / 平移 / 求和」，并附一个手算例子。第 2 节是全文核心，公式 (1)–(7) 就是 y=Σshift(F) 的连续-离散推导链，请逐式对照。第 3 节的优化问题 (10) 就是你熟知的 MAP 稀疏先验框架——只是当年求解器是 GPSR 而不是展开网络。公式编号与原文完全一致。</div></div>
+</section>
+
+<!-- ================= 0.5 答疑笔记 ================= -->
+<section id="s0b">
+<h2>0.5 答疑笔记：这次卡住的地方全记在这</h2>
+<p class="lead">按「符号 → 矩阵 → 小波 → 目标函数 → 光学」排列。正文某句看不懂时，先回这一节查。记号与原文一致：<b>f</b> 是立方体，<b>g</b> 是测量，<b>H</b> 是前向算子。</p>
+
+<h3>① 符号一次认全</h3>
+<table>
+<tr><th>符号</th><th>含义</th><th>已知 / 未知</th><th>维度或取值</th></tr>
+<tr><td><i>p</i></td><td>空间方向像素数（两个方向各 p 个）</td><td>已知</td><td>本文实验 128</td></tr>
+<tr><td><i>q</i></td><td><b>一符两义</b>：码元宽（每个波段平移几列）／光谱通道数</td><td>已知</td><td>码元 4，波段 28</td></tr>
+<tr><td><i>f</i></td><td>数据立方体（场景光谱密度）</td><td><b>未知</b></td><td>p×p×q</td></tr>
+<tr><td><i>g</i></td><td>探测器测量（一张二维图）</td><td>已知（拍到的）</td><td>p×(p+q−1)</td></tr>
+<tr><td><i>H</i></td><td>系统前向算子，“账本”：谁落到哪个像素</td><td>已知（由 T 与 α 决定）</td><td>[p(p+q−1)] × [p²q]</td></tr>
+<tr><td><i>W</i></td><td>逆小波变换矩阵（合成算子，把系数拼回图像）</td><td>已知</td><td>p²q × p²q(3log₂p+1)</td></tr>
+<tr><td><i>θ</i></td><td>小波系数向量，f = Wθ</td><td><b>未知</b></td><td>p²q(3log₂p+1) × 1</td></tr>
+<tr><td><i>A</i></td><td>感知矩阵 A = HW</td><td>已知</td><td>[p(p+q−1)] × [p²q(3log₂p+1)]</td></tr>
+<tr><td><i>T</i>，t<sub>ij</sub></td><td>编码孔径透射函数 / 离散码元（0 或 1）</td><td>已知（自己设计）</td><td>p×p 码阵</td></tr>
+<tr><td><i>α</i>，λ<sub>c</sub></td><td>色散率（单位波长的横向位移）/ 中心波长（此处位移为 0）</td><td>已知（标定）</td><td>—</td></tr>
+<tr><td><i>w</i></td><td>噪声</td><td><b>未知</b>（随机）</td><td>同 g</td></tr>
+</table>
+<div class="warnbox fold" data-fid="n2"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n2-b"><span class="fold-t">原文有一处记号冲突</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n2-b" hidden><b>原文有一处记号冲突：</b>同一篇里 <i>q</i> 既表示“码元宽度是探测器像素的 q 倍”（本文 4），又表示“光谱通道数”（本文 28）。本站在会混的地方写成 <b>q<sub>mask</sub></b>（=4）与 <b>q<sub>band</sub></b>（=28）。读原文时留意这一句里的 q 指哪个。</div></div>
+
+<h3>② f 和 g 不相乘</h3>
+<div class="card">
+<p><b>两者维度都不同</b>（p²q 对 p(p+q−1)），物理含义也不同：f 是被测对象，g 是拍出来的图。整条链里从来没有 <i>f·g</i> 这个操作。</p>
+<p><b>真正的乘法只有三处：</b></p>
+<ul>
+<li>① 掩膜乘立方体：<i>f</i><sub>0</sub>(x,y;λ)·<i>T</i>(x,y)　— 式 (1)</li>
+<li>② 体素乘码值：<i>f</i><sub>(m−k)nk</sub>·<i>t</i><sub>(m−k)n</sub>　— 式 (7) 的一项</li>
+<li>③ 矩阵乘向量：<i>g</i> = <i>Hf</i>（把 f 拉成一列）</li>
+</ul>
+</div>
+<div class="note fold" data-fid="n3"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n3-b"><span class="fold-t">p×p×q 里的“×”只是尺寸记号，读作“p 乘 p 乘 q 个格点”，不是让 f 去乘 g。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n3-b" hidden><b>p×p×q 里的“×”只是尺寸记号</b>，读作“p 乘 p 乘 q 个格点”，不是让 f 去乘 g。同理 p×(p+q−1) 里的乘只表示探测器有 p 行、(p+q−1) 列。</div></div>
+
+<h3>③ H 是“账本”，维度就是这么来的</h3>
+<p><b>行数从 g 来</b>：探测器 p 行 ×(p+q−1) 列，每个像素占一行 → p(p+q−1) 行。<b>列数从 f 来</b>：立方体 p×p×q，每个体素占一列 → p²q 列。那个“×”是“照片有多少像素”“胶片有多少点”的计数，不是 H 在做乘法。</p>
+<p><b>格子填什么</b>：第 a 行第 b 列 = 该体素的光是否落进该像素，落进去填掩膜码（0 或 1），否则填 0。H 里没有解析公式，是逐条记出来的对应关系。</p>
+<p><b>形状</b>：每列最多 1 个 1（一个体素只落一个像素，掩膜实心则整列为 0）；每行最多 min(p, q) 个 1（像素 (n,m) 只可能收到 j=m−k 落在 1…p 内的那些波段）。</p>
+<p><b>手算玩具</b>（p=2、q=3 → 12 个体素、8 个像素）：</p>
+<pre>b1=f[0][0][0]  b2=f[0][0][1]  b3=f[0][0][2]  b4=f[0][1][0] … b12=f[1][1][2]
+a1…a8：探测器第 0 行 4 个 + 第 1 行 4 个
+
+像素 a2（第 0 行第 1 列）收到两项：
+   k=0、j=1 → b4
+   k=1、j=0 → b2
+所以 H 的这一行 12 格里只有 b2、b4 是 1。
+
+g[a2] = f[0][0][1]·t[0][0] + f[0][1][0]·t[0][1]</pre>
+<p><b>为什么解不唯一</b>：b2 和 b4 都只落进 a2。把 (δ, −δ) 加到 (b2, b4) 上，8 个像素一个都不变，但立方体变了。这种“零空间方向”可以随便构造，所以 8 个方程解不出 12 个未知数。</p>
+
+<h3>④ 小波：三句话 + 为什么可逆</h3>
+<div class="concept-grid">
+  <div class="concept-card"><h4>它是什么</h4><p>把图片换一种记法：不记“每个像素多亮”，改记“在哪个位置、多大尺度上有明暗变化”。拆完仍是同样多个数。</p></div>
+  <div class="concept-card"><h4>为什么稀疏</h4><p>自然场景分片平滑：块内部平坦 → 系数≈0；只有边缘处少数几个大。N×N 图的边缘只占 O(N) 个像素，所以非零比例约 1/N。</p></div>
+  <div class="concept-card"><h4>可逆</h4><p>每层只是对一对数做“平均 / 差”，是个 2×2 可逆矩阵；层数叠加仍可逆。所以在 θ 上挑解，能原样拼回 f。</p></div>
+  <div class="concept-card"><h4>与压缩的区别</h4><p>“可压缩”= 扔掉大部分系数后误差极小。f = Wθ 是<b>还原</b>，不是压缩后的数据；本文 θ 约为 f 的 22 倍。</p></div>
+</div>
+<p><b>最小可逆单元</b>（a, b 两个像素）：</p>
+<pre>[s]   [ 1/2   1/2 ][a]        行列式 = −1/2 ≠ 0 → 可逆
+[d] = [ 1/2  −1/2 ][b]
+
+a = s + d,   b = s − d
+
+例：a=8, b=0 → s=4, d=4 → 拼回 a=8, b=0</pre>
+<p><b>自然图的小波系数</b>：<code>[8,8,8,8,0,0,0,0]</code> 经一层后只剩 1 个非零，这就是“高度可压缩”。</p>
+<p><b>W 的每一列是什么</b>：让第 j 个系数取 1、其余取 0，拼出来的就是第 j 块“小波原子”（一小块平滑区域，或一条横边 / 竖边 / 角点）。f = Wθ 就是“用这些原子按 θ 的权重叠加”。工程上不显式建矩阵（p=128 时每个波段平面是 16384×16384），用卷积实现等价操作。</p>
+
+<h3>⑤ θ 的维度：3log₂p+1 和“冗余”</h3>
+<p>每层分解产生 3 个细节带（横边 / 竖边 / 角点）+ 1 个低频带。<b>下采样</b>时每层尺寸减半，总系数 = 像素数；<b>不下采样</b>（本文）时每层都保持 p×p，层数 L = log₂p，于是每个波段的平面数 = 3L+1 = 3log₂p+1，再乘 p² 和 q：</p>
+<div class="formula-box"><i>θ</i> 长度 = p²q · (3log₂p + 1)　　（p=128 → 3log₂128+1 = 22 倍）</div>
+<p><b>“冗余”</b>：同一个 f 有很多种 θ 写法，系数之间线性相关，同一份信息存了 22 遍——不提供新信息，只换取下面这条性质。</p>
+<p><b>“平移不变”为什么必须</b>：抽样式小波按固定配对下采样，平移一格配对就全变：</p>
+<pre>原图 [8, 8, 0, 0] → 配对 (8,8)(0,0) → 低频 [8, 0]，细节 [0, 0]
+右移 [0, 8, 8, 0] → 配对 (0,8)(8,0) → 低频 [4, 4]，细节 [−4, 4]</pre>
+<p>图几乎没变，系数从“1 个非零”变成“4 个全非零”。而 CASSI 的核心动作恰恰是“第 k 个波段整体右移 k 列”，用抽样式小波会让同一场景在不同波段下的稀疏结构完全不同，优化就会把这种差异当成真实结构 → 条带伪影。非抽取小波平移时系数只是跟着平移，稀疏度不变。</p>
+
+<h3>⑥ 为什么求 θ，不求 f；以及 A = HW</h3>
+<div class="card">
+<p><b>要求的是立方体 f</b>，θ 只是中间变量：</p>
+<pre>g（已知） → 解 θ̂（稀疏系数） → f̂ = Wθ̂（交付的立方体）</pre>
+<p><b>为什么绕这一步</b>：稀疏只在 θ 坐标下成立。直接在 f 上惩罚 |f|₁ 会变成“让图尽量暗”，是错的；换元后 θ 一一对应 f（W 可逆），求解等价。</p>
+</div>
+<table>
+<tr><th>式</th><th>写法</th><th>注意</th></tr>
+<tr><td>前向</td><td><i>g</i> = <i>Hf</i> + <i>w</i></td><td>物理模型，式 (7)</td></tr>
+<tr><td>换元后</td><td><i>g</i> = <i>Aθ</i> + <i>w</i>，<i>A</i> = <i>HW</i></td><td>本文测量是 g、噪声是 w；写成 y=Aθ+n 是沿用别处记号，同页混用会乱</td></tr>
+<tr><td>W 的身份</td><td>逆小波变换（合成）</td><td>若误当正变换，会错写成 A = HWᵀ</td></tr>
+</table>
+<p><b>A 比 H 还扁</b>：列数是 p²q(3log₂p+1)。所以 RIP / 不相干性都是对 A 说的，不是对 H 说的。</p>
+
+<h3>⑦ 式 (10) 怎么来的</h3>
+<ol>
+<li><b>物理模型</b>：g = Hf + w</li>
+<li><b>换元</b>：f = Wθ → g = HWθ + w</li>
+<li><b>假设噪声高斯</b> → 最大似然 = 最小二乘：min ‖g − HWθ‖²</li>
+<li><b>但欠定，解无穷多</b> → 加场景先验“θ 稀疏” → + τ‖θ‖₁</li>
+<li>解出 θ̂ 后回代 f̂ = Wθ̂（式子最外层的 W）</li>
+</ol>
+<div class="formula-box">θ̂ = argmin<sub>θ</sub> ‖g − HWθ‖<sub>2</sub><sup>2</sup> + τ‖θ‖<sub>1</sub>，　f̂ = Wθ̂</div>
+<table>
+<tr><th>情形</th><th>结果</th></tr>
+<tr><td>只留第一项</td><td>无穷多解，挑到的是噪声和伪影</td></tr>
+<tr><td>只留第二项</td><td>θ 全取 0，最稀疏但完全不管测量</td></tr>
+<tr><td>τ 太大</td><td>过度稀疏，细节被抹掉、图变糊</td></tr>
+<tr><td>τ 太小</td><td>拟合过度，条纹伪影和噪点回来</td></tr>
+</table>
+<p><b>统计身份</b>：高斯似然 + 拉普拉斯先验 = MAP，因此 τ = 2σ²/b（σ 噪声强度，b 先验尺度）。τ 不是玄学，是“噪声多大 / 场景多稀疏”的比值。</p>
+<p><b>为什么是 ℓ₁</b>：ℓ₀ 不可解；ℓ₂ 会把能量摊薄、反而不稀疏；ℓ₁ 凸、可解，且在原点有尖角，解容易落在坐标轴上（恰好为 0）。RIP 条件下 ℓ₁ 与 ℓ₀ 同解。</p>
+
+<h3>⑧ RIP / 不相干性一句话</h3>
+<p>“不相干”= 任意少数几列都不能长太像。两列几乎平行，就意味着两个体素在照片上无法区分，互换看不出变化（第 ③ 节那个 δ 例子）；不相干就是反过来：每个体素都有独特的“指纹”。RIP 的严格说法是“任何稀疏 θ 测完能量基本不变（不被压扁）”。满足时，ℓ₁ 以高概率找回真解，测量数只需 m ≳ k·log(n/k) 量级。</p>
+<p><b>为什么只能谈 A，不能谈 H</b>：RIP 是定义在“稀疏系数 → 测量”这个映射上的，那正是 <b>A = HW</b>。H 单独看，每列只有一个 1；两个体素落进同一像素时两列<b>完全相同</b>，相干度直接等于 1，RIP 必然不成立（k≥2 就崩）。</p>
+<p><b>但 A 也不自动满足</b>：非抽取小波高度冗余，相邻尺度的原子长得很像，反而会把相关性推高。所以“不相干”是<b>设计目标</b>——靠伪随机码（192 阶 S 矩阵）和色散错位去争取，不是定理保证。原文全文并未出现 RIP / 不相干性字样，也没有证明，只给出方法并靠实验验证。</p>
+
+<h3>⑨ 光学五步（式 1–4）与一个常见误读</h3>
+<table>
+<tr><th>步</th><th>动作</th><th>式子</th></tr>
+<tr><td>①</td><td>掩膜<b>逐点相乘</b>　f₁ = f₀·T</td><td>(1)</td></tr>
+<tr><td>②</td><td>棱镜<b>整体平移</b>　f₂(x) = f₁(x + α(λ−λ_c))</td><td>(2)</td></tr>
+<tr><td>③</td><td>探测器<b>沿 λ 积分</b>（探测器不感色）</td><td>(3)</td></tr>
+<tr><td>④</td><td><b>空间像素采样</b>（rect 切格）</td><td>(4)</td></tr>
+<tr><td>⑤</td><td><b>加噪声</b> w<sub>nm</sub></td><td>(4)</td></tr>
+</table>
+<p>顺序是<b>掩膜在前、色散在后</b>——这正是 SD 与 DD 的分界（DD 是先平移、再掩膜、最后反平移）。</p>
+<div class="warnbox fold" data-fid="n4"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n4-b"><span class="fold-t">式 (2) 的积分不是求和。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n4-b" hidden><b>式 (2) 的积分不是求和。</b>里面的 δ 函数让它退化成“取一个点”：∬δ(x'−a)δ(y'−b) f dx'dy' = f(a,b)。它只表达两件事：1:1 中继成像（点对点搬运、不放大不模糊）+ 沿 x 方向平移 α(λ−λ_c)。真正“沿 λ 累加”的是式 (3)。</div></div>
+<pre>离散后一行：g[nm] = Σ_k f[(m−k)nk] · t[(m−k)n] + w[nm]
+             t → ①掩膜， m−k → ②平移， Σ_k → ③积分， (n,m) → ④像素， w → ⑤噪声</pre>
+
+<h3>⑩ 容易误解的地方（对照表）</h3>
+<table>
+<tr><th>容易误解</th><th>正确说法</th></tr>
+<tr><td>f 和 g 相乘</td><td>不相乘；乘的是 T·f 和 H·f</td></tr>
+<tr><td>θ 是“压缩后的数据”</td><td>θ 是系数表示，f=Wθ 是<b>还原</b>；本文 θ 约为 f 的 22 倍</td></tr>
+<tr><td>θ 是已知的</td><td>θ 是唯一未知量；已知的是 A 和 g</td></tr>
+<tr><td>每行最多 q 个 1</td><td>最多 min(p, q) 个；p≪q 时就是最多 p 个</td></tr>
+<tr><td>式 (2) 的积分是求和</td><td>只做坐标平移；求和是式 (3)</td></tr>
+<tr><td>H 就是感知矩阵</td><td>感知矩阵是 A = HW</td></tr>
+<tr><td>y = Aθ + n</td><td>本文应写 g = Aθ + w</td></tr>
+<tr><td>p×p×q 的 × 是乘法</td><td>是尺寸记号</td></tr>
+<tr><td>“先验”是让 θ 变小</td><td>是让大多数分量为 0（稀疏），不是整体变小（那是 ℓ₂）</td></tr>
+</table>
+
+<h3>⑪ GPSR 要不要学</h3>
+<table>
+<tr><th>目标</th><th>要不要学 GPSR</th></tr>
+<tr><td>理解本文物理与结论</td><td>不要。它只是 2008 年的求解器选择，不是本文贡献</td></tr>
+<tr><td>复现 2008 年这台机器</td><td>要（也可换成 FISTA）</td></tr>
+<tr><td>做今天的 CASSI 重建（MST / DAUHST 路线）</td><td>不要，学展开网络（梯度下降 + 软阈值）</td></tr>
+<tr><td>答辩被问“用的什么求解器”</td><td>三句话够：转成边界约束二次规划；梯度投影 + 线搜索迭代；输出 θ̂ 再乘 W</td></tr>
+</table>
+<div class="note fold" data-fid="n5"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n5-b"><span class="fold-t">精力分配建议：跳过 GPSR</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n5-b" hidden><b>精力分配建议：</b>跳过 GPSR，把时间放在 ① 式 (1)–(7) 的光学推导（本文真正的“设计”部分）；② 展开网络那条线（后面真正会用到的）。</div></div>
+</section>
+
+<!-- ================= 1 引言 ================= -->
+<section id="s1">
+<h2>1 引言（Introduction）</h2>
+
+<p><b>译文。</b>光谱成像生成场景光谱变化的空间分布图，广泛应用于环境遥感、军事目标识别、天体物理与生物医学光学。光谱成像仪输出的每个像素位置是一个光谱向量，两个空间维加一个光谱维构成的三维数据集称为<b>数据立方体（data cube）</b>。</p>
+
+<p><b>译文。</b>传统方案各有硬伤：扫帚式（whiskbroom）、推扫式（pushbroom）与可调滤光片成像仪需要时间扫描，且对非相干光源光收集效率差、信噪比低；扫描 Michelson 傅里叶变换光谱成像仪需要极高的机械稳定性；Hadamard 复用推扫方案依赖昂贵的空间光调制器，且仍然需要扫描，难以拍摄非静态场景。层析路线（Mooney 的直视旋转色散设计、CTIS 计算层析成像光谱仪）虽有快照能力，但受傅里叶切片定理限制存在傅里叶空间的"缺失锥（missing cone）"问题，CTIS 还需要大靶面焦平面。</p>
+
+<p><b>译文。</b>上述所有设计有一个共同点：<b>测量总数 ≥ 重建立方体的体素总数</b>。与此相反，我们组提出了<b>压缩光谱成像（compressive spectral imaging）</b>——故意让测量数少于立方体体素数 [12]。压缩感知利用自然场景在某个多尺度基上趋于稀疏这一关键性质，求解这个欠定的立方体估计问题。为此我们研制了<b>编码孔径快照光谱成像仪（CASSI）</b>：用一个编码孔径和一个或多个色散元件调制场景光场，探测器拍下三维数据立方体的二维复用投影。复用的具体形式取决于编码孔径与色散元件在仪器中的相对位置。</p>
+
+<div class="note fold" data-fid="n6"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n6-b"><span class="fold-t">直觉："测量数 &lt; 体素数"就是欠定方程 y=Φx 且 Φ 是扁矩阵。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n6-b" hidden><b>直觉：</b>"测量数 < 体素数"就是欠定方程 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><mi>Φ</mi><mi>x</mi></math> 且 Φ 是扁矩阵。这在 2006–2008 年是 Candès/Donoho 压缩感知刚兴起的时代背景——本文是把 CS 思想<b>第一次做成光谱成像硬件</b>的工作。你后来学的所有 CASSI 重建算法（GAP、TwIST、PnP、MST、DAUHST）都在解这台机器造出来的同一个欠定问题。</div></div>
+
+<h3>DD-CASSI 回顾与 SD-CASSI 的提出</h3>
+<p><b>译文。</b>我们最近报道了双色散器（DD）CASSI [15]：两条顺序色散臂反向布置，使第二臂的色散<b>抵消</b>第一臂引入的色散；编码孔径置于两臂之间，用针对高光谱图像设计的期望最大化（EM）方法恢复立方体。DD-CASSI 等价于施加空间变化的窄特征光谱滤波器，探测器测量的是立方体在光谱域的投影——<b>本质上牺牲空间信息换取光谱信息</b>。其优点是测量图像与场景相似、易于对焦，且可对探测器数据做局部块处理。</p>
+<p><b>译文。</b>本文报道新的压缩仪器——<b>单色散器（SD）CASSI</b>。与 DD 一样，它不直接测量每个体素，而是采集少量（相对立方体尺寸）编码测量，再用稀疏重建估计立方体。SD 把每个空间位置的光谱信息<b>色散到探测器上很大一片区域</b>，因此空间与光谱信息在探测器上被一起复用，其感知算子的零空间与 DD 不同；原始测量几乎看不出场景的空间结构，块处理也更困难。</p>
+<p><b>译文。</b>由于 DD 只复用光谱信息，它<b>无法重建点光源的光谱</b>；而 SD 可以——只要该点源空间上落在编码孔径的一个开孔元上。因此：需要高空间分辨率、光谱要求宽松时选 DD；光谱分辨率更关键时选 SD。SD 还少用光学元件、装调更容易，并摆脱了 CTIS "多次投影 + 大焦平面"的约束——<b>本质上，一幅被孔径编码在全波段上调制过的、光谱色散的立方体投影，就足以重建整个光谱立方体</b>。</p>
+
+<div class="note fold" data-fid="n7"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n7-b"><span class="fold-t">一句话记住两者的分工</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n7-b" hidden><b>一句话记住两者的分工：</b>DD-CASSI 的测量 ≈ 场景照片（空间保真、光谱混叠）；SD-CASSI 的测量 ≈ 一堆错位叠加的编码鬼影（空间光谱都混）。你今天见到的主流 CASSI 重建论文（MST、DAUHST 等）几乎全部基于 <b>SD 架构</b>的前向模型。</div></div>
+</section>
+
+<!-- ================= 2 系统模型 ================= -->
+<section id="s2">
+<h2>2 系统模型（System Model）</h2>
+
+<h3 id="s2p" style="margin-top:0;">2.0 零光学基础：不会光学也能读懂这一节</h3>
+
+<p class="lead">这一节出现的“光谱密度、色散率、透射函数、rect、δ”都不是新数学，只是<b>三种日常物品</b>的名字。先把它们认全，公式 (1)–(7) 就自动变成你早就写过的东西。</p>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <h4>① 编码掩膜 = 一块打孔挡板</h4>
+    <p>镀铬石英玻璃，上面刻着方格。透光的格子记 1，挡住的记 0。光穿过它 = 每个像素乘一个 0 或 1。这就是你代码里的掩膜矩阵 <code>M</code>。</p>
+  </div>
+  <div class="concept-card">
+    <h4>② 色散棱镜 = 三棱镜把白光分成彩虹</h4>
+    <p>棱镜让不同颜色偏折角度不同：红光挪得多、蓝光挪得少。<b>光学里“色散”= 数学里“按波长做不同的平移”</b>，没有第二个含义。</p>
+  </div>
+  <div class="concept-card">
+    <h4>③ 探测器（CCD）= 黑白相机</h4>
+    <p>它分不清颜色，只会数光子：红光绿光蓝光一起打上来，它就报一个总数。这就是为什么最后要“沿波长求和”。</p>
+  </div>
+</div>
+
+<div class="note fold" data-fid="n8"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n8-b"><span class="fold-t">一句话概括这台机器</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n8-b" hidden><b>一句话概括这台机器：</b>把同一场景的 K 张“不同颜色的照片”，先每张都盖上<b>同一块</b>打孔挡板，再把第 k 张整幅<b>向右挪 k 格</b>，最后<b>全部叠成一张黑白照片</b>拍下来。论文的 7 个公式，只是在用微积分语言把这句话严谨地重写一遍——它没有引入任何新数学思想。</div></div>
+
+<h4 style="margin:20px 0 6px; color:var(--acc);">符号词典：每个“光学名词”翻译成你熟悉的东西</h4>
+<table>
+  <tr><th>论文写的</th><th>论文叫它什么</th><th>白话是什么</th><th>你熟悉的对应物</th></tr>
+  <tr><td><code>f₀(x, y; λ)</code></td><td>光谱密度</td><td>场景在“波长 λ”那一层的二维亮度图</td><td>张量 <code>F[..., k]</code></td></tr>
+  <tr><td><code>(x, y)</code></td><td>空间坐标</td><td>图上的横向、纵向位置</td><td>像素坐标 / 行、列</td></tr>
+  <tr><td><code>λ</code></td><td>波长</td><td>“第几种颜色”</td><td>波段索引 <code>k</code></td></tr>
+  <tr><td><code>λ_c</code></td><td>中心波长</td><td>选定的参考色：它<b>不挪动</b>，别的颜色相对它挪</td><td>基准 <code>k₀</code></td></tr>
+  <tr><td><code>T(x, y)</code></td><td>透射函数</td><td>挡板上某个位置是洞（1）还是墙（0）</td><td>掩膜 <code>M</code></td></tr>
+  <tr><td><code>α</code></td><td>线性色散率</td><td>每差 1 nm 波长，光斑横向挪多少像素</td><td>每波段平移步长 <code>d</code></td></tr>
+  <tr><td><code>α(λ − λ_c)</code></td><td>色散位移</td><td>某颜色总共挪了多少格</td><td>第 k 波段平移 <code>k</code> 列</td></tr>
+  <tr><td><code>rect(x/Δ − m, …)</code></td><td>矩形窗函数</td><td>“第 m 个格子这一块方形区域”，块内为 1、块外为 0</td><td>一个像素的感光面积</td></tr>
+  <tr><td><code>δ(…)</code></td><td>Dirac 函数</td><td>“只从这一个点原样搬过来”，不模糊、不缩放</td><td>无损搬运 / 单位置换</td></tr>
+  <tr><td><code>∫ dλ</code></td><td>沿波长积分</td><td>把该点所有颜色的光加成一个数</td><td>沿波段维求和 <code>Σ_k</code></td></tr>
+  <tr><td><code>g(x, y)</code></td><td>探测器上的连续像</td><td>拍到的黑白照片（连续版）</td><td><code>y</code></td></tr>
+  <tr><td><code>g_nm</code></td><td>第 (n, m) 个像素读数</td><td>照片上某个格子的具体数字</td><td><code>y[n, m]</code></td></tr>
+  <tr><td><code>Δ</code></td><td>像素尺寸</td><td>一个格子有多大</td><td>分辨率 / 采样间隔</td></tr>
+  <tr><td><code>t_{n′m′}</code></td><td>码元开/关</td><td>挡板某小格是洞=1 还是墙=0</td><td><code>M[i, j] ∈ {0,1}</code></td></tr>
+  <tr><td><code>q</code></td><td>码元尺寸倍数</td><td>一个洞占几个探测器像素（本文 q = 4）</td><td>掩膜上采样倍率</td></tr>
+  <tr><td><code>H</code></td><td>系统算子</td><td>“把立方体压成一张照片”的全部规则</td><td>前向算子；感知矩阵是 <code>A=HW</code></td></tr>
+  <tr><td><code>w_nm</code></td><td>噪声</td><td>相机读数误差</td><td><code>n</code></td></tr>
+</table>
+
+<h4 style="margin:22px 0 6px; color:var(--acc);">七条公式的白话版（先看这张表，再回头看公式）</h4>
+<table>
+  <tr><th>公式</th><th>论文在算</th><th>人话</th></tr>
+  <tr><td>(1)</td><td><code>f₁ = f₀ · T</code></td><td>光穿过挡板：每个像素乘 0 或 1。<b>乘掩膜</b></td></tr>
+  <tr><td>(2)</td><td>含 δ 与 α(λ−λ_c) 的二维积分</td><td>棱镜把每种颜色整幅平移不同格数。<b>按波段平移</b></td></tr>
+  <tr><td>(3)</td><td><code>g(x,y) = ∫ f₁(平移后) dλ</code></td><td>黑白相机把全部颜色加起来。<b>沿波段求和</b></td></tr>
+  <tr><td>(4)</td><td>再乘 rect、再积分，加 <code>w</code></td><td>把连续照片切成像素格子，每格积成一个数，再加噪声。<b>离散化</b></td></tr>
+  <tr><td>(5)</td><td><code>T = Σ t_{n′m′} · rect(…)</code></td><td>挡板就是一堆 0/1 小方块拼起来的。<b>掩膜离散化</b></td></tr>
+  <tr><td>(6)</td><td>把 (5) 代进 (4)</td><td>(4) 和 (5) 合并，没有新物理。<b>纯代数代入</b></td></tr>
+  <tr><td>(7)</td><td><code>g_nm = Σ_k f_{(m−k)nk} · t_{(m−k)n} + w</code></td><td>就是 <code>y = Σ_k shift_k(F_k ⊙ M)</code>。<b>你的老公式</b></td></tr>
+</table>
+
+<h4 style="margin:22px 0 6px; color:var(--acc);">手算一遍：3 个波段、4 列、掩膜 1010</h4>
+<p>假设只有 3 种颜色（k = 1, 2, 3），每张图只有 4 列，挡板在 4 列上的开闭是 <code>[1, 0, 1, 0]</code>。规则：第 k 张向右挪 k−1 格（k=1 不动，k=2 挪 1 格，k=3 挪 2 格）。</p>
+<pre>
+原始三张（每张 4 列，数值就是亮度）
+  k=1 :  2 5 1 7
+  k=2 :  3 8 4 6
+  k=3 :  9 1 2 5
+
+第一步 盖挡板 1010（逐列乘 0/1）
+  k=1 :  2 0 1 0
+  k=2 :  3 0 4 0
+  k=3 :  9 0 2 0
+
+第二步 按波段平移（右移 k-1 格，左侧补 0）
+  k=1 :  2 0 1 0        （不动）
+  k=2 :  0 3 0 4        （右移 1）
+  k=3 :  0 0 9 0        （右移 2，第 4 列 0 被挤出）
+        -------------
+第三步 三行相加 = 探测器读数
+  g   :  2 3 10 4
+
+于是"立方体 3×4 = 12 个数"被压成了"测量 4 个数"。
+</pre>
+<div class="note fold" data-fid="n9"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n9-b"><span class="fold-t">逐列核对这个例子</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n9-b" hidden><b>逐列核对这个例子，公式 (7) 就通了：</b>看第 3 列读数 10，它是三个波段的贡献之和：<br>
+• <code>k=1</code> 贡献 <b>1</b>（它自己第 3 列，挡板开）<br>
+• <code>k=2</code> 贡献 <b>0</b>（它右移 1 格后落在第 3 列的是自己的第 2 列，而挡板在第 2 列是关的，所以被挡掉了）<br>
+• <code>k=3</code> 贡献 <b>9</b>（它右移 2 格后落在第 3 列的是自己的第 1 列，挡板开）<br>
+1 + 0 + 9 = 10。<b>这就是公式 (7) 下标写成 (m−k) 的全部含义</b>：读第 m 列时，要去第 (m−k) 列找第 k 个波段；而 <code>t_{(m−k)n}</code> 提醒你“挡板状态要按<b>挪动前</b>的位置去查”。</div></div>
+
+<div class="warnbox fold" data-fid="n10"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n10-b"><span class="fold-t">如果你只想记住一句话</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n10-b" hidden><b>如果你只想记住一句话：</b>CASSI 的公式之所以看着吓人，是因为它用积分和 δ 函数把“<b>乘掩膜 → 按颜色平移 → 全部相加</b>”这三件极简单的事写得很严谨。把 α(λ−λ_c) 读成“第 k 波段平移 k 格”、把 ∫dλ 读成“Σ_k”、把 T 读成“M”，剩下的就是你写过无数次的 <code>y = Σ shift(F ⊙ M)</code>。</div></div>
+
+<p style="margin-top:26px;"><b>译文。</b>压缩快照 SD-CASSI 的示意图如图 1 所示。一个标准成像镜头将远处场景成像在<b>编码孔径所在平面</b>；编码孔径用编码图案对光谱立方体所有波长的空间信息进行调制；把这个平面上被编码调制的立方体经色散元件再成像，会在探测器阵列平面上得到<b>一系列位置随波长变化的、被码调制场景的像</b>。该平面的空间光强分布包含场景空间与光谱信息的编码混合。这一设计本质上是把我们此前的计算型静态多模态复用光谱仪 [10] 架构扩展到计算光谱成像，只是在输入孔径码前方加了一个成像镜头。</p>
+
+<figure>
+  <img src="images/fig-1.png" alt="SD-CASSI 光路示意图（原文 Fig. 1）">
+  <figcaption>原文 Fig. 1（论文原图，图内英文标注保持不动）：SD-CASSI 光路示意图——成像物镜把场景成像到编码孔径上；中继镜组把编码孔径平面的像经色散元件（棱镜）转送到探测器。光路主线：物镜 → 编码掩膜 → 中继镜 → 色散棱镜 → 探测器。</figcaption>
+</figure>
+
+<div class="note fold" data-fid="n11"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n11-b"><span class="fold-t">光路逐步拆解（把图 1 映射成你熟悉的操作链）</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n11-b" hidden><b>光路逐步拆解（把图 1 映射成你熟悉的操作链）：</b><br>
+① <b>物镜</b>：把场景光谱密度 f₀(x,y;λ) 成像到掩膜平面——还是 f₀，只是换了坐标系。<br>
+② <b>编码掩膜</b> T(x,y)：逐点相乘 —— 这就是 ⊙M。<br>
+③ <b>中继镜</b>：单位倍率 1:1 转像（不改变坐标，论文用 Dirac δ 描述）。<br>
+④ <b>棱镜</b>：把波长 λ 的光横向平移 α(λ−λ_c)—— 这就是 shift_k，每个波段平移量不同。<br>
+⑤ <b>CCD</b>：对波长不敏感，把沿 λ 方向所有光子加在一起 —— 这就是 Σ_k。<br>
+于是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><mi>shift</mi><msub><mo>(</mo><msub><mi>F</mi><mi>k</mi></msub><mo>⊙</mo><mi>M</mi><mo>)</mo><mi>k</mi></msub></math> 不是假设，而是这台光机的物理事实。</div></div>
+
+<p><b>译文。</b>下面用数学建模 SD-CASSI 的感知过程，以推导重建算法所需的系统算子矩阵。模型<b>不计入</b>光学元件引入的模糊与谱线弯曲（smile）失真 [16]，但足以刻画各光学元件执行的基本操作。</p>
+
+<h3>公式 (1)：掩膜调制</h3>
+<p><b>译文。</b>进入仪器并被转送到编码孔径平面的光谱密度记为 f₀(x,y;λ)。设印在编码孔径上的透射函数为 T(x,y)，则紧接编码孔径之后的光谱密度为</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub><mi>f</mi><mn>1</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>;</mo><mi>λ</mi><mo>)</mo>
+  <mo>=</mo>
+  <msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>;</mo><mi>λ</mi><mo>)</mo>
+  <mi>T</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>
+</math>
+<div class="formula-label">(1)</div>
+</div>
+<div class="note fold" data-fid="n12"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n12-b"><span class="fold-t">直觉：这就是逐点乘掩膜 F⊙M。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n12-b" hidden><b>直觉：</b>这就是逐点乘掩膜 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi><mo>⊙</mo><mi>M</mo></math>。注意 T 不依赖波长——<b>同一个码对所有波段同时调制</b>，这是 CASSI 与"逐波段滤波"类仪器的本质区别，也是前向模型里 M 不带下标 k 的原因。</div></div>
+
+<h3>公式 (2)：中继 + 色散后的剪切立方体</h3>
+<p><b>译文。</b>经编码孔径、中继镜组与色散元件传播后，探测器平面上的光谱密度为</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mtable>
+    <mtr><mtd>
+      <msub><mi>f</mi><mn>2</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>;</mo><mi>λ</mi><mo>)</mo>
+      <mo>=</mo>
+      <mo>∬</mo>
+      <mi>δ</mi><mo>(</mo><msup><mi>x</mi><mo>′</mo></msup><mo>−</mo><mo>(</mo><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>)</mo><mo>)</mo>
+      <mi>δ</mi><mo>(</mo><msup><mi>y</mi><mo>′</mo></msup><mo>−</mo><mi>y</mi><mo>)</mo>
+      <msub><mi>f</mi><mn>1</mn></msub><mo>(</mo><msup><mi>x</mi><mo>′</mo></msup><mo>,</mo><msup><mi>y</mi><mo>′</mo></msup><mo>;</mo><mi>λ</mi><mo>)</mo>
+      <mi>d</mi><msup><mi>x</mi><mo>′</mo></msup><mi>d</mi><msup><mi>y</mi><mo>′</mo></msup>
+    </mtd></mtr>
+    <mtr><mtd>
+      <mo>=</mo>
+      <msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>y</mi><mo>;</mo><mi>λ</mi><mo>)</mo>
+      <mi>T</mi><mo>(</mo><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>y</mi><mo>)</mo>
+    </mtd></mtr>
+  </mtable>
+</math>
+<div class="formula-label">(2)</div>
+</div>
+<p><b>译文。</b>其中 Dirac δ 函数描述了"单位倍率成像镜组 + 线性色散率为 α、中心波长 λ_c 的色散元件"的传播过程。</p>
+<div class="note fold" data-fid="n13"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n13-b"><span class="fold-t">直觉（这是全文最关键的一式）</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n13-b" hidden><b>直觉（这是全文最关键的一式）：</b>δ(x′−(x+α(λ−λ_c))) 表示中继镜 1:1 成像的同时，棱镜把波长 λ 的整幅图像在 x 方向平移 α(λ−λ_c)。结果：立方体沿 x 方向被<b>剪切（shear）</b>——第 λ_c 波段不动，红光移得多、蓝光移得少（符号取决于棱镜朝向）。<b>这就是为什么色散后每个波段落在固定的列范围</b>：波段 λ_k 的整幅编码像被刚性平移约 α(λ_k−λ_c) 这么多个像素，相邻波段错开固定列数，彼此不混形状、只在空间上错位叠加。DD-CASSI 的第二色散臂做的就是反向剪切（unshear），把 α 消掉使图像重新空间配准——SD 没有这一臂，剪切被保留到探测器上。</div></div>
+
+<h3>公式 (3)：探测器沿波长积分</h3>
+<p><b>译文。</b>探测器阵列对波长不敏感，测量的是入射光<b>强度</b>而非光谱密度。因此探测器上的连续像为</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>g</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>
+  <mo>=</mo>
+  <mo>∫</mo>
+  <msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>y</mi><mo>;</mo><mi>λ</mi><mo>)</mo>
+  <mi>T</mi><mo>(</mo><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>y</mi><mo>)</mo>
+  <mi>d</mi><mi>λ</mi>
+</math>
+<div class="formula-label">(3)</div>
+</div>
+<p><b>译文。</b>这幅图像是"先被掩膜调制、再被横向剪切的立方体"沿波长维的求和。注意这与 DD-CASSI 探测器上形成的空间配准图像不同：DD 是立方体<b>先被剪切、再被掩膜调制、最后被反剪切</b>之后沿波长求和。</p>
+<div class="note fold" data-fid="n14"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n14-b"><span class="fold-t">直觉：式 (3) 就是 y=∑kshift(Fk⊙M)k 的连续版本</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n14-b" hidden><b>直觉：</b>式 (3) 就是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><munder><mo>∑</mo><mi>k</mi></munder><mi>shift</mi><msub><mo>(</mo><msub><mi>F</mi><mi>k</mi></msub><mo>⊙</mo><mi>M</mo><mo>)</mo><mi>k</mi></msub></math> 的连续版本：对每个 λ，把 F(·,·;λ)⊙T 平移 α(λ−λ_c)，再沿 λ 加起来。黑白 CCD 没有滤光片阵列，天然执行"沿光谱维积分"这一步——<b>多路复用是光学免费完成的</b>，这正是快照（snapshot）一词的含义。</div></div>
+
+<h3>公式 (4)：像素化采样与噪声</h3>
+<p><b>译文。</b>探测器阵列在空间上被像素化，像素尺寸为 Δ，g(x,y) 在两个维度上被采样。含噪声 w 时，探测器 (n,m) 位置的测量为</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mtable>
+    <mtr><mtd>
+      <msub><mi>g</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+      <mo>=</mo>
+      <mo>∬</mo>
+      <mi>g</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>
+      <mi>rect</mi><mo>(</mo><mfrac><mi>x</mi><mi>Δ</mi></mfrac><mo>−</mo><mi>m</mi><mo>,</mo><mfrac><mi>y</mi><mi>Δ</mi></mfrac><mo>−</mo><mi>n</mi><mo>)</mo>
+      <mi>d</mi><mi>x</mi><mi>d</mi><mi>y</mi>
+      <mo>+</mo><msub><mi>w</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+    </mtd></mtr>
+    <mtr><mtd>
+      <mo>=</mo>
+      <mo>∭</mo>
+      <msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>y</mi><mo>;</mo><mi>λ</mi><mo>)</mo>
+      <mi>T</mi><mo>(</mo><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>y</mi><mo>)</mo>
+      <mi>rect</mi><mo>(</mo><mfrac><mi>x</mi><mi>Δ</mi></mfrac><mo>−</mo><mi>m</mi><mo>,</mo><mfrac><mi>y</mi><mi>Δ</mi></mfrac><mo>−</mo><mi>n</mi><mo>)</mo>
+      <mi>d</mi><mi>x</mi><mi>d</mi><mi>y</mi><mi>d</mi><mi>λ</mi>
+      <mo>+</mo><msub><mi>w</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+    </mtd></mtr>
+  </mtable>
+</math>
+<div class="formula-label">(4)</div>
+</div>
+<div class="note fold" data-fid="n15"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n15-b"><span class="fold-t">直觉：rect(x/Δ−m, y/Δ−n) 是第 (n,m) 个像素的感光窗</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n15-b" hidden><b>直觉：</b>rect(x/Δ−m, y/Δ−n) 是第 (n,m) 个像素的感光窗：每个像素把它面积内的连续光强积分成一个数。连续世界 → 离散测量 y 的这一步就是这么朴素。w_nm 是读出/光子噪声——你熟悉的 y = Φx + n 里的 n。</div></div>
+
+<h3>公式 (5)：编码孔径的离散化表示</h3>
+<p><b>译文。</b>若编码孔径的最小特征尺寸取探测器像素 Δ 的整数倍 q，则物理系统重建立方体时可避免亚像素级对准要求。孔径图案 T(x,y) 可表示为方形针孔的空间阵列，每个针孔边长 qΔ，t_{n′m′} 表示针孔阵列 (n′,m′) 位置处的开（1）/ 关（0）：</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>T</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo>
+  <mo>=</mo>
+  <munder><mo>∑</mo><mrow><msup><mi>m</mi><mo>′</mo></msup><mo>,</mo><msup><mi>n</mi><mo>′</mo></msup></mrow></munder>
+  <msub><mi>t</mi><mrow><msup><mi>n</mi><mo>′</mo></msup><msup><mi>m</mi><mo>′</mo></msup></mrow></msub>
+  <mi>rect</mi><mo>(</mo><mfrac><mi>x</mi><mrow><mi>q</mi><mi>Δ</mi></mrow></mfrac><mo>−</mo><msup><mi>m</mi><mo>′</mo></msup><mo>,</mo><mfrac><mi>y</mi><mrow><mi>q</mi><mi>Δ</mi></mrow></mfrac><mo>−</mo><msup><mi>n</mi><mo>′</mo></msup><mo>)</mo>
+</math>
+<div class="formula-label">(5)</div>
+</div>
+<div class="note fold" data-fid="n16"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n16-b"><span class="fold-t">直觉：掩膜不是连续灰度</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n16-b" hidden><b>直觉：</b>掩膜不是连续灰度，而是一格一格的二值小方块，每格 q×q 个探测器像素（本机 q=4，另加两行全闭行）。这就是你代码里那个 0/1 掩膜矩阵 M 的物理实体——镀铬石英玻璃上刻出来的透光/不透光格子。"q 取整数"保证码元边界与像素边界对齐，前向模型里 M 才能取干净的 0/1。</div></div>
+
+<h3>公式 (6)：代入孔径模型后的测量</h3>
+<p><b>译文。</b>用上述孔径表示，式 (4) 的探测器测量变为</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub><mi>g</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+  <mo>=</mo>
+  <munder><mo>∑</mo><mrow><msup><mi>m</mi><mo>′</mo></msup><mo>,</mo><msup><mi>n</mi><mo>′</mo></msup></mrow></munder>
+  <msub><mi>t</mi><mrow><msup><mi>n</mi><mo>′</mo></msup><msup><mi>m</mi><mo>′</mo></msup></mrow></msub>
+  <mo>∭</mo>
+  <mi>rect</mi><mo>(</mo><mfrac><mrow><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo></mrow><mrow><mi>q</mi><mi>Δ</mi></mrow></mfrac><mo>−</mo><msup><mi>m</mi><mo>′</mo></msup><mo>,</mo><mfrac><mi>y</mi><mrow><mi>q</mi><mi>Δ</mi></mrow></mfrac><mo>−</mo><msup><mi>n</mi><mo>′</mo></msup><mo>)</mo>
+  <mi>rect</mi><mo>(</mo><mfrac><mi>x</mi><mi>Δ</mi></mfrac><mo>−</mo><mi>m</mi><mo>,</mo><mfrac><mi>y</mi><mi>Δ</mi></mfrac><mo>−</mo><mi>n</mi><mo>)</mo>
+  <msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>+</mo><mi>α</mi><mo>(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>y</mi><mo>;</mo><mi>λ</mi><mo>)</mo>
+  <mi>d</mi><mi>x</mi><mi>d</mi><mi>y</mi><mi>d</mi><mi>λ</mi>
+  <mo>+</mo><msub><mi>w</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+</math>
+<div class="formula-label">(6)</div>
+</div>
+<div class="note fold" data-fid="n17"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n17-b"><span class="fold-t">直觉：式 (6) 只是式 (4) 与式 (5) 的合并</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n17-b" hidden><b>直觉：</b>式 (6) 只是式 (4) 与式 (5) 的合并，没有新物理：两个 rect 分别框出"哪个码元"与"哪个像素"，积分算出码元 t_{n′m′} 对像素 (n,m) 的贡献。它架起连续光学与离散线性代数之间的桥。</div></div>
+
+<h3>公式 (7)：离散前向模型 g = Hf + w</h3>
+<p><b>译文。</b>把源光谱密度 f₀(x,y;λ) 的离散形式记为 f_{ijk}、孔径编码图案 T(x,y) 记为 t_{ij}，探测器测量可写成矩阵形式</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub><mi>g</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+  <mo>=</mo>
+  <munder><mo>∑</mo><mi>k</mi></munder>
+  <msub><mi>f</mi><mrow><mo>(</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo>)</mo><mi>n</mi><mi>k</mi></mrow></msub>
+  <mo>·</mo>
+  <msub><mi>t</mi><mrow><mo>(</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo>)</mo><mi>n</mi></mrow></msub>
+  <mo>+</mo>
+  <msub><mi>w</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+  <mo>=</mo>
+  <msub><mo>(</mo><mi>H</mi><mo>·</mo><mi>f</mi><mo>)</mo><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+  <mo>+</mo>
+  <msub><mi>w</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+</math>
+<div class="formula-label">(7)</div>
+</div>
+<p><b>译文。</b>其中 H 是表示系统前向模型的线性算子。</p>
+<div class="note fold" data-fid="n18"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n18-b"><span class="fold-t">直觉（请逐指标对照）</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n18-b" hidden><b>直觉（请逐指标对照）：</b>像素 (n,m) 收到的是：所有波段 k 中，<b>立方体第 (m−k) 列</b>被掩膜 t_{(m−k)n} 调制后平移 k 列恰好落到第 m 列的贡献之和。下标 (m−k) 就是 shift 的离散指纹：第 k 个波段右移 k 列。于是 g = Σ_k shift_k(F_{::k} ⊙ T) + w —— 你写了无数遍的 y = Σ shift(F) 就是式 (7)。
+
+<b>MathML 小知识：</b>两个变量直接贴在一起（<code>ab</code>、<code>f_{nm} t_{nm}</code>）在数学里默认就是乘法，叫"隐式乘"。MathML 会在两者之间自动留空隙，但<b>不渲染点号</b>。如果要明确显示点号，必须显式写 <code>&lt;mo&gt;·&lt;/mo&gt;</code>。本页式 (7) 里 f 和 t 之间、H 和 f 之间都显式补了点号，是为了让每个读者一眼认出"这里要乘"，避免隐式乘造成漏看。</div></div>
+
+<figure style="margin: 24px 0 18px; text-align: center;">
+  <img src="images/formula7_indexing_3d.svg" alt="式 (7) 的三维读法：立方体三层波段平面，三个被读体素，经色散平移后叠成探测器一个像素" style="max-width: 100%; border-radius: 10px; border: 1px solid var(--border, #D6D6D6); box-shadow: 0 2px 8px rgba(0,0,0,0.06);"/>
+  <figcaption style="font-size: 12px; color: var(--text-muted, #52525B); margin-top: 8px; text-align: left;">
+    <b>式 (7) 的三维读法</b>：玻璃盒就是光谱立方体 H×W×K —— 横向为列 m、纵向为行 n、高度为波段 k。
+    读探测器 <b>第 m=4 列、第 n=2 行</b> 时，要从盒内取三个体素，取的位置是 <b>(列 m−k, 行 n, 波段 k)</b>：① 列3/波段1、② 列2/波段2、③ 列1/波段3，<b>列号逐层左退一格</b>，这正是色散位移的离散指纹。
+    每个体素的贡献是 <b>f × t</b>：① 与 ② 处掩膜开（绿，贡献 7 与 8），③ 处掩膜关（橙，贡献 0）。三者经色散右移 k 格后<b>全部落到探测器同一个像素</b>，读出 g[2,4] = 15。
+  </figcaption>
+</figure>
+
+<div class="card">
+<h3 style="margin-top:0;">H 矩阵的物理含义（读者要求重点）</h3>
+<ul>
+  <li><b>H 的每一列</b> = 立方体中<b>单个体素 f_{ijk}</b>（空间位置 (i,j)、波段 k）的去向：它只落进唯一一个探测器像素 (n=j, m=i+k)，权重取 t_{ij}，其余位置为 0；本文模型不计 PSF/模糊，所以每列<b>至多一个非零元</b>，H 是极稀疏的 0/1 算子。</li>
+  <li><b>H 的每一行</b> = 某个探测器像素 (n,m) 对全体素的"采样权重"：只有满足 i = m−k（即平移后恰好落进第 m 列）的体素取权重 t_{in}，其余为 0；每行非零元至多 min(p, q) 个。</li>
+  <li><b>结构：</b>H 由 K 个波段的 0/1 选择块按列错位拼接而成：第 k 块把该波段平面整体平移 k 列后逐点乘掩膜，是"错位对角的 0/1 选择块"（非零元取 t_{ij}），块与块之间水平错开一列——块错位结构即"剪切"在矩阵层面的样子。</li>
+  <li><b>尺寸（原文第 3 节给出）：</b>若立方体 f 为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>×</mo><mi>p</mi><mo>×</mo><mi>q</mi></math>，则测量 g 为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>×</mo><mo>(</mo><mi>p</mi><mo>+</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo></math>，H 为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>[</mo><mi>p</mi><mo>(</mo><mi>p</mi><mo>+</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>]</mo><mo>×</mo><mo>[</mo><msup><mi>p</mi><mn>2</mn></msup><mi>q</mi><mo>]</mo></math>——行数远小于列数；测量数与体素数之比为 (p+q−1)/(pq)，只有 p≫q 时才近似为 1/q（本文实验 p=128、q=28）。</li>
+  <li><b>零空间：</b>落在掩膜关孔（t=0）上的体素对测量无贡献，构成 H 的零空间的一部分；SD 的零空间同时含空间与光谱成分（DD 的零空间主要在光谱维），这就是原文"null space 不同"的含义。</li>
+</ul>
+</div>
+</section>
+
+<!-- ================= 3 重建方法 ================= -->
+<section id="s3">
+<h2>3 数据立方体重建方法（Data Cube Reconstruction Method）</h2>
+
+<p><b>译文。</b>SD-CASSI 测得的是三维数据立方体的二维空间-光谱复用投影。从这种压缩测量重建立方体，依赖于一个假设：场景中的源具有<b>分片平滑的空间结构</b>，使立方体在小波基下高度可压缩。立方体可表示为</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>f</mi><mo>=</mo><mi>W</mi><mo>·</mo><mi>θ</mi>
+</math>
+<div class="formula-label">(8)</div>
+</div>
+<p><b>译文。</b>其中 θ 是把每个光谱波段的二维小波变换系数拼接成的一个向量，W 表示对每个光谱波段施加的二维小波逆变换。SD-CASSI 的探测器测量可写为</p>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <msub><mi>g</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+  <mo>=</mo>
+  <msub><mo>(</mo><mi>H</mi><mi>W</mi><mo>·</mo><mi>θ</mi><mo>)</mo><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+  <mo>+</mo>
+  <msub><mi>w</mi><mrow><mi>n</mi><mi>m</mi></mrow></msub>
+</math>
+<div class="formula-label">(9)</div>
+</div>
+<p><b>译文。</b>其中 H 是第 2 节描述的系统前向模型，w_nm 为噪声。</p>
+
+<div class="note fold" data-fid="n19"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n19-b"><span class="fold-t">直觉：f = Wθ 就是"信号在变换域稀疏"的基追踪写法。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n19-b" hidden><b>直觉：</b>f = Wθ 就是"信号在变换域稀疏"的基追踪写法。欠定方程 g = (HW)θ + w 有无穷多解，压缩感知的结论是：若 θ 真的稀疏且 HW 满足一定不相干性（RIP 类条件），ℓ₁ 最小化能以高概率找回真解。把 H 与小波基 W 复合成感知矩阵 A = HW，就是你熟悉的 y = Aθ + n。</div></div>
+
+<h3>各量的尺寸（原文逐一给出）</h3>
+<ul>
+  <li>立方体 f：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>×</mo><mi>p</mi><mo>×</mo><mi>q</mi></math>（p×p 空间通道，q 个光谱通道）；</li>
+  <li>测量 g：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>×</mo><mo>(</mo><mi>p</mi><mo>+</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo></math>——列数反映"每个光谱像相对相邻像平移一列像素"的剪切求和（这正是第 2 节"固定列范围"的量化表达）；</li>
+  <li>矩阵 H：<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>[</mo><mi>p</mi><mo>(</mo><mi>p</mi><mo>+</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>]</mo><mo>×</mo><mo>[</mo><msup><mi>p</mi><mn>2</mn></msup><mi>q</mi><mo>]</mo></math>；</li>
+  <li>小波系数向量 θ：<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>[</mo><msup><mi>p</mi><mn>2</mn></msup><mi>q</mi><mo>(</mo><mn>3</mn><msub><mi>log</mi><mn>2</mn></msub><mo>(</mo><mi>p</mi><mo>)</mo><mo>+</mo><mn>1</mn><mo>)</mo><mo>]</mo><mo>×</mo><mn>1</mn></math>——对每个波段做二维<b>非下采样（undecimated）</b>小波分解以保证平移不变性，故系数有冗余。</li>
+</ul>
+
+<h3>公式 (10)：ℓ₂ 保真 + ℓ₁ 稀疏的优化问题</h3>
+<div class="formula-box eqwrap">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mover><mi>f</mi><mo>^</mo></mover>
+  <mo>=</mo>
+  <mi>W</mi>
+  <mo>(</mo>
+  <munder><mi>argmin</mi><mi>θ</mi></munder>
+  <mo>[</mo>
+  <msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><mi>W</mi><mo>·</mo><mi>θ</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+  <mo>+</mo>
+  <mi>τ</mi>
+  <msub><mrow><mo>‖</mo><mi>θ</mi><mo>‖</mo></mrow><mn>1</mn></msub>
+  <mo>]</mo>
+  <mo>)</mo>
+</math>
+<div class="formula-label">(10)</div>
+</div>
+<p><b>译文。</b>这一非线性优化问题的求解近年受到广泛关注 [17–19]。我们采用 Figueiredo 等人提出的<b>稀疏重建梯度投影法（GPSR）</b> [20]，它基于 Barzilai–Borwein 梯度投影法的一个变体 [21]，代码已公开 [22]。该方法寻找一个在小波基下表示稀疏的立方体估计——即 θ 中大多数为零、仅少数大系数。目标式第一项最小化"由估计生成的模型测量"与真实测量之间的 ℓ₂ 误差；第二项是惩罚项，鼓励重建在小波域稀疏，控制对分片平滑估计的偏好程度。τ 是惩罚项的调节参数，τ 越大 θ 越稀疏。</p>
+
+<div class="note fold" data-fid="n20"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n20-b"><span class="fold-t">与你知识体系的对接（MAP 视角）</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n20-b" hidden><b>与你知识体系的对接（MAP 视角）：</b>式 (10) 就是 MAP 估计：数据保真项 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><mo>·</mo><mi>f</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math> 来自高斯噪声似然，正则项 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi><msub><mrow><mo>‖</mo><mi>θ</mi><mo>‖</mo></mrow><mn>1</mn></msub></math> 来自小波系数的拉普拉斯先验。你熟悉的 HQS 会把目标拆成"二次子问题 + 近端去噪"交替求解；GPSR 则把它化成<b>非负变量上的约束二次规划</b>（令 θ = u−v, u,v ≥ 0），用 Barzilai–Borwein 步长的梯度投影迭代。TwIST（Bioucas-Dias & Figueiredo, 2007）是同期另一个常用求解器，用两步迭代收缩阈值加速 IST。二者都是<b>纯手工优化</b>——没有展开网络、没有学习到的去噪器，先验只有"小波稀疏"四个字。2008 年这篇论文的全部重建智能，就在式 (10) 里。</div></div>
+
+<div class="warnbox fold" data-fid="n21"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n21-b"><span class="fold-t">时代注记：原文实验里 τ = 0.05 是"试错调出来的"</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n21-b" hidden><b>时代注记：</b>原文实验里 τ = 0.05 是"试错调出来的"，作者明说"如何选最优 τ 有待未来研究"。100 次 GPSR 迭代在当年台式机上跑约 14 分钟，重建一个 128×128×28 的立方体。今天你一条 MST/DAUHST 前向只要秒级——但目标函数的骨架 18 年没变。</div></div>
+</section>
+
+<!-- ================= 4 实验装置 ================= -->
+<section id="s4">
+<h2>4 实验装置（Experimental Setup）</h2>
+
+<p><b>译文。</b>为实验验证 SD-CASSI 光谱成像概念，我们搭建了图 2 所示的概念验证原型机，由以下部件组成：</p>
+<ol>
+  <li><b>编码孔径</b>：在镀铬石英掩膜上光刻图案；</li>
+  <li><b>三只镜头</b>：Schneider Optics，f/# = 1.4，焦距 22.5 mm（物镜 + 中继镜组）；</li>
+  <li><b>色散元件</b>：Edmund Optics 等边棱镜；</li>
+  <li><b>探测器</b>：Photometrics 单色 CCD，1040×1392 像素，像元 4.65 μm 见方；</li>
+  <li><b>带通滤光片</b>：500–620 nm，置于成像镜头前以消除杂散光影响。数据由 MATLAB 程序控制采集。</li>
+</ol>
+
+<p><b>译文。</b>所有实验使用的孔径码基于 <b>192 阶 S-矩阵码</b> [23]（Hadamard 变换光学中的经典码），码元宽 4 个 CCD 像素、高 4 个 CCD 像素，码行之间另加两行全闭像素行；原 S-矩阵的列经随机但可复现的打乱。该码最初为编码孔径光谱仪设计，并未针对本文的光谱成像应用优化；最优孔径码的设计将另文报道。</p>
+
+<figure>
+  <img src="images/fig-2.png" alt="SD-CASSI 实验原型机（原文 Fig. 2）">
+  <figcaption>原文 Fig. 2（论文原图，图内英文标注保持不动）：SD-CASSI 实验原型照片——从左到右可辨认物镜、编码掩膜组件、中继镜组、等边棱镜与 CCD 相机，全部用现货零件在光学平台上搭建，未做光线追迹优化。</figcaption>
+</figure>
+
+<p><b>译文。</b>选用等边棱镜而非光栅，是因为光栅会产生重叠的衍射级次，而棱镜只把各波长折射到单一级次；棱镜还有很高的透射效率 [25]。给定系统几何与等边棱镜的低色散率，白光通过系统时照亮的 CCD 列数不足靶面宽度的一半，因此仪器的光谱范围实际上由 CCD 图像传感器的量子效率决定。</p>
+
+<div class="note fold" data-fid="n22"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n22-b"><span class="fold-t">直觉：最小码特征宽度（4 个探测器像素）与棱镜色散率一起决定了第 5 节的光谱分辨率（3.6 nm）</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n22-b" hidden><b>直觉：</b>最小码特征宽度（4 个探测器像素）与棱镜色散率一起决定了第 5 节的光谱分辨率（3.6 nm）；编码行之间那两行全闭像素用于抑制行间串扰，与分辨率无关。棱镜色散率低意味着各波段平移量小、剪切距离短，立方体在探测器上叠得很密——这既是坏事（混叠重）也是好事（测量占的列少）。</div></div>
+</section>
+
+<!-- ================= 5 实验结果 ================= -->
+<section id="s5">
+<h2>5 实验结果与讨论（Experimental Results and Discussion）</h2>
+
+<p><b>译文。</b>首先说明：原型机是概念验证性质，仅用现货零件拼装、未在光学追迹软件中优化。因此本节结果仅限于展示 SD-CASSI 重建较简单空间-光谱场景的能力；我们正在建造更坚固、测量质量更高的第二代仪器。</p>
+
+<h3>用 543 nm 激光"实测"孔径码</h3>
+<p><b>译文。</b>重建算法需要两个输入：仪器用来编码立方体的孔径码，以及探测器对立方体的测量。<b>我们没有直接用印在掩膜上的码图案做重建</b>，而是用 543 nm 激光均匀照明整机，把传播过整个光路后的孔径码图案测下来（图 3）。它比印在掩膜上的设计图案更真实地反映实际施加在立方体上的空间编码，因而重建更准确。</p>
+
+<figure>
+  <img src="images/fig-3.png" alt="543 nm 激光均匀照明下实测的孔径码图案（原文 Fig. 3）">
+  <figcaption>原文 Fig. 3（论文原图，图内英文标注保持不动）：543 nm 激光均匀照明下实测的孔径码图案（重建算法实际使用的码）。</figcaption>
+</figure>
+
+<div class="note fold" data-fid="n23"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n23-b"><span class="fold-t">直觉：这步等价于标定 H 矩阵</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n23-b" hidden><b>直觉：</b>这步等价于<b>标定 H 矩阵</b>：理想的 0/1 码经过衍射、像差、装调误差后变成了带灰度过渡的实际码。用实测码重建 = 用真实 H 而不是名义 H 解反问题。作者的局限也很诚实：他们只用 543 nm 一个波长标定，假设所有波长系统响应相同，忽略了随波长变化的水平拉伸（anamorphic stretch）——这是后来 CASSI 论文中"逐波段标定系统响应"改进的起点。</div></div>
+
+<h3>场景与重建参数</h3>
+<p><b>译文。</b>场景由两个乒乓球构成（图 4）：一只被 543 nm 激光和经 560 nm 窄带滤光片滤过的白光照明；另一只是被白光照射的红色乒乓球。图 5 是 SD-CASSI 对该场景的 CCD 测量：由于棱镜的线性色散较低，每个球的孔径码调制图像在空间-光谱上相互交叠；置于成像镜头前的 500–620 nm 带通滤光片保证仪器只测量该波段对应的数据立方体子集。码图案与场景的测量在重建前均在行、列方向数字降采样 2 倍以缩短重建时间，得到 <b>128×128×28</b> 的立方体，覆盖 540–640 nm。GPSR 取 <b>τ = 0.05</b>（试错确定，τ 的最优取值有待未来研究），100 次迭代在台式机上约需 <b>14 分钟</b>。</p>
+
+<figure>
+  <img src="images/fig-4.png" alt="实验场景：双乒乓球（原文 Fig. 4）">
+  <figcaption>原文 Fig. 4（论文原图，图内英文标注保持不动）：实验场景——左球被 543 nm 绿激光与 560 nm 窄带滤光白光照明，右球为白光照射的红色乒乓球。</figcaption>
+</figure>
+
+<figure>
+  <img src="images/fig-5.png" alt="SD-CASSI 探测器测得的原始数据（原文 Fig. 5）">
+  <figcaption>原文 Fig. 5（论文原图，图内英文标注保持不动）：SD-CASSI 探测器测得的原始数据，因棱镜色散率低，两个球的编码像在空间-光谱上相互交叠，看不出场景原形。</figcaption>
+</figure>
+
+<h3>重建结果：28 个波段通道与光谱对比</h3>
+<p><b>译文。</b>图 6 给出 540–640 nm 之间 28 个波长通道的空间内容：图 5 中可见的掩膜调制在各通道中均被消除，两个球在空间上被分开——绿球出现在第 3–8 通道，红球出现在第 23–25 通道。为验证光谱重建能力，我们用 Ocean Optics 非成像光谱仪测量了每个球的光谱作参照。图 7(a)、7(b) 分别给出 SD-CASSI 在绿球、红球上一点处重建的光谱，并与参照光谱对比，两者吻合良好。由于棱镜在探测器上的色散是非线性的，波长轴需要标定——通过追踪一个点源在改变波长时的位置完成。</p>
+
+<figure>
+  <img src="images/fig-6.png" alt="重建出的 28 个光谱通道（原文 Fig. 6）">
+  <figcaption>原文 Fig. 6（论文原图，图内英文标注保持不动）：重建出的 28 个光谱通道的空间内容（绿球在通道 3–8，红球在通道 23–25，掩膜调制已被去除）。</figcaption>
+</figure>
+
+<figure>
+  <img src="images/fig-7.png" alt="两球点光谱重建与参照光谱对比（原文 Fig. 7）">
+  <figcaption>原文 Fig. 7（论文原图，图内英文标注保持不动）：两球上点光谱的重建曲线与 Ocean Optics 参照光谱仪曲线的对比，二者紧密吻合。</figcaption>
+</figure>
+
+<div class="note fold" data-fid="n24"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n24-b"><span class="fold-t">看懂图 5 → 图 6 的飞跃</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n24-b" hidden><b>看懂图 5 → 图 6 的飞跃：</b>图 5 的原始测量是一团看不出形体的编码剪切叠影；式 (10) 的 ℓ₁ 稀疏求解把这团叠影"拆"回 28 幅干净的空间像。这正是你今天用深度网络做的同一件事——只是 2008 年的"去噪先验"是小波稀疏而不是 Transformer。</div></div>
+
+<h3>光谱分辨率：为什么是 3.6 nm</h3>
+<p><b>译文。</b>忽略模糊与 smile 失真时，SD-CASSI 的光谱分辨率由<b>最小码特征的宽度</b>决定。设最小码特征映射到两个探测器像素：两个波长接近但不同的相邻单色点源若成像到最小码特征上，可能被映射到探测器同一像素，无法区分。因此光谱通道间隔等于"跨两个探测器像素的色散量（纳米）"。由于棱镜色散非线性，分辨率随波长变化，故给出平均值：去掉带通滤光片，用 543 nm 与 632 nm 激光照明，两波长产生的孔径像间距约 100 像素，对应平均色散 <b>0.9 nm/像素</b>；最小码特征宽 4 个探测器像素，故仪器平均光谱分辨率为 <b>3.6 nm/光谱通道</b>。</p>
+
+<div class="note fold" data-fid="n25"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n25-b"><span class="fold-t">算给你看：(632−543) nm ≈ 89 nm ÷ 100 像素 ≈ 0.9 nm/像素</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n25-b" hidden><b>算给你看：</b>(632−543) nm ≈ 89 nm ÷ 100 像素 ≈ 0.9 nm/像素；0.9 nm/像素 × 4 像素（最小码元）= 3.6 nm。也就是说"shift 的步长"决定光谱采样的奈奎斯特极限——波段间隔小于一个码元对应的色散位移时，相邻波段的编码像在探测器上落进同一像素，H 的对应两列变得相同，欠定问题彻底不可分。这把抽象的"H 列相关性"变成了可计算的物理量。</div></div>
+</section>
+
+<!-- ================= 6 总结 ================= -->
+<section id="s6">
+<h2>6 总结（Summary）</h2>
+
+<p><b>译文。</b>我们发展了一类新的光谱成像仪——编码孔径快照光谱成像仪（CASSI）。双色散器 CASSI 测量三维数据立方体的二维编码光谱投影；本文报道的单色散器 CASSI 测量代表场景的三维数据立方体的二维编码<b>空间-光谱</b>投影。两种仪器的主要差异列于图 8 的表中。</p>
+
+<figure>
+  <img src="images/fig-8.png" alt="DD-CASSI 与 SD-CASSI 差异对照表（原文 Fig. 8）">
+  <figcaption>原文 Fig. 8（论文原图，图内英文标注保持不动）：以表格形式列出 DD-CASSI 与 SD-CASSI 的主要差异（架构、复用内容、点源光谱重建能力、块处理等）。下表为其中文重制与要点解读。</figcaption>
+</figure>
+
+<div class="card">
+<h3 style="margin-top:0;">SD-CASSI 与 DD-CASSI 对照（原文 Fig. 8 的中文可检索版，据 Fig. 8 与正文重制）</h3>
+<table>
+  <tr><th style="width:22%;">维度</th><th>DD-CASSI（双色散器，2007）</th><th>SD-CASSI（单色散器，本文）</th></tr>
+  <tr><td><b>色散结构</b></td><td>两臂反向色散，第二臂抵消第一臂的剪切（shear → unshear）</td><td>仅一只棱镜，剪切保留到探测器</td></tr>
+  <tr><td><b>测量内容</b></td><td>立方体的光谱域投影：先剪切、再编码、后反剪切，沿波长求和后空间配准</td><td>立方体的空间-光谱联合投影：先编码、再剪切，沿波长求和（式 2–3）</td></tr>
+  <tr><td><b>探测器图像外观</b></td><td>与场景相像，便于对焦；可做局部块处理</td><td>看不出场景空间结构；块处理困难</td></tr>
+  <tr><td><b>复用维度</b></td><td>只复用光谱信息（牺牲空间换光谱）</td><td>空间与光谱一起复用</td></tr>
+  <tr><td><b>点源光谱</b></td><td>无法重建点光源的光谱</td><td>可以——只要点源落在掩膜开孔元上</td></tr>
+  <tr><td><b>适用场景</b></td><td>空间分辨率优先、光谱要求宽松</td><td>光谱分辨率优先；元件更少、装调更易</td></tr>
+  <tr><td><b>重建方法（当年）</b></td><td>针对高光谱图像的 EM 方法</td><td>小波 ℓ₁ 稀疏 + GPSR（式 10）</td></tr>
+</table>
+</div>
+
+<p><b>译文。</b>本文用 GPSR 方法、基于场景在小波基下的空间稀疏假设，从 SD-CASSI 测量估计数据立方体；第一代原型机实验验证了压缩光谱成像概念：空间分辨率足以区分场景中的两个物体；原型机测得的光谱与参照非成像光谱仪吻合良好，平均光谱分辨率 3.6 nm/光谱通道。未来工作包括：建造成像质量更好的第二代 SD-CASSI；在重建中使用完整的、随波长变化的系统响应以提升立方体质量；确定 SD-CASSI 的最优孔径码。最后指出：DD 与 SD 是压缩光谱成像仪的两个极端——若修改 DD 的第二色散臂使其色散<b>不完全抵消</b>第一臂，将得到一种介于"空间良好配准图像"与"空间-光谱投影"之间的新型 CASSI。</p>
+
+<div class="note fold" data-fid="n26"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n26-b"><span class="fold-t">收个尾（把全文折成三句话带走）</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n26-b" hidden><b>收个尾（把全文折成三句话带走）：</b><br>
+1. SD-CASSI = 物镜成像 + 0/1 掩膜逐点调制 + 棱镜按波长剪切 + CCD 沿波长积分，四步合成前向模型 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>g</mi><mo>=</mo><mi>H</mi><mo>·</mo><mi>f</mi><mo>+</mo><mi>w</mi></math>，其离散形式（式 7）正是 y = Σ_k shift_k(F_k ⊙ M) + n。<br>
+2. 色散元件的线性色散 α(λ−λ_c) 使第 k 波段整体平移约 k 列 → N×N×K 立方体摊成 N×(N+K−1) 测量，测量数/体素数 = (N+K−1)/(NK)，仅当 N≫K 时才约等于 1/K；最小码特征宽度（本机 4 像素）与色散率共同决定光谱分辨率（3.6 nm）。<br>
+3. 2008 年的重建是小波 ℓ₁ + GPSR（式 10），即 MAP 稀疏框架的纯手工求解版——你后来学的 HQS 展开、PnP、MST、DAUHST，都是在同一个 H 上把"小波稀疏先验"换成更强先验的演化史。</div></div>
+
+<div class="warnbox fold" data-fid="n27"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n27-b"><span class="fold-t">研究资助与出处：本研究由 DARPA 微系统技术办公室通过与莱斯大学的合作项目资助</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n27-b" hidden><b>研究资助与出处：</b>本研究由 DARPA 微系统技术办公室通过与莱斯大学的合作项目资助（ONR  grant N00014-06-1-0610）。原文：Applied Optics, Vol. 47, No. 10, 2008 年 4 月 1 日, pp. B44–B51。OCIS codes: 300.6190, 110.0110, 120.6200。</div></div>
+</section>
+
+<footer>
+  CASSI 论文学习站 · 论文原文 © 2008 Optical Society of America · 本页面仅用于个人学习，公式编号与原文一致，文中图表均为原文 PDF 按图区裁出的原图（Fig. 1–Fig. 8）
+</footer>
+
+</div>
+<script>
+(function(){
+  var KEY='cassi_fold_';
+  document.querySelectorAll('.fold').forEach(function(f){
+    var h=f.querySelector('.fold-h'), b=f.querySelector('.fold-b'), id=f.getAttribute('data-fid');
+    function set(open, save){
+      h.setAttribute('aria-expanded', open?'true':'false');
+      if(open){ b.removeAttribute('hidden'); } else { b.setAttribute('hidden',''); }
+      if(save){ try{ localStorage.setItem(KEY+id, open?'1':'0'); }catch(e){} }
+    }
+    var v=null; try{ v=localStorage.getItem(KEY+id); }catch(e){}
+    set(v==='1', false);   /* 默认收起；仅用户手动展开过才为 '1' */
+    h.addEventListener('click', function(){ set(h.getAttribute('aria-expanded')!=='true', true); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Net: 卷积网络用于生物医学图像分割 — 中文译注版</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-light: #2c5282;
+    --accent: #0ea5e9;
+    --accent-soft: #e0f2fe;
+    --highlight: #fef3c7;
+    --highlight-border: #f59e0b;
+    --bg: #fafaf7;
+    --surface: #ffffff;
+    --text: #1f2937;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --sidebar-w: 280px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Serif SC', 'Songti SC', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.85;
+    font-size: 16px;
+  }
+
+  /* ===== 顶部栏 ===== */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--primary);
+    color: #fff;
+    padding: 0 24px;
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .topbar-brand {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 700; font-size: 17px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .topbar-brand .logo {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 900; color: #fff;
+  }
+  .mode-switch {
+    display: flex; gap: 4px;
+    background: rgba(255,255,255,.12);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .mode-btn {
+    padding: 6px 14px;
+    border: none; background: transparent;
+    color: rgba(255,255,255,.75);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  /* ===== 侧边栏目录 ===== */
+  .sidebar {
+    position: fixed; top: 56px; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 0;
+    z-index: 50;
+  }
+  .sidebar-title {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 12px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-muted);
+    padding: 0 24px 12px;
+  }
+  .toc a {
+    display: block;
+    padding: 8px 24px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+    border-left: 3px solid transparent;
+    transition: all .15s;
+  }
+  .toc a:hover { background: var(--accent-soft); color: var(--primary); }
+  .toc a.active {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .toc .toc-sub {
+    padding-left: 40px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ===== 主内容区 ===== */
+  .main {
+    margin-left: var(--sidebar-w);
+    margin-top: 56px;
+    padding: 48px 60px 120px;
+    max-width: 900px;
+  }
+
+  /* ===== 论文头部 ===== */
+  .paper-header {
+    text-align: center;
+    margin-bottom: 48px;
+    padding-bottom: 36px;
+    border-bottom: 2px solid var(--primary);
+  }
+  .paper-title-en {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+  .paper-title-zh {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+  .paper-authors {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .paper-affiliation {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ===== 章节 ===== */
+  .section {
+    margin-bottom: 48px;
+  }
+  .section h2 {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 40px 0 20px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section h3 {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary-light);
+    margin: 28px 0 16px;
+  }
+
+  /* ===== 段落双语 ===== */
+  .para-pair {
+    margin-bottom: 18px;
+  }
+  .para-en {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+  .para-zh {
+    font-size: 16px;
+    line-height: 1.9;
+  }
+
+  /* 模式控制 */
+  body.mode-zh .para-en { display: none; }
+  body.mode-en .para-zh { display: none; }
+  body.mode-bilingual .para-en { display: block; }
+  body.mode-bilingual .para-zh { display: block; }
+
+  /* ===== 批注 ===== */
+  .annot {
+    background: var(--highlight);
+    border-bottom: 2px solid var(--highlight-border);
+    cursor: help;
+    padding: 0 2px;
+    border-radius: 2px;
+    position: relative;
+  }
+  .annot:hover { background: #fde68a; }
+  .annot .tooltip {
+    display: none;
+    position: fixed;              /* relative to viewport, immune to ancestor overflow/clipping */
+    width: 320px;
+    max-width: calc(100vw - 16px);
+    max-height: 55vh;
+    overflow-y: auto;
+    background: var(--primary);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    z-index: 300;
+    box-shadow: 0 4px 16px rgba(0,0,0,.2);
+  }
+  .annot .tooltip::after {
+    content: '';
+    position: absolute;
+    bottom: 100%; left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-bottom-color: var(--primary);
+  }
+  .annot .tooltip .tt-title {
+    display: block;               /* 行内 span 需要块级展示以换行 */
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fde68a;
+  }
+
+  /* ===== 图表 ===== */
+  .figure {
+    margin: 32px 0;
+    text-align: center;
+  }
+  .figure img {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .fig-caption {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 12px;
+    text-align: left;
+    padding: 0 8px;
+  }
+  .fig-caption .fig-label {
+    font-weight: 700;
+    color: var(--primary);
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  /* ===== 公式 ===== */
+  .formula {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 20px 24px;
+    margin: 20px 0;
+    text-align: center;
+    font-family: 'JetBrains Mono', 'Cambria Math', monospace;
+    font-size: 15px;
+    overflow-x: auto;
+    border-radius: 4px;
+  }
+  .formula .eq-num {
+    float: right;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+  .formula-annot {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: left;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+
+  /* ===== 表格 ===== */
+  .table-wrapper {
+    overflow-x: auto;
+    margin: 24px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  table caption {
+    font-size: 14px;
+    color: var(--text-muted);
+    text-align: left;
+    margin-bottom: 12px;
+    caption-side: top;
+  }
+  table caption .cap-label {
+    font-weight: 700;
+    color: var(--primary);
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+  th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--primary);
+    color: #fff;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  tr:nth-child(even) td { background: #f9fafb; }
+  tr:hover td { background: var(--accent-soft); }
+  td.best { font-weight: 700; color: var(--primary); }
+
+  /* ===== 摘要框 ===== */
+  .abstract-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin: 32px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  .abstract-box h3 {
+    margin-top: 0;
+    color: var(--primary);
+  }
+
+  /* ===== 参考文献 ===== */
+  .references {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+  .references ol {
+    padding-left: 24px;
+  }
+  .references li {
+    margin-bottom: 8px;
+  }
+  .references a {
+    color: var(--accent);
+    text-decoration: none;
+    word-break: break-all;
+  }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; padding: 32px 24px 80px; }
+  }
+  @media (max-width: 640px) {
+    .main { padding: 24px 16px 60px; }
+    .paper-title-en { font-size: 20px; }
+    .paper-title-zh { font-size: 17px; }
+    .annot .tooltip { width: 260px; }
+  }
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .sidebar{top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+</style>
+</head>
+<body class="mode-bilingual">
+
+<!-- ===== 顶部栏 ===== -->
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><span class="cur" title="U-Net：卷积网络用于生物医学图像分割">U-Net</span><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="logo">U</div>
+    <span>U-Net 论文译注</span>
+  </div>
+  <div class="mode-switch">
+    <button class="mode-btn active" data-mode="bilingual">中英对照</button>
+    <button class="mode-btn" data-mode="zh">仅中文</button>
+    <button class="mode-btn" data-mode="en">仅英文</button>
+  </div>
+</div>
+
+<!-- ===== 侧边栏目录 ===== -->
+<nav class="sidebar">
+  <div class="sidebar-title">目录</div>
+  <div class="toc">
+    <a href="#abstract">摘要 Abstract</a>
+    <a href="#intro">1 引言 Introduction</a>
+    <a href="#architecture">2 网络架构 Network Architecture</a>
+    <a href="#training">3 训练 Training</a>
+    <a href="#augmentation" class="toc-sub">3.1 数据增强 Data Augmentation</a>
+    <a href="#experiments">4 实验 Experiments</a>
+    <a href="#conclusion">5 结论 Conclusion</a>
+    <a href="#acknowledgements">致谢</a>
+    <a href="#references">参考文献 References</a>
+  </div>
+</nav>
+
+<!-- ===== 主内容 ===== -->
+<main class="main">
+
+  <!-- 论文头部 -->
+  <header class="paper-header">
+    <h1 class="paper-title-en">U-Net: Convolutional Networks for Biomedical Image Segmentation</h1>
+    <h2 class="paper-title-zh">U-Net：用于生物医学图像分割的卷积网络</h2>
+    <div class="paper-authors">
+      Olaf Ronneberger, Philipp Fischer, Thomas Brox
+    </div>
+    <div class="paper-affiliation">
+      弗莱堡大学计算机科学系 & BIOSS 生物信号研究中心，德国
+    </div>
+  </header>
+
+  <!-- ===== 摘要 ===== -->
+  <section class="section abstract-box" id="abstract">
+    <h3>摘要 / Abstract</h3>
+    <div class="para-pair">
+      <p class="para-en">
+        There is large consent that successful training of deep networks requires many thousand annotated training samples. In this paper, we present a network and training strategy that relies on the strong use of data augmentation to use the available annotated samples more efficiently. The architecture consists of a contracting path to capture context and a symmetric expanding path that enables precise localization.
+      </p>
+      <p class="para-zh">
+        业界普遍认为，成功训练深度网络需要数千个标注训练样本。本文提出了一种网络架构和训练策略，通过充分利用<span class="annot">数据增强<span class="tooltip"><span class="tt-title">数据增强 (Data Augmentation)</span>通过对已有训练样本施加随机变换（旋转、缩放、弹性形变等）来"造"出更多训练数据，是深度学习中小样本场景的核心技巧。U-Net 尤其依赖此方法，因为生物医学图像标注非常昂贵。</span></span>来更高效地利用已有的标注样本。该架构由一条用于捕获上下文信息的<span class="annot">收缩路径<span class="tooltip"><span class="tt-title">收缩路径 (Contracting Path)</span>即编码器（Encoder）。通过连续的卷积和最大池化操作，逐步降低空间分辨率、提升特征通道数，提取全局语义信息。类似普通 CNN 的前向过程。</span></span>和一条对称的<span class="annot">扩展路径<span class="tooltip"><span class="tt-title">扩展路径 (Expansive Path / Decoder)</span>即解码器（Decoder）。通过上采样操作逐步恢复空间分辨率，同时利用跳跃连接（skip connection）融合编码器的高分辨率细节，实现精准的像素级定位。</span></span>组成，能够实现精确定位。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        We show that such a network can be trained end-to-end from very few images and outperforms the prior best method (a sliding-window convolutional network) on the ISBI challenge for segmentation of neuronal structures in electron microscopic stacks. Using the same network trained on transmitted light microscopy images (phase contrast and DIC) we won the ISBI cell tracking challenge 2015 in these categories by a large margin.
+      </p>
+      <p class="para-zh">
+        我们证明，这种网络可以从极少的图像中进行<span class="annot">端到端<span class="tooltip"><span class="tt-title">端到端 (End-to-End)</span>从原始输入图像直接输出最终结果（像素级分割图），中间不需要人工设计特征、不需要后处理流水线，整个网络作为一个整体用损失函数反向传播优化。</span></span>训练，并且在 ISBI 电子显微堆栈神经元结构分割挑战赛中，性能超过了此前的最佳方法（一种<span class="annot">滑动窗口<span class="tooltip"><span class="tt-title">滑动窗口 (Sliding Window)</span>Ciresan 等人的方法：对每个像素，裁剪其周围一个小 patch 区域输入 CNN 分类。问题是：(1) 每个像素都要跑一次网络，速度极慢；(2) 相邻 patch 高度重叠，计算冗余极大；(3) patch 小，感受野有限，难以兼顾全局上下文。</span></span>卷积网络）。使用在同一批透射光显微镜图像（相差显微镜和 DIC）上训练的同一网络，我们还以显著优势赢得了 2015 年 ISBI 细胞追踪挑战赛相应组别的冠军。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        Moreover, the network is fast. Segmentation of a 512x512 image takes less than a second on a recent GPU. The full implementation (based on Caffe) and the trained networks are available at http://lmb.informatik.uni-freiburg.de/people/ronneber/u-net.
+      </p>
+      <p class="para-zh">
+        此外，该网络速度很快。在最新的 GPU 上，一张 512×512 图像的分割耗时不到一秒。完整实现（基于 <span class="annot">Caffe<span class="tooltip"><span class="tt-title">Caffe 框架</span>加州伯克利开发的经典深度学习框架，2014 年左右非常流行。U-Net 原始实现基于 Caffe，现在 PyTorch、TensorFlow 等都有官方复现版本。</span></span>）和训练好的网络权重已在论文网站公开。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 1 引言 ===== -->
+  <section class="section" id="intro">
+    <h2>1 引言 / Introduction</h2>
+    <div class="para-pair">
+      <p class="para-en">
+        In the last two years, deep convolutional networks have outperformed the state of the art in many visual recognition tasks, e.g. [7,3]. While convolutional networks have already existed for a long time [8], their success was limited due to the size of the available training sets and the size of the considered networks. The breakthrough by Krizhevsky et al. [7] was due to supervised training of a large network with 8 layers and millions of parameters on the ImageNet dataset with 1 million training images. Since then, even larger and deeper networks have been trained [12].
+      </p>
+      <p class="para-zh">
+        在过去两年中，深度卷积网络在许多视觉识别任务上超越了此前的最佳水平。虽然卷积网络早已存在，但受限于训练集规模和网络大小，其成功一直受限。Krizhevsky 等人（AlexNet）的突破在于：在拥有百万张训练图像的 ImageNet 数据集上，对一个 8 层、数百万参数的大网络进行了监督训练。此后，更大更深的网络被不断训练出来。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        The typical use of convolutional networks is on a classification task, where the output to an image is a single class label. However, in many visual tasks, especially in biomedical image processing, the desired output should include localization, i.e., a class label is supposed to be assigned to each pixel. Moreover, thousands of training images are usually beyond reach in biomedical tasks. Hence, Ciresan et al. [1] trained a network in a sliding-window setup to predict the class label of each pixel by providing a local region (patch) around that pixel as input.
+      </p>
+      <p class="para-zh">
+        卷积网络的典型应用是分类任务——一张图像对应一个类别标签。但在许多视觉任务中，尤其是生物医学图像处理，期望的输出需要包含<span class="annot">定位<span class="tooltip"><span class="tt-title">定位 vs 分类</span>分类：整张图输出一个标签（"这是猫"）。定位/分割：每个像素都输出一个标签（"这个像素是细胞边缘，那个像素是背景"）。生物医学图像需要像素级精度，因为医生需要知道结构的精确边界。</span></span>——即每个像素都要分配一个类别标签。此外，生物医学任务中通常无法获取数千张训练图像。因此，Ciresan 等人采用滑动窗口方式训练网络：以每个像素周围的局部区域（<span class="annot">patch<span class="tooltip"><span class="tt-title">Patch（图像块）</span>从大图中裁剪出的小方块区域。在滑动窗口方法中，对每个像素都取其周围一个小 patch 作为网络输入来预测该像素的类别。问题：patch 越小，能看到的上下文越少；patch 越大，需要的计算量越大，且边界像素的 patch 不完整。</span></span>）作为输入来预测该像素的类别标签。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        First, this network can localize. Secondly, the training data in terms of patches is much larger than the number of training images. The resulting network won the EM segmentation challenge at ISBI 2012 by a large margin.
+      </p>
+      <p class="para-zh">
+        首先，这种网络能够进行定位。其次，以 patch 计的训练数据量远大于训练图像的数量。由此得到的网络在 ISBI 2012 电子显微分割挑战赛中大比分获胜。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        Obviously, the strategy in Ciresan et al. [1] has two drawbacks. First, it is quite slow because the network must be run separately for each patch, and there is a lot of redundancy due to overlapping patches. Secondly, there is a trade-off between localization accuracy and the use of context. Larger patches require more max-pooling layers that reduce the localization accuracy, while small patches allow the network to see only little context. More recent approaches [11,4] proposed a classifier output that takes into account the features from multiple layers. Good localization and the use of context are possible at the same time.
+      </p>
+      <p class="para-zh">
+        显然，Ciresan 等人的策略有两个缺点：第一，速度很慢，因为每个 patch 都要单独跑一次网络，且重叠 patch 之间存在大量冗余计算。第二，定位精度和上下文利用之间存在<span class="annot">权衡<span class="tooltip"><span class="tt-title">定位 vs 上下文的权衡</span>大 patch → 能看到更多上下文 → 但需要更多池化层 → 空间分辨率下降 → 定位精度降低。小 patch → 定位精度高 → 但上下文信息不足 → 分不清边界。这是 U-Net 要解决的核心矛盾。</span></span>：较大的 patch 需要更多<span class="annot">最大池化<span class="tooltip"><span class="tt-title">最大池化 (Max Pooling)</span>在 2×2 窗口内取最大值，将特征图尺寸减半。作用：(1) 增大感受野；(2) 降低计算量；(3) 提供平移不变性。代价：丢失空间细节信息。</span></span>层，从而降低定位精度；而小 patch 又只能看到很少的上下文。近期的方法提出了一种分类器输出，同时利用来自多个层的特征——良好的定位和上下文利用可以同时实现。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        In this paper, we build upon a more elegant architecture, the so-called "fully convolutional network" [9]. We modify and extend this architecture such that it works with very few training images and yields more precise segmentations; see Figure 1. The main idea in [9] is to supplement a usual contracting network by successive layers, where pooling operators are replaced by upsampling operators. Hence, these layers increase the resolution of the output. In order to localize, high resolution features from the contracting path are combined with the upsampled output.
+      </p>
+      <p class="para-zh">
+        本文构建在一种更优雅的架构之上——所谓的"<span class="annot">全卷积网络<span class="tooltip"><span class="tt-title">全卷积网络 (FCN, Fully Convolutional Network)</span>Long 等人 2015 年提出的开创性工作。把分类网络末尾的全连接层换成卷积层，使网络能输出像素级的分割图。U-Net 是 FCN 的改进版本：用对称的 U 形结构 + 跳跃连接来更好地融合细节和语义。</span></span>"。我们对该架构进行了修改和扩展，使其能够在极少训练图像上工作，并产生更精确的分割结果（见图 1）。FCN 的核心思想是：在常规收缩网络之后补充连续的上采样层，将池化操作替换为<span class="annot">上采样<span class="tooltip"><span class="tt-title">上采样 (Upsampling / Up-conv)</span>将低分辨率特征图放大回高分辨率。U-Net 使用的是"up-conv 2×2"——即转置卷积（transposed convolution / deconvolution），通过可学习的方式把特征图尺寸翻倍。</span></span>操作，从而提高输出的分辨率。为了实现定位，收缩路径中的高分辨率特征与上采样输出相结合。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        A successive convolution layer can then learn to assemble a more precise output based on this information.
+      </p>
+      <p class="para-zh">
+        后续的卷积层可以学习基于这些信息组装出更精确的输出。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        One important modification in our architecture is that in the upsampling part we have also a large number of feature channels, which allow the network to propagate context information to higher resolution layers. As a consequence, the expansive path is more or less symmetric to the contracting path, and yields a u-shaped architecture. The network does not have any fully connected layers and only uses the valid part of each convolution, i.e., the segmentation map only contains the pixels, for which the full context is available in the input image.
+      </p>
+      <p class="para-zh">
+        我们架构中的一个重要修改是：在上采样部分也设置了大量特征通道，这使得网络能够将上下文信息传播到更高分辨率的层。因此，扩展路径与收缩路径大致对称，形成了 U 形架构。该网络不包含任何全连接层，且只使用每次卷积的有效部分——即分割图只包含那些在输入图像中具有完整上下文的像素。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        This strategy allows the seamless segmentation of arbitrarily large images by an overlap-tile strategy (see Figure 2). To predict the pixels in the border region of the image, the missing context is extrapolated by mirroring the input image. This tiling strategy is important to apply the network to large images, since otherwise the resolution would be limited by the GPU memory.
+      </p>
+      <p class="para-zh">
+        这种策略通过<span class="annot">重叠平铺策略<span class="tooltip"><span class="tt-title">重叠平铺策略 (Overlap-tile Strategy)</span>大图无法一次性放进显存，怎么办？把大图切成若干 tile（小块），但每个 tile 要比最终输出区域大一圈——因为 U-Net 的 valid 卷积会丢失边缘信息。大出的那圈叫"上下文区域"。拼接时，只保留每个 tile 中心的有效预测结果。</span></span>实现了任意大图像的无缝分割（见图 2）。为了预测图像边界区域的像素，缺失的上下文通过对输入图像进行<span class="annot">镜像外推<span class="tooltip"><span class="tt-title">镜像填充 (Mirroring)</span>当 tile 位于图像边界时，周围没有足够像素提供上下文。解决方案：把图像边界外面的缺失部分用镜像方式"反射"填充——就像照镜子一样，把边缘像素对称复制出去。</span></span>来补全。这种平铺策略对于将网络应用于大图像非常重要，否则分辨率会受限于 GPU 显存。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        As for our tasks there is very little training data available, we use excessive data augmentation by applying elastic deformations to the available training images. This allows the network to learn invariance to such deformations, without the need to see these transformations in the annotated image corpus. This is particularly important in biomedical segmentation, since deformation used to be the most common variation in tissue and realistic deformations can be simulated efficiently.
+      </p>
+      <p class="para-zh">
+        由于我们的任务中可用的训练数据非常少，我们通过对训练图像施加<span class="annot">弹性形变<span class="tooltip"><span class="tt-title">弹性形变 (Elastic Deformation)</span>生物医学图像中细胞组织天然会有不规则形变。方法：在 coarse grid（粗网格）上随机生成位移向量，然后用双三次插值生成平滑的逐像素位移场。这是 U-Net 论文中最具特色的数据增强方式，让网络学会对这种形变保持不变性。</span></span>来进行大量的数据增强。这使得网络能够学习对此类形变的不变性，而无需在标注图像库中看到这些变换。这在生物医学分割中尤为重要，因为形变曾是组织中最常见的变化，而真实的形变可以被高效地模拟出来。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        The value of data augmentation for learning invariance has been shown in Dosovitskiy et al. [2] in the scope of unsupervised feature learning.
+      </p>
+      <p class="para-zh">
+        Dosovitskiy 等人已经在无监督特征学习的范围内证明了数据增强对于学习不变性的价值。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        Another challenge in many cell segmentation tasks is the separation of touching objects of the same class; see Figure 3. To this end, we propose the use of a weighted loss, where the separating background labels between touching cells obtain a large weight in the loss function.
+      </p>
+      <p class="para-zh">
+        许多细胞分割任务中的另一个挑战是：将同一类别的粘连物体分离开来（见图 3）。为此，我们提出使用加权损失——粘连细胞之间的分隔背景标签在损失函数中获得较大的权重。
+      </p>
+    </div>
+    <div class="para-pair">
+      <p class="para-en">
+        The resulting network is applicable to various biomedical segmentation problems. In this paper, we show results on the segmentation of neuronal structures in EM stacks (an ongoing competition started at ISBI 2012), where we outperformed the network of Ciresan et al. Furthermore, we show results for cell segmentation in light microscopy images from the ISBI cell tracking challenge 2015. Here we won with a large margin on the two most challenging 2D transmitted light datasets.
+      </p>
+      <p class="para-zh">
+        最终得到的网络适用于各种生物医学分割问题。本文展示了在 EM 堆栈神经元结构分割（ISBI 2012 开始的持续竞赛）上的结果，我们的网络优于 Ciresan 等人的网络。此外，我们还展示了在 ISBI 2015 细胞追踪挑战赛的光学显微镜图像上的细胞分割结果——在两个最具挑战性的二维透射光数据集上我们都以显著优势获胜。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 2 网络架构 ===== -->
+  <section class="section" id="architecture">
+    <h2>2 网络架构 / Network Architecture</h2>
+
+    <div class="figure">
+      <img src="images/fig1_unet_architecture.png" alt="U-Net 架构图">
+      <div class="fig-caption">
+        <span class="fig-label">原文 Fig. 1</span>（论文原图，图内英文标注保持不动）：U-net 架构（以最低分辨率 32×32 像素为例）。每个蓝色框对应一个多通道特征图。通道数标注在框的顶部。x-y 尺寸标注在框的左下角。白色框表示复制的特征图。箭头表示不同的操作。
+      </div>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        The network architecture is illustrated in Figure 1. It consists of a contracting path (left side) and an expansive path (right side). The contracting path follows the typical architecture of a convolutional network. It consists of the repeated application of two 3x3 convolutions (unpadded convolutions), each followed by a rectified linear unit (ReLU) and a 2x2 max pooling operation with stride 2 for downsampling. At each downsampling step we double the number of feature channels. Every step in the expansive path consists of an upsampling of the feature map followed by a 2x2 convolution ("up-convolution") that halves the number of feature channels, a concatenation with the correspondingly cropped feature map from the contracting path, and two 3x3 convolutions, each followed by a ReLU. The cropping is necessary due to the loss of border pixels in every convolution. At the final layer a 1x1 convolution is used to map each 64-component feature vector to the desired number of classes. In total the network has 23 convolutional layers.
+      </p>
+      <p class="para-zh">
+        网络架构如图 1 所示。它由一条收缩路径（左侧）和一条扩展路径（右侧）组成。收缩路径遵循卷积网络的典型架构：重复应用两个 3×3 卷积（<span class="annot">无填充卷积<span class="tooltip"><span class="tt-title">无填充卷积 (Valid / Unpadded Convolution)</span>不做 zero-padding，输出特征图比输入小一圈。比如 572×572 的输入经过一个 3×3 卷积后变成 570×570。这样每一层都会"缩"一点，最终输出比输入小很多。好处：不会引入人工假边缘；代价：需要裁剪 + 重叠策略来处理大图。</span></span>），每个卷积之后接一个 <span class="annot">ReLU<span class="tooltip"><span class="tt-title">ReLU 激活函数</span>f(x) = max(0, x)。简单有效，缓解梯度消失问题。深度网络训练的标配激活函数。</span></span> 和一个步长为 2 的 2×2 最大池化操作进行下采样。在每个下采样步骤中，我们将特征通道数翻倍。
+
+        扩展路径中的每一步包括：特征图的上采样，接着一个 2×2 卷积（"上卷积"）将特征通道数减半；与收缩路径中对应裁剪后的特征图进行<span class="annot">拼接<span class="tooltip"><span class="tt-title">跳跃连接 / 拼接 (Skip Connection / Concatenation)</span>U-Net 的核心设计！把编码器在同分辨率下的特征图裁剪后，与解码器上采样的特征图在通道维度拼接在一起。这样解码器既能用上采样的语义信息，又能直接拿到编码器的细节信息，精准定位边界。</span></span>；然后两个 3×3 卷积，每个之后接 ReLU。由于每次卷积都会丢失边缘像素，裁剪是必要的。在最后一层，使用 1×1 卷积将每个 64 维特征向量映射到所需的类别数。整个网络共有 23 个卷积层。
+      </p>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        To allow a seamless tiling of the output segmentation map (see Figure 2), it is important to select the input tile size such that all 2x2 max-pooling operations are applied to a layer with an even x- and y-size.
+      </p>
+      <p class="para-zh">
+        为了实现输出分割图的无缝拼接（见图 2），选择合适的输入 tile 大小非常重要，使得所有 2×2 最大池化操作都作用在 x 和 y 方向均为偶数的层上。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 3 训练 ===== -->
+  <section class="section" id="training">
+    <h2>3 训练 / Training</h2>
+
+    <div class="figure">
+      <img src="images/fig2_overlap_tile.png" alt="重叠平铺策略">
+      <div class="fig-caption">
+        <span class="fig-label">原文 Fig. 2</span>（论文原图，图内英文标注保持不动）：用于任意大图像无缝分割的重叠平铺策略（此处为 EM 堆栈中神经元结构分割）。黄色区域的分割预测需要蓝色区域内的图像数据作为输入。缺失的输入数据通过镜像方式外推。
+      </div>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        The input images and their corresponding segmentation maps are used to train the network with the stochastic gradient descent implementation of Caffe [6]. Due to the unpadded convolutions, the output image is smaller than the input by a constant border width. To minimize the overhead and make maximum use of the GPU memory, we favor large input tiles over a large batch size and hence reduce the batch to a single image. Accordingly we use a high momentum (0.99) such that a large number of the previously seen training samples determine the update in the current optimization step.
+      </p>
+      <p class="para-zh">
+        使用 Caffe 的随机梯度下降实现来训练网络，输入是图像及其对应的分割图。由于无填充卷积，输出图像比输入小一个固定的边界宽度。为了最小化开销并最大限度利用 GPU 显存，我们倾向于使用大的输入 tile 而不是大的 batch size，因此将 batch 减到单张图像。相应地，我们使用较高的<span class="annot">动量<span class="tooltip"><span class="tt-title">动量 (Momentum) = 0.99</span>SGD 的动量项：更新方向不仅取决于当前梯度，还取决于之前累积的梯度方向。高动量意味着之前见过的大量样本共同决定当前步的更新方向——相当于用"虚拟 batch"来稳定训练。这是小 batch 训练的常用技巧。</span></span>（0.99），使得大量之前见过的训练样本共同决定当前优化步骤中的更新方向。
+      </p>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        The energy function is computed by a pixel-wise soft-max over the final feature map combined with the cross entropy loss function. The soft-max is defined as p_k(x) = exp(a<sub>k</sub>(x)) / (sum_{k'=1}^{K} exp(a_{k'}(x))) where a<sub>k</sub>(x) denotes the activation in feature channel k at the pixel position x ∈ Ω with Ω ⊂ Z². K is the number of classes and p_k(x) is the approximated maximum-function. I.e. p_k(x) ≈ 1 for the k that has the maximum activation a<sub>k</sub>(x) and p_k(x) ≈ 0 for all other k. The cross entropy then penalizes at each position the deviation of p<sub>l(x)</sub>(x) from 1 using
+      </p>
+      <p class="para-zh">
+        能量函数由最终特征图上的逐像素 <span class="annot">soft-max<span class="tooltip"><span class="tt-title">Softmax 函数</span>将 K 个通道的输出转成概率分布：每个像素属于各类别的概率之和为 1。最大激活对应的类别概率趋近于 1，其余趋近于 0。然后用交叉熵损失衡量预测概率与真实标签的差距。</span></span> 与<span class="annot">交叉熵损失<span class="tooltip"><span class="tt-title">交叉熵损失 (Cross Entropy Loss)</span>分类任务的标准损失函数。对于每个像素，如果真实类别是 l(x)，损失 = -log(p<sub>l(x)</sub>)。如果模型对正确类别的预测概率越接近 1，损失越接近 0；越接近 0，损失越大。</span></span>函数计算得出。Softmax 的定义如下式，其中 a<sub>k</sub>(x) 表示像素位置 x ∈ Ω（Ω ⊂ Z²）处第 k 个特征通道的激活值。K 为类别数，p<sub>k</sub>(x) 是近似的最大值函数：对激活最大的 k，p<sub>k</sub>(x) ≈ 1，其余 k 的 p<sub>k</sub>(x) ≈ 0。交叉熵在每个位置上惩罚 p<sub>l(x)</sub>(x) 偏离 1 的程度，公式为：
+      </p>
+    </div>
+
+    <div class="formula">
+      <math display="block" style="font-size:17px;vertical-align:middle;margin:2px auto">
+        <mrow>
+          <msub><mi>p</mi><mi>k</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo>
+          <mo>=</mo>
+          <mfrac>
+            <mrow><mi>exp</mi><mo>(</mo><msub><mi>a</mi><mi>k</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo></mrow>
+            <mrow>
+              <munder>
+                <mo>&sum;</mo>
+                <mrow><msup><mi>k</mi><mo>&prime;</mo></msup><mo>=</mo><mn>1</mn></mrow>
+              </munder>
+              <mi>exp</mi><mo>(</mo><msub><mi>a</mi><mrow><msup><mi>k</mi><mo>&prime;</mo></msup></mrow></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo>
+            </mrow>
+          </mfrac>
+        </mrow>
+      </math>
+      <span class="eq-num">softmax</span>
+    </div>
+
+    <div class="formula">
+      <math display="block" style="font-size:17px;vertical-align:middle;margin:2px auto">
+        <mrow>
+          <mi>E</mi>
+          <mo>=</mo>
+          <munder>
+            <mo>&sum;</mo>
+            <mrow><mi>x</mi><mo>&isin;</mo><mi>&Omega;</mi></mrow>
+          </munder>
+          <mi>w</mi><mo>(</mo><mi>x</mi><mo>)</mo>
+          <mo>&middot;</mo>
+          <mi>log</mi><mo>(</mo>
+          <msub><mi>p</mi><mrow><mi>l</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msub>
+          <mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo>
+        </mrow>
+      </math>
+      <span class="eq-num">(1)</span>
+      <div class="formula-annot">
+        总损失 E = 所有像素的加权交叉熵之和。l(x) 是像素 x 的真实类别标签，w(x) 是该像素的权重。
+      </div>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        where l : Ω → {1,...,K} is the true label of each pixel and w : Ω → R is a weight map that we introduced to give some pixels more importance in the training.
+      </p>
+      <p class="para-zh">
+        其中 l : Ω → {1,...,K} 是每个像素的真实标签，w : Ω → ℝ 是我们引入的<span class="annot">权重图<span class="tooltip"><span class="tt-title">权重图 (Weight Map)</span>不是所有像素都同等重要。U-Net 给细胞之间的粘连边界像素更大的权重，强迫网络重点学习"怎么把粘在一起的两个细胞分开"。这是解决细胞分割中"粘连问题"的关键技巧。</span></span>，用于在训练中赋予某些像素更高的重要性。
+      </p>
+    </div>
+
+    <div class="figure">
+      <img src="images/fig3_hela_cells.png" alt="HeLa 细胞图">
+      <div class="fig-caption">
+        <span class="fig-label">原文 Fig. 3</span>（论文原图，图内英文标注保持不动）：玻璃片上用 DIC（微分干涉相差）显微镜记录的 HeLa 细胞。(a) 原始图像。(b) 与真实分割结果叠加（不同颜色表示不同的 HeLa 细胞实例）。(c) 生成的分割掩膜（白色：前景，黑色：背景）。(d) 逐像素损失权重图——强迫网络学习边界像素。
+      </div>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        We pre-compute the weight map for each ground truth segmentation to compensate the different frequency of pixels from a certain class in the training data set, and to force the network to learn the small separation borders that we introduce between touching cells (See Figure 3c and d).
+      </p>
+      <p class="para-zh">
+        我们为每个真实分割掩膜预计算权重图，以补偿训练数据集中某类像素出现频率的差异，并强迫网络学习我们在粘连细胞之间引入的细小分隔边界（见图 3c 和 d）。
+      </p>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        The separation border is computed using morphological operations. The weight map is then computed as
+      </p>
+      <p class="para-zh">
+        分隔边界通过形态学操作计算得出。权重图按以下公式计算：
+      </p>
+    </div>
+
+    <div class="formula">
+      <math display="block" style="font-size:17px;vertical-align:middle;margin:2px auto">
+        <mrow>
+          <mi>w</mi><mo>(</mo><mi>x</mi><mo>)</mo>
+          <mo>=</mo>
+          <msub><mi>w</mi><mi>c</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo>
+          <mo>+</mo>
+          <msub><mi>w</mi><mn>0</mn></msub>
+          <mo>&middot;</mo>
+          <mi>exp</mi><mo>(</mo><mo>&minus;</mo>
+          <mfrac>
+            <msup><mrow><mo>(</mo><msub><mi>d</mi><mn>1</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub><mo>(</mo><mi>x</mi><mo>)</mo><mo>)</mo></mrow><mn>2</mn></msup>
+            <mrow><mn>2</mn><msup><mi>&sigma;</mi><mn>2</mn></msup></mrow>
+          </mfrac>
+          <mo>)</mo>
+        </mrow>
+      </math>
+      <span class="eq-num">(2)</span>
+      <div class="formula-annot">
+        w<sub>c</sub>(x)：类别平衡权重；w<sub>0</sub> = 10；σ ≈ 5 像素。<br>
+        d<sub>1</sub>(x)：到最近细胞边界的距离；d<sub>2</sub>(x)：到第二近细胞边界的距离。<br>
+        两个细胞边界之间越窄的区域（d1+d2 小），权重越大——正是粘连处！
+      </div>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        where w<sub>c</sub> : Ω → R is the weight map to balance the class frequencies, d<sub>1</sub> : Ω → R denotes the distance to the border of the nearest cell and d<sub>2</sub> : Ω → R the distance to the border of the second nearest cell. In our experiments we set w<sub>0</sub> = 10 and σ ≈ 5 pixels.
+      </p>
+      <p class="para-zh">
+        其中 w<sub>c</sub> : Ω → ℝ 是用于平衡类别频率的权重图，d<sub>1</sub>(x) 表示到最近细胞边界的距离，d<sub>2</sub>(x) 表示到第二近细胞边界的距离。在我们的实验中设置 w<sub>0</sub> = 10，σ ≈ 5 像素。
+      </p>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        In deep networks with many convolutional layers and different paths through the network, a good initialization of the weights is extremely important. Otherwise, parts of the network might give excessive activations, while other parts never contribute. Ideally the initial weights should be adapted such that each feature map in the network has approximately unit variance. For a network of our architecture (alternating convolution and ReLU layers) this can be achieved by drawing the initial weights from a Gaussian distribution with a standard deviation of √(2/N), where N denotes the number of incoming nodes of one neuron [5]. E.g. for a 3x3 convolution and 64 feature channels in the previous layer N = 9·64 = 576.
+      </p>
+      <p class="para-zh">
+        在具有多个卷积层和多条路径的深度网络中，良好的权重初始化极其重要。否则，网络的某些部分可能产生过度激活，而其他部分永远不贡献。理想情况下，初始权重应调整为使网络中每个特征图具有近似单位方差。对于我们这种架构（交替卷积和 ReLU 层），可以通过从标准差为 √(2/N) 的高斯分布中抽取初始权重来实现，其中 N 表示一个神经元的输入节点数（这就是 He 初始化 / MSRA 初始化）。例如，对于一个 3×3 卷积且前一层有 64 个特征通道的情况，N = 9·64 = 576。
+      </p>
+    </div>
+
+    <!-- 3.1 数据增强 -->
+    <h3 id="augmentation">3.1 数据增强 / Data Augmentation</h3>
+
+    <div class="para-pair">
+      <p class="para-en">
+        Data augmentation is essential to teach the network the desired invariance and robustness properties, when only few training samples are available. In case of microscopical images we primarily need shift and rotation invariance as well as robustness to deformations and gray value variations. Especially random elastic deformations of the training samples seem to be the key concept to train a segmentation network with very few annotated images. We generate smooth deformations using random displacement vectors on a coarse 3 by 3 grid. The displacements are sampled from a Gaussian distribution with 10 pixels standard deviation. Per-pixel displacements are then computed using bicubic interpolation. Drop-out layers at the end of the contracting path perform further implicit data augmentation.
+      </p>
+      <p class="para-zh">
+        当只有少量训练样本时，数据增强对于教会网络所需的不变性和鲁棒性至关重要。对于显微镜图像，我们主要需要平移和旋转不变性，以及对形变和灰度值变化的鲁棒性。特别是训练样本的随机<span class="annot">弹性形变<span class="tooltip"><span class="tt-title">随机弹性形变的具体做法</span>1. 在 3×3 的粗网格上生成随机位移向量（每个点位移服从标准差 10 像素的高斯分布）；2. 用双三次插值生成逐像素的平滑位移场；3. 用位移场对图像和标签同步做变形。这样一张细胞图就能变出无数种"形状不同但语义相同"的样本。</span></span>似乎是用极少标注图像训练分割网络的关键概念。我们在一个 3×3 的粗网格上使用随机位移向量生成平滑形变。位移从标准差为 10 像素的高斯分布中采样。然后使用<span class="annot">双三次插值<span class="tooltip"><span class="tt-title">双三次插值 (Bicubic Interpolation)</span>比双线性插值更高阶的图像缩放方法，用周围 4×4 像素的加权平均来计算新位置的像素值，图像更平滑。</span></span>计算逐像素的位移。收缩路径末端的 Drop-out 层进一步实现了隐式数据增强。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 4 实验 ===== -->
+  <section class="section" id="experiments">
+    <h2>4 实验 / Experiments</h2>
+
+    <div class="para-pair">
+      <p class="para-en">
+        We demonstrate the application of the u-net to three different segmentation tasks. The first task is the segmentation of neuronal structures in electron microscopic recordings. An example of the data set and our obtained segmentation is displayed in Figure 2. We provide the full result as Supplementary Material. The data set is provided by the EM segmentation challenge [14] that was started at ISBI 2012 and is still open for new contributions. The training data is a set of 30 images (512x512 pixels) from serial section transmission electron microscopy of the Drosophila first instar larva ventral nerve cord (VNC). Each image comes with a corresponding fully annotated ground truth segmentation map for cells (white) and membranes (black). The test set is publicly available, but its segmentation maps are kept secret. An evaluation can be obtained by sending the predicted membrane probability map to the organizers. The evaluation is done by thresholding the map at 10 different levels and computation of the "warping error", the "Rand error" and the "pixel error" [14].
+      </p>
+      <p class="para-zh">
+        我们展示了 U-Net 在三个不同分割任务上的应用。第一个任务是电子显微记录中神经元结构的分割。数据集示例和我们得到的分割结果如图 2 所示，完整结果见补充材料（Supplementary Material）。该数据集由 ISBI 2012 发起的 EM 分割挑战赛提供，目前仍接受新提交。训练数据是 30 张图像（512×512 像素），来自果蝇一龄幼虫<span class="annot">腹神经索<span class="tooltip"><span class="tt-title">VNC (Ventral Nerve Cord)</span>果蝇幼虫的腹神经索，是神经科学研究的经典模式生物材料。这组 EM 图像的特点是：神经元膜结构密集、细胞之间粘连严重，分割难度大。</span></span>（VNC）的连续切片透射电子显微镜图像。每张图像都带有对应的完整标注真实分割图（细胞：白色，膜：黑色）。测试集公开，但分割图保密——需要把预测的膜概率图发给组织者来获取评测结果。评测通过在 10 个不同阈值上对概率图进行二值化，并计算"<span class="annot">warping error<span class="tooltip"><span class="tt-title">Warping Error / Rand Error / Pixel Error</span>三种 EM 分割的评测指标。Pixel Error：像素级准确率，最简单。Rand Error：Rand Index 的误差，衡量聚类匹配程度。Warping Error：把分割结果"形变"到真实标注需要的最小能量——最贴近人类视觉感知的指标，也是论文主指标。</span></span>"、"Rand error"和"pixel error"来进行。
+      </p>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        The u-net (averaged over 7 rotated versions of the input data) achieves without any further pre- or postprocessing methods a warping error of 0.0003529 (the new best score, see Table 1) and a rand-error of 0.0382.
+      </p>
+      <p class="para-zh">
+        U-Net（在输入数据的 7 个旋转版本上取平均）在没有任何进一步的预处理或后处理方法的情况下，以 0.0003529 的 warping error 刷新了该榜单的最佳成绩（见表 1），rand error 为 0.0382。
+      </p>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        This is significantly better than the sliding-window convolutional network result by Ciresan et al. [1], whose best submission had a warping error of 0.000420 and a rand error of 0.0504. In terms of rand error the only better performing algorithms on this data set use highly data set specific post-processing methods¹ applied to the probability map of Ciresan et al. [1].
+      </p>
+      <p class="para-zh">
+        这显著优于 Ciresan 等人的滑动窗口卷积网络结果（其最佳提交的 warping error 为 0.000420，rand error 为 0.0504）。在 rand error 方面，该数据集上唯一表现更好的算法，都是通过对 Ciresan 等人的概率图施加高度数据集特定的后处理方法¹得到的。
+      </p>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <caption><span class="cap-label">表 1.</span> EM 分割挑战赛排名 [14]（2015 年 3 月 6 日），按 warping error 排序。</caption>
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>团队名称</th>
+            <th>Warping Error</th>
+            <th>Rand Error</th>
+            <th>Pixel Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td></td>
+            <td>** 人类标注者 **</td>
+            <td>0.000005</td>
+            <td>0.0021</td>
+            <td>0.0010</td>
+          </tr>
+          <tr>
+            <td class="best">1.</td>
+            <td class="best">u-net</td>
+            <td class="best">0.000353</td>
+            <td class="best">0.0382</td>
+            <td>0.0611</td>
+          </tr>
+          <tr>
+            <td>2.</td>
+            <td>DIVE-SCI</td>
+            <td>0.000355</td>
+            <td>0.0305</td>
+            <td>0.0584</td>
+          </tr>
+          <tr>
+            <td>3.</td>
+            <td>IDSIA [1]</td>
+            <td>0.000420</td>
+            <td>0.0504</td>
+            <td>0.0613</td>
+          </tr>
+          <tr>
+            <td>4.</td>
+            <td>DIVE</td>
+            <td>0.000430</td>
+            <td>0.0545</td>
+            <td class="best">0.0582</td>
+          </tr>
+          <tr>
+            <td colspan="5" style="text-align:center;color:#999;">...</td>
+          </tr>
+          <tr>
+            <td>10.</td>
+            <td>IDSIA-SCI</td>
+            <td>0.000653</td>
+            <td>0.0189</td>
+            <td>0.1027</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="figure">
+      <img src="images/fig4_isbi_results.png" alt="ISBI 细胞追踪结果">
+      <div class="fig-caption">
+        <span class="fig-label">原文 Fig. 4</span>（论文原图，图内英文标注保持不动）：ISBI 细胞追踪挑战赛结果。(a) "PhC-U373" 数据集输入图像的一部分。(b) 分割结果（青色掩膜）与人工真实标注（黄色边界）。(c) "DIC-HeLa" 数据集输入图像。(d) 分割结果（随机彩色掩膜）与人工真实标注（黄色边界）。
+      </div>
+    </div>
+
+    <div class="para-pair">
+      <p class="para-en">
+        We also applied the u-net to a cell segmentation task in light microscopic images. This segmentation task is part of the ISBI cell tracking challenge 2014 and 2015 [10,13]. The first data set "PhC-U373"² contains Glioblastoma-astrocytoma U373 cells on a polyacrylimide substrate recorded by phase contrast microscopy (see Figure 4a,b and Supp. Material). It contains 35 partially annotated training images. Here we achieve an average IOU ("intersection over union") of 92%, which is significantly better than the second best algorithm with 83% (see Table 2). The second data set "DIC-HeLa"³ are HeLa cells on a flat glass recorded by differential interference contrast (DIC) microscopy (see Figure 3, Figure 4c,d and Supp. Material). It contains 20 partially annotated training images. Here we achieve an average IOU of 77.5% which is significantly better than the second best algorithm with 46%.
+      </p>
+      <p class="para-zh">
+        我们还将 U-Net 应用于光学显微镜图像中的细胞分割任务——这是 ISBI 2014 和 2015 细胞追踪挑战赛的一部分。第一个数据集 "PhC-U373"² 包含用相差显微镜记录的聚丙烯酰胺基质上的胶质母细胞瘤-星形细胞瘤 U373 细胞（见图 4a,b）。它包含 35 张部分标注的训练图像。我们在此数据集上取得了平均 <span class="annot">IOU<span class="tooltip"><span class="tt-title">IOU / 交并比 (Intersection over Union)</span>分割任务的标准评价指标：IOU = 预测区域与真实标注区域的交集面积 / 并集面积。取值 0~1，越接近 1 越好。92% 的 IOU 意味着分割结果与人工标注高度吻合。</span></span>（交并比）92%，显著优于第二好算法的 83%（见表 2）。第二个数据集 "DIC-HeLa"³ 是用 DIC 显微镜记录的平面玻璃上的 HeLa 细胞（见图 3、图 4c,d）。它包含 20 张部分标注的训练图像。我们在此数据集上取得了平均 IOU 77.5%，显著优于第二好算法的 46%。
+      </p>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <caption><span class="cap-label">表 2.</span> ISBI 2015 细胞追踪挑战赛分割结果（IOU）。</caption>
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>PhC-U373</th>
+            <th>DIC-HeLa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>IMCB-SG (2014)</td>
+            <td>0.2669</td>
+            <td>0.2935</td>
+          </tr>
+          <tr>
+            <td>KTH-SE (2014)</td>
+            <td>0.7953</td>
+            <td>0.4607</td>
+          </tr>
+          <tr>
+            <td>HOUS-US (2014)</td>
+            <td>0.5323</td>
+            <td>-</td>
+          </tr>
+          <tr>
+            <td>second-best 2015</td>
+            <td>0.83</td>
+            <td>0.46</td>
+          </tr>
+          <tr>
+            <td class="best">u-net (2015)</td>
+            <td class="best">0.9203</td>
+            <td class="best">0.7756</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== 5 结论 ===== -->
+  <section class="section" id="conclusion">
+    <h2>5 结论 / Conclusion</h2>
+    <div class="para-pair">
+      <p class="para-en">
+        The u-net architecture achieves very good performance on very different biomedical segmentation applications. Thanks to data augmentation with elastic deformations, it only needs very few annotated images and has a very reasonable training time of only 10 hours on a NVidia Titan GPU (6 GB). We provide the full Caffe[6]-based implementation and the trained networks⁴. We are sure that the u-net architecture can be applied easily to many more tasks.
+      </p>
+      <p class="para-zh">
+        U-Net 架构在非常不同的生物医学分割应用上都取得了非常好的性能。得益于弹性形变的数据增强，它只需要极少的标注图像，并且训练时间非常合理——在一块 NVIDIA Titan GPU（6 GB）上仅需 10 小时。我们提供了完整的基于 Caffe 的实现和训练好的网络权重⁴（补充材料下载链接见脚注）。我们确信 U-Net 架构可以轻松应用于更多任务。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== 致谢 ===== -->
+  <section class="section" id="acknowledgements">
+    <h2>致谢 / Acknowledgements</h2>
+    <div class="para-pair">
+      <p class="para-en">This study was supported by the Excellence Initiative of the German Federal and State governments (EXC 294) and by the BMBF (Fkz 0316185B).</p>
+      <p class="para-zh">本研究得到了德国联邦和州政府卓越计划（EXC 294）以及 BMBF（项目编号 0316185B）的支持。</p>
+    </div>
+  </section>
+
+  <!-- ===== 脚注 ===== -->
+  <section class="section references footnotes" id="footnotes">
+    <h2>脚注 / Footnotes</h2>
+    <ol>
+      <li>
+        <p class="para-en">The authors of this algorithm have submitted 78 different solutions to achieve this result.</p>
+        <p class="para-zh">该算法（IDSIA / Ciresan 等人）的作者们为取得这一结果提交了 78 个不同的解决方案。</p>
+      </li>
+      <li>
+        <p class="para-en">Data set provided by Dr. Sanjay Kumar, Department of Bioengineering, University of California at Berkeley, Berkeley CA (USA).</p>
+        <p class="para-zh">数据集由加州大学伯克利分校生物工程系的 Dr. Sanjay Kumar 提供。</p>
+      </li>
+      <li>
+        <p class="para-en">Dataset provided by Dr. Gert van Cappellen, Erasmus Medical Center, Rotterdam, The Netherlands.</p>
+        <p class="para-zh">数据集由荷兰鹿特丹伊拉斯谟医学中心的 Dr. Gert van Cappellen 提供。</p>
+      </li>
+      <li>
+        <p class="para-en">U-net implementation, trained networks and supplementary material available at <a href="http://lmb.informatik.uni-freiburg.de/people/ronneber/u-net" target="_blank">lmb.informatik.uni-freiburg.de/people/ronneber/u-net</a></p>
+        <p class="para-zh">U-Net 实现、训练好的网络与补充材料见 <a href="http://lmb.informatik.uni-freiburg.de/people/ronneber/u-net" target="_blank">lmb.informatik.uni-freiburg.de/people/ronneber/u-net</a></p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ===== 参考文献 ===== -->
+  <section class="section references" id="references">
+    <h2>参考文献 / References</h2>
+    <ol>
+      <li>Ciresan, D.C., Gambardella, L.M., Giusti, A., Schmidhuber, J.: Deep neural networks segment neuronal membranes in electron microscopy images. In: NIPS, pp. 2852–2860 (2012)</li>
+      <li>Dosovitskiy, A., Springenberg, J.T., Riedmiller, M., Brox, T.: Discriminative unsupervised feature learning with convolutional neural networks. In: NIPS (2014)</li>
+      <li>Girshick, R., Donahue, J., Darrell, T., Malik, J.: Rich feature hierarchies for accurate object detection and semantic segmentation. In: CVPR (2014)</li>
+      <li>Hariharan, B., Arbeláez, P., Girshick, R., Malik, J.: Hypercolumns for object segmentation and fine-grained localization. arXiv:1411.5752 (2014)</li>
+      <li>He, K., Zhang, X., Ren, S., Sun, J.: Delving deep into rectifiers: Surpassing human-level performance on imagenet classification. ICCV (2015), arXiv:1502.01852</li>
+      <li>Jia, Y., Shelhamer, E., Donahue, J., Karayev, S., Long, J., Girshick, R., Guadarrama, S., Darrell, T.: Caffe: Convolutional architecture for fast feature embedding. arXiv:1408.5093 (2014)</li>
+      <li>Krizhevsky, A., Sutskever, I., Hinton, G.E.: Imagenet classification with deep convolutional neural networks. In: NIPS. pp. 1106–1114 (2012)</li>
+      <li>LeCun, Y., Boser, B., Denker, J.S., Henderson, D., Howard, R.E., Hubbard, W., Jackel, L.D.: Backpropagation applied to handwritten zip code recognition. Neural Computation 1(4), 541–551 (1989)</li>
+      <li>Long, J., Shelhamer, E., Darrell, T.: Fully convolutional networks for semantic segmentation. arXiv:1411.4038 (2014)</li>
+      <li>Maska, M., et al.: A benchmark for comparison of cell tracking algorithms. Bioinformatics 30, 1609–1617 (2014)</li>
+      <li>Seyedhosseini, M., Sajjadi, M., Tasdizen, T.: Image segmentation with cascaded hierarchical models and logistic disjunctive normal forms. ICCV (2013)</li>
+      <li>Simonyan, K., Zisserman, A.: Very deep convolutional networks for large-scale image recognition. arXiv:1409.1556 (2014)</li>
+      <li>WWW: Web page of the cell tracking challenge. <a href="http://www.codesolorzano.com/celltrackingchallenge/Cell_Tracking_Challenge/Welcome.html" target="_blank">codesolorzano.com/celltrackingchallenge</a></li>
+      <li>WWW: Web page of the em segmentation challenge. <a href="http://brainiac2.mit.edu/isbi_challenge/" target="_blank">brainiac2.mit.edu/isbi_challenge/</a></li>
+    </ol>
+  </section>
+
+</main>
+
+<script>
+  // ===== 模式切换 =====
+  const modeBtns = document.querySelectorAll('.mode-btn');
+  modeBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const mode = btn.dataset.mode;
+      document.body.className = 'mode-' + mode;
+    });
+  });
+
+  // ===== 目录高亮（简单滚动监听） =====
+  const sections = document.querySelectorAll('.section, #abstract, #augmentation');
+  const tocLinks = document.querySelectorAll('.toc a');
+
+  function updateActiveToc() {
+    let current = '';
+    sections.forEach(sec => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top < 120) current = sec.id;
+    });
+    tocLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) {
+        link.classList.add('active');
+      }
+    });
+  }
+  window.addEventListener('scroll', updateActiveToc, { passive: true });
+
+  // ===== 平滑滚动 =====
+  tocLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetId = link.getAttribute('href').slice(1);
+      const target = document.getElementById(targetId);
+      if (target) {
+        const top = target.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+      }
+    });
+  });
+// ===== 悬浮释义框定位：始终保持在视口内 =====
+  const annots = document.querySelectorAll('.annot');
+  function hideAllTips() {
+    annots.forEach(t => { const tip = t.querySelector('.tooltip'); if (tip) tip.style.display = 'none'; });
+  }
+  function positionTip(term, tip) {
+    tip.style.display = 'block';
+    const tr = term.getBoundingClientRect();
+    const sr = tip.getBoundingClientRect();
+    // 水平方向：居中并夹紧，避免左右溢出
+    let left = tr.left + tr.width / 2 - sr.width / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - sr.width - 8));
+    // 垂直方向：优先显示在词条下方，下方空间不足则翻转上方
+    let top = tr.bottom + 10;
+    if (top + sr.height > window.innerHeight - 8) {
+      top = tr.top - sr.height - 10;
+      if (top < 8) top = 8;
+    }
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  annots.forEach(term => {
+    const tip = term.querySelector('.tooltip');
+    if (!tip) return;
+    // 桌面：鼠标悬停显示、移开隐藏
+    term.addEventListener('mouseenter', () => positionTip(term, tip));
+    term.addEventListener('mouseleave', hideAllTips);
+    // 移动端/触摸：点击词条切换显示（鼠标环境同样可用点击）
+    term.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (tip.style.display === 'block') {
+        hideAllTips();
+      } else {
+        positionTip(term, tip);
+      }
+    });
+  });
+  // 点击词条以外的区域时关闭所有释义框
+  document.addEventListener('click', hideAllTips);
+  // 滚动或缩放时隐藏，避免释义框停在旧位置
+  window.addEventListener('scroll', hideAllTips, { passive: true });
+  window.addEventListener('resize', hideAllTips);
+</script>
+
+</body>
+</html>

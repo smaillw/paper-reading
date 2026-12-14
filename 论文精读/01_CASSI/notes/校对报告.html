@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CASSI 中文译稿 · 学术校对报告</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a; --red:#a12a1f;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee; --code:#f0f3f8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.78; font-size:15px;
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:34px 24px 70px;}
+  h1{font-size:26px;line-height:1.35;letter-spacing:.4px;margin-bottom:6px;}
+  h1 span{display:block;font-size:16px;color:var(--ink2);font-weight:400;margin-top:6px;}
+  h2{font-size:20px;margin:38px 0 12px;padding-left:12px;border-left:4px solid var(--acc);}
+  h3{font-size:16.5px;margin:0 0 10px;}
+  p{margin:8px 0;color:var(--ink2);}
+  b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 22px;color:var(--ink2);}
+  li{margin:3px 0;}
+  .meta{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:14px 18px;margin:16px 0 8px;font-size:13.5px;color:var(--ink2);
+  }
+  .meta table{width:100%;border-collapse:collapse;}
+  .meta td{padding:3px 8px;border:none;vertical-align:top;}
+  .meta td:first-child{width:110px;color:var(--mut);}
+  .lead{
+    background:#eef4ff;border-left:4px solid var(--acc);padding:12px 16px;
+    border-radius:0 10px 10px 0;margin:14px 0;font-size:14.5px;color:#28324a;
+  }
+  .stat{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px;}
+  .stat div{
+    background:var(--card);border:1px solid var(--line);border-radius:9px;
+    padding:8px 14px;font-size:13.5px;color:var(--ink2);
+  }
+  .stat b{font-size:18px;color:var(--acc);margin-right:4px;}
+  table{width:100%;border-collapse:collapse;background:var(--card);font-size:13.5px;}
+  th{background:#edf1f8;color:var(--ink);font-weight:600;text-align:left;}
+  th,td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;overflow-wrap:anywhere;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .tag{
+    display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;
+    font-weight:700;white-space:nowrap;
+  }
+  .t-a{background:#fdecea;color:var(--red);}
+  .t-b{background:#fdf1e7;color:var(--warn);}
+  .t-c{background:#eaf1ff;color:var(--acc);}
+  .lv-h{background:#a12a1f;color:#fff;}
+  .lv-m{background:#b4531a;color:#fff;}
+  .lv-l{background:#8a94a6;color:#fff;}
+  .item{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;margin:16px 0;box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .item h3 .where{color:var(--mut);font-weight:400;font-size:13px;margin-left:8px;}
+  table.cmp{font-size:13.5px;}
+  table.cmp th{width:33.3%;}
+  table.cmp td{line-height:1.75;}
+  table.cmp .col-a{background:#fffdf6;}
+  table.cmp .col-b{background:#f6fbf8;}
+  .src{color:#6b5a1a;font-family:Georgia,serif;font-style:italic;}
+  code{
+    font-family:Consolas,"Cascadia Code",monospace;font-size:12.6px;
+    background:var(--code);padding:1px 5px;border-radius:4px;color:#244;
+  }
+  code.tex{
+    font-family:"Cambria Math",Cambria,Consolas,serif;font-style:italic;
+    background:#f5f7fb;color:#1c2333;padding:1px 5px;
+  }
+  .texblock{
+    background:#f5f7fb;border:1px solid #d4e0f7;border-radius:8px;
+    padding:9px 12px;margin:8px 0;overflow-x:auto;
+  }
+  .texblock code{background:none;padding:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .fig{
+    background:#fbfbff;border:1px dashed #9fb3d9;border-radius:10px;
+    padding:13px 16px;margin:12px 0 0;font-size:13.5px;
+  }
+  .fig .ft{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:6px;}
+  .fig dl{margin:0;}
+  .fig dt{color:var(--ink);font-weight:600;margin-top:5px;}
+  .fig dd{margin-left:0;color:var(--ink2);}
+  .note{
+    border-left:4px solid var(--acc2);background:#f2faf7;padding:9px 14px;
+    border-radius:0 9px 9px 0;margin:10px 0;font-size:13.5px;color:var(--ink2);
+  }
+  .warn{
+    border-left:4px solid var(--warn);background:#fdf6ef;padding:9px 14px;
+    border-radius:0 9px 9px 0;margin:10px 0;font-size:13.5px;color:var(--ink2);
+  }
+  .secmark{
+    margin:30px 0 10px;padding:9px 14px;background:#1c2333;color:#fff;
+    border-radius:8px;font-size:15px;font-weight:600;letter-spacing:.5px;
+  }
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut);text-align:center;}
+  @media(max-width:820px){
+    table.cmp,table.cmp tbody,table.cmp tr,table.cmp td{display:block;width:100%;}
+    table.cmp th{display:none;}
+    table.cmp td{border:none;border-bottom:1px solid var(--line);}
+    table.cmp td::before{display:block;font-size:11.5px;color:var(--mut);margin-bottom:3px;}
+    table.cmp .col-a::before{content:"原翻译文本";}
+    table.cmp .col-b::before{content:"修改后译文";}
+    table.cmp .col-c::before{content:"批注说明";}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>《Single disperser design for coded aperture snapshot spectral imaging》中文译稿 · 学术校对报告
+<span>底稿：Wagadarikar, John, Willett, Brady, Appl. Opt. 47(10), B44–B51 (2008)　｜　被校对文本：01_CASSI/website/index.html 第 1–6 节译文</span></h1>
+
+<div class="meta">
+<table>
+<tr><td>核对方式</td><td>逐句对照原文 PDF（含公式 (1)–(10) 的逐符号复核、第 4 页尺寸段与第 3 页公式图像核对）</td></tr>
+<tr><td>分类口径</td><td><span class="tag t-a">A 翻译错误</span> 术语错译、语义跑偏、漏译、增译、数字/维度/符号错误；<span class="tag t-b">B 表述不严谨</span> 近似条件丢失、术语不统一、科学表述不精确；<span class="tag t-c">C 润色建议</span> 不改变原意，仅提升中文学术表达</td></tr>
+<tr><td>不动的部分</td><td>作者的实验设置、结论、推导（含原文中「2 像素示例」与实测 4 像素并存的写法、540–640 nm 与 500–620 nm 滤光片的不一致）一律保留，只修翻译偏差</td></tr>
+</table>
+</div>
+
+<div class="lead">
+<b>总体结论：</b>公式 (1)–(10)、$p\times p\times q$ 立方体、$g$ 的 $p\times(p+q-1)$ 维度、$H$ 的 $[p(p+q-1)]\times[p^2q]$ 维度、$\theta$ 的 $[p^2q(3\log_2 p+1)]\times1$ 维度均与原文一致，符号无错。主要偏差集中在三处：<b>① 引言中扫描型/层析型仪器的压缩式改写造成了事实层面的走样</b>（把非快照的 Mooney 设计与 CTIS 并列成「虽有快照能力」）；<b>② 第 4、5 节存在多处整句、整段漏译</b>（最优孔径码句、空间-光谱交叠句、500–620 nm 滤光片句、系统响应随波长变化整段）；<b>③ 站内注记的少量科学表述需要修正</b>（把 $H$ 说成「感知矩阵 $\Phi$」、压缩比 $\approx1/q$ 未给 $p\gg q$ 前提、$H$ 的列被描述成「响应图案」）。
+</div>
+
+<div class="stat">
+  <div><b>55</b>问题总数</div>
+  <div><b>27</b>翻译错误 A</div>
+  <div><b>19</b>表述不严谨 B</div>
+  <div><b>9</b>润色建议 C</div>
+  <div><b>10</b>高优先级</div>
+</div>
+
+<!-- ================= 符号释义 ================= -->
+<h2>符号释义（先看这张表）</h2>
+
+<p>报告中所有 $p\times p\times q$、$p\times(p+q-1)$ 之类写法，字母含义如下。这是原文第 2–3 节的记号体系。</p>
+
+<table>
+<tr><th style="width:14%;">符号</th><th style="width:30%;">含义</th><th style="width:26%;">取值 / 维度</th><th style="width:30%;">在本文里干什么</th></tr>
+<tr><td>$p$</td><td><b>每个空间维的像素数</b>：场景/重建图像是 $p\times p$ 个空间像素</td><td>本文原型 $p=128$（降采样后）</td><td>决定空间分辨率；$p$ 越大空间越细</td></tr>
+<tr><td>$q$</td><td><b>光谱通道数</b>（波段数）</td><td>本文 $q=28$</td><td>决定光谱分辨率；$q$ 越大波段越多</td></tr>
+<tr><td>$p\times p\times q$</td><td>数据立方体的三维尺寸：$p$ 列 × $p$ 行 × $q$ 个波段</td><td>体素总数 $p^2q$</td><td>待重建的目标；本文 $128\times128\times28$</td></tr>
+<tr><td>$f$</td><td>数据立方体（三维体素阵列）</td><td>$p\times p\times q$</td><td>重建的未知量</td></tr>
+<tr><td>$f_{ijk}$</td><td>立方体中第 $k$ 波段、第 $j$ 行、第 $i$ 列的体素值</td><td>标量</td><td>式 (7) 的被测对象</td></tr>
+<tr><td>$g$</td><td>探测器测量（CCD 拍到的那张二维图）</td><td>$p\times(p+q-1)$</td><td>已知量；列数比 $p$ 多 $q-1$，因为波段被色散平移</td></tr>
+<tr><td>$g_{nm}$</td><td>探测器第 $n$ 行、第 $m$ 列的像素值</td><td>标量</td><td>式 (4)(7) 的采样值</td></tr>
+<tr><td>$H$</td><td><b>系统前向算子</b>：把立方体 $f$ 映射成测量 $g$</td><td>$[p(p+q-1)]\times[p^2q]$</td><td>$g=Hf+w$；不是“感知矩阵”</td></tr>
+<tr><td>$W$</td><td>二维小波逆变换矩阵</td><td>把 $\theta$ 变回 $f$</td><td>$f=W\theta$</td></tr>
+<tr><td>$\theta$</td><td>立方体在小波域的系数向量</td><td>$[p^2q(3\log_2 p+1)]\times1$</td><td>稀疏先验作用的对象，$\|\theta\|_1$ 最小化</td></tr>
+<tr><td>$A=HW$</td><td><b>感知矩阵</b>（压缩感知意义下）</td><td>$[p(p+q-1)]\times[p^2q(3\log_2 p+1)]$</td><td>$g=A\theta+w$</td></tr>
+<tr><td>$\alpha$</td><td>棱镜的<b>线性色散率</b>：波长变化 1 nm，像点横向移动多少</td><td>本文实测平均色散 $0.9\ \mathrm{nm/pixel}$，即 $\alpha\approx1.11\ \mathrm{pixel/nm}$</td><td>决定波段 $k$ 的平移量 $\alpha(\lambda_k-\lambda_c)$</td></tr>
+<tr><td>$\lambda_c$</td><td>色散元件的<b>中心（参考）波长</b>，即“不平移”的那个波长</td><td>原文未给具体值；数据覆盖 540–640 nm</td><td>作为位移零点；波段 $k$ 的位移为 $\alpha(\lambda_k-\lambda_c)$</td></tr>
+<tr><td>$T(x,y)$</td><td>编码孔径的<b>透射函数</b>（0/1 图案）</td><td>$[0,1]$</td><td>对全波段做同一空间调制</td></tr>
+<tr><td>$t_{ij}$</td><td>孔径码在第 $i$ 列、第 $j$ 行的<b>开/关值</b></td><td>$t\in\{0,1\}$</td><td>式 (7) 里乘在体素上的权重</td></tr>
+<tr><td>$\Delta$</td><td>探测器<b>单个像素的尺寸</b></td><td>本文 $4.65\ \mu\mathrm{m}$</td><td>掩膜码元宽 $q\Delta$（本文 $q=4$ 个像素）</td></tr>
+<tr><td>$\tau$</td><td>$\ell_1$ 正则项的<b>调节参数</b></td><td>本文 $0.05$（试错）</td><td>越大越稀疏</td></tr>
+<tr><td>$w,\ w_{nm}$</td><td>探测器噪声</td><td>标量 / 矩阵</td><td>式 (4)(7)(9)</td></tr>
+</table>
+
+<div class="note">
+<b>一句话读法：</b>$p\times p\times q$ = 「$p$ 列 × $p$ 行 × $q$ 个波段」的立方体；$p\times(p+q-1)$ = 「$p$ 行 ×（$p$ 列 + 色散多出来的 $q-1$ 列）」的探测器图。色散把每个波段整体右移一列，$q$ 个波段叠起来就多出 $q-1$ 列，所以测量图比原图宽。以本文为例：$128\times128\times28$ 的立方体，对应 $128\times155$ 的测量图。
+</div>
+
+<div class="warn">
+<b>特别注意：原文有一处「一符两义」。</b>第 2 节的 $q$ 指「掩膜码元宽度是探测器像素的几倍」（式 (5) 中的 $q\Delta$，本文 $q=4$）；第 3 节的 $q$ 指「光谱通道数」（本文 $q=28$）。这是原文自身的记号冲突，不是翻译错误。读式 (5) 时取 4，读 $p\times p\times q$ 时取 28；建议中文讲解时分别写作 $q_{\text{mask}}$ 与 $q_{\text{band}}$，并注明原文同用 $q$。
+</div>
+
+<!-- ================= ① 总清单 ================= -->
+<h2>① 校对总清单</h2>
+
+<table>
+<tr>
+  <th style="width:6%;">编号</th>
+  <th style="width:14%;">位置</th>
+  <th style="width:54%;">问题（英文原文依据 → 偏差）</th>
+  <th style="width:10%;">类别</th>
+  <th style="width:8%;">级别</th>
+</tr>
+
+<tr><td>T-1</td><td>标题</td><td>“Single disperser <i>design</i>” 的 “design” 未译；现译「单色散器编码孔径快照光谱成像」丢掉了「设计」这一限定。<span class="src">a design for …</span></td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+
+<tr><td>P1-1</td><td>1 节 §1</td><td>“spectral imager” 半译成「光谱 imager」，且出现 3 次；“tunable filter imager” 同样半译。<span class="src">spectral imager / tunable filter imagers</span></td><td><span class="tag t-a">A</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P1-2</td><td>1 节 §1</td><td>漏译 “a two-dimensional spatial array of vectors”：译文只剩「每个像素位置是一个光谱向量」，丢掉了「二维空间阵列」这层结构。<span class="src">produces a two-dimensional spatial array of vectors</span></td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P1-3</td><td>1 节 §2</td><td>漏译 “conceptually simple”，并把「只采集一维或二维子集、因此需对其余维度做时间扫描」压缩成「需要时间扫描」，扫描对象与原因丢失。<span class="src">capture a one- or two-dimensional subset … require temporal scanning of the remaining dimension(s)</span></td><td><span class="tag t-a">A</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P1-4</td><td>1 节 §2</td><td>漏译「使用扫描干涉仪」；“significant mechanical stability” 被强化为「极高的机械稳定性」，程度失当。<span class="src">uses a scanning interferometer, thus requiring significant mechanical stability</span></td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P1-5</td><td>1 节 §3</td><td><b>事实性走样：</b>原文中 Mooney 的直视设计靠旋转色散元件在不同角度取投影，<i>并非快照</i>；只有 CTIS 是 “static, snapshot instrument”。译文把二者合并为「虽有快照能力」，并漏掉「无需狭缝、最大化光收集」「投影角度范围受几何限制」「缺失锥是傅里叶域中的锥形体积」「CTIS 适合瞬态场景」四处关键信息。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P1-6</td><td>1 节 §4</td><td>“a new class of imagers” 被译成「研制了」，丢失「一类/新型」的类别含义（与第 6 节「一类新的光谱成像仪」也不一致）。<span class="src">developed a new class of imagers</span></td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P1-7</td><td>1 节注记 / 2 节 H 卡</td><td>「$\Phi$ 是扁矩阵」「H 为……扁矩阵」：$H$（或 $HW$）是行数远小于列数的矩阵，学术写作宜称「宽矩阵」或直接写「行数 $\ll$ 列数」，不宜用非正式的「扁矩阵」。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P1-8</td><td>1 节 DD 段</td><td><b>关键漏译：</b>“Spectral information from each spatial location in the scene is multiplexed over a localized region of the detector.” 这句正是 DD 与 SD 的分野（局部区域 vs 大面积），漏掉后下文「零空间不同」失去铺垫。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P1-9</td><td>1 节 DD 段</td><td>漏译 “to generate smaller data cubes of subsets of the entire scene”（局部块处理可生成整个场景若干子集的较小立方体）。<span class="src">perform local block processing … to generate smaller data cubes</span></td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P1-10</td><td>1 节 DD 段</td><td>“Such a design applies spatially varying, spectral filter functions” 中 “applies” 是「施加/采用」，译成「等价于施加」属增译（原文未断言等价）。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P1-11</td><td>1 节 SD 段</td><td>漏译 “from the noisy projections” 的「含噪」限定。<span class="src">estimate the data cube from the noisy projections</span></td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+
+<tr><td>P2-1</td><td>2 节 示意图段</td><td>原文此处用 “spectral cube”，他处用 “data cube”；译文「光谱立方体 / 数据立方体」并存但未统一说明。建议保留原文区分，并在首次出现处注明二者同指。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P2-2</td><td>2 节 示意图段</td><td>“multimodal, multiplex spectrometers” 译成「多模态复用光谱仪」，把 multimodal 与 multiplex 合并，漏掉“multiplex（多路复用）”。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P2-3</td><td>2 节 式 (1) 段</td><td>“relayed to the plane” 译「转送」，建议「中继到」以与 relay optics（中继镜组）同源，读者更易挂钩。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P2-4</td><td>2 节 式 (5) 段</td><td>“coded aperture feature size” 无「最小」义，译文「最小特征尺寸」属增译（后文 “smallest code feature” 才是最小）。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P2-5</td><td>2 节 式 (5) 段</td><td>“square pinholes” 译「方形针孔」；此处边长 $q\Delta$（本机 $4$ 像素），称「方形透光孔」更准确，「针孔」易联想到小孔成像。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P2-6</td><td>2 节 全文注记</td><td>术语混用：「编码孔径 / 编码掩膜 / 掩膜 / 码图案 / 孔径码」交替出现。建议：器件称「编码孔径」，图案称「孔径码」或「编码图案」，物理基片才称「掩膜」。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P2-7</td><td>2 节 符号词典</td><td><b>概念错误：</b>表中把 $H$ 对应为「感知矩阵 $\Phi$」。按原文，$H$ 是系统算子/前向模型；压缩感知意义下的感知矩阵应是 $A=HW$（第 3 节注记本身也这么写，前后矛盾）。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P2-8</td><td>2 节 H 卡片</td><td><b>近似条件丢失：</b>「压缩比约 $1/q$」需 $p\gg q$；准确式为 $\dfrac{p(p+q-1)}{p^2q}=\dfrac{p+q-1}{pq}$，只有 $p\gg q$ 时才趋于 $1/q$。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P2-9</td><td>2 节 2.0 节 / 式 (7) 注记</td><td>平移约定前后不一致：手算例写「第 $k$ 张右移 $k-1$ 格」，式 (7) 注记写「第 $k$ 个波段右移 $k$ 列」，导读写「平移约 $k$ 列」。严格量是 $\alpha(\lambda_k-\lambda_c)$；若以中心波段为零点，则位移为 $k-k_c$。需统一定义 $k$ 的起点。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P2-10</td><td>2 节 H 卡片</td><td><b>与模型不符：</b>说「$H$ 的每一列 = 单个体素在整张探测器上产生的响应图案……一小片」。按式 (7)，单个体素 $(i,j,k)$ 只落到唯一像素 $(n=j,\;m=i+k)$，权重为 $t_{ij}$，故每列只有一个非零元，不是「一片图案」（除非模型另含 PSF/模糊，而本文明确未计入）。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P2-11</td><td>2 节 H 卡片</td><td>「每块是对角阵 $\mathrm{diag}(\mathrm{vec}(T))$」不准确：该块是「平移后的对角选择阵」（错位对角、元素取 $t_{ij}$），并非严格对角阵。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P2-12</td><td>2 节 H 卡片</td><td>「满足……的体素贡献为 1」宜改为「权重为 $t_{in}=1$」，否则易误读为体素值恒为 1。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P2-13</td><td>2 节 H 卡片</td><td>「DD 的零空间主要在光谱维」是站内推断，原文只说两者零空间不同，未给出该分解。建议标为「理解」而非作者结论。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P2-14</td><td>2 节式 (5) / 3 节尺寸段</td><td><b>原文记号冲突，译文未加注：</b>同一个 $q$ 在第 2 节表示「码元宽度 = $q\Delta$」的倍率（本文 $q=4$），在第 3 节表示「光谱通道数」（本文 $q=28$）。$p\times p\times q$ 与 $q\Delta$ 中的 $q$ 含义不同，必须加注区分（可用 $q_{\text{mask}}$、$q_{\text{band}}$）。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-m">中</span></td></tr>
+
+<tr><td>P3-1</td><td>3 节 首段</td><td><b>漏译整句：</b>“Here we describe the reconstruction method used to estimate the data cube from the detector measurements.” 译文直接跳到「立方体可表示为」。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P3-2</td><td>3 节 首段</td><td>“the sources in the scene” 译「场景中的源」，中文「源」易歧义；建议「场景中的目标（辐射源）」。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P3-3</td><td>3 节 首段</td><td>“piecewise smooth” 译「分片平滑」；数学/图像处理惯用「分段平滑」，且需与第 5 节、注记统一。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P3-4</td><td>3 节 式 (8) 段</td><td>漏译 “to form data cube $f$”：$W$ 的作用是「构成数据立方体 $f$」。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P3-5</td><td>3 节 式 (9) 段</td><td>“a representation of the system forward model” 中 “a representation” 未译，$H$ 被直接等同于前向模型。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P3-6</td><td>3 节 尺寸段</td><td>“$p\times p$ spatial channels” 译「$p\times p$ 空间通道」；此处 channels 指空间采样点，与「光谱通道」并用会混淆，建议「空间像素（空间采样）」。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P3-7</td><td>3 节 式 (8) 注记</td><td>「$f=W\theta$ 就是『信号在变换域稀疏』的基追踪写法」术语误用：基追踪（basis pursuit）是 $\ell_1$ 求解方法，$f=W\theta$ 只是稀疏表示。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P3-8</td><td>3 节 式 (8) 注记</td><td>「不相干性（RIP 类条件）」把两个不同的充分条件合并；RIP 是 $A$ 的等距性质，不相干性是另一条充分条件。建议「不相干性或 RIP 等条件」。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P3-9</td><td>3 节 式 (10) 段</td><td>GPSR 中文名建议按惯例作「梯度投影稀疏重建（GPSR）」，与英文全称语序一致。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+
+<tr><td>P4-1</td><td>4 节 装置清单</td><td>「三只镜头……（物镜 + 中继镜组）」为增译：原文只说 three lenses，未交代分工。可删，或明确标为「据光路推断」。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P4-2</td><td>4 节 孔径码段</td><td>“an order 192 S-matrix code” 译「192 阶 S-矩阵码」，「阶」易被读成衍射级次/阶数；建议「阶数为 192（$n=192$）的 S-矩阵码」。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P4-3</td><td>4 节 孔径码段</td><td><b>漏译整句：</b>“Although we have developed the theory for and conducted experimental studies of optimal aperture codes for coded aperture spectroscopy [9,24], it is not applicable to the spectral imaging application demonstrated here.” 译文只剩「该码最初为编码孔径光谱仪设计……最优孔径码将另文报道」。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P4-4</td><td>4 节 孔径码段</td><td>“Work on optimal aperture code(s) for the CASSI instruments” 中「针对 CASSI 仪器」这层限定丢失。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P4-5</td><td>4 节 首段</td><td>“optical ray tracing software” 译「光学追迹软件」，建议「光学光线追迹软件」。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P4-6</td><td>4 节 棱镜段</td><td>“limited by the quantum efficiency” 是「受……限制」，译成「由……决定」把限制关系说成了决定关系，语义偏强。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P4-7</td><td>4 节 注记</td><td><b>科学表述错误：</b>「『码元 4 像素宽 + 行间两行全闭』直接决定了……光谱分辨率」。第 5 节明确：分辨率只由<b>最小码特征宽度</b>（4 像素）与色散量决定；两行全闭是抑制行间串扰，与 3.6 nm 无关。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-m">中</span></td></tr>
+
+<tr><td>P5-1</td><td>5 节 场景段</td><td><b>漏译整句：</b>“Given the low linear dispersion of the prism, there is spatiospectral overlap of the aperture code-modulated images of each ball.” 这句直接解释图 5 为何看不出场景。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P5-2</td><td>5 节 场景段</td><td><b>漏译整句：</b>“The 500–620 nm bandpass filter … ensures that only the subset of the data cube that corresponds to this band of wavelengths is measured.” 该句是「测量波段被限定」的唯一交代。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P5-3</td><td>5 节 场景段</td><td><b>漏译整句：</b>“Future work is needed to study how to choose the optimal value of $\tau$.”</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P5-4</td><td>5 节 图 6 之后</td><td><b>漏译整段（3 句）：</b>重建算法假设任意波长的系统响应都等同于 543 nm 的响应，因而未计入随波长变化的水平向变形（anamorphic horizontal stretch）；若改用全波段实测系统响应，立方体质量可提高。现仅由站内注记概括。</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P5-5</td><td>5 节 图 6 段</td><td>“spectral signature(s)” 译「光谱」，丢失「特征/签名」义；建议「光谱特征」。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P5-6</td><td>5 节 分辨率段</td><td>漏译首句 “An important characteristic of any spectrometer or spectral imager is its spectral resolution.”</td><td><span class="tag t-a">A</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P5-7</td><td>5 节 分辨率注记</td><td>「shift 的步长决定光谱采样的奈奎斯特极限」是站内外推，原文未提 Nyquist。建议改为「可分辨的波段间隔」，或明确标注为解读。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P5-8</td><td>2/5 节</td><td>“smile distortion” 一处译「谱线弯曲（smile）失真」，一处译「smile 失真」，术语不统一。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-l">低</span></td></tr>
+
+<tr><td>P6-1</td><td>6 节 &amp; 注记</td><td>变量符号混用：第 3 节用 $p,q$，导读与总结注记改用 $N,K$（$N\times N\times K$、$1/K$）。同一页内应统一为 $p,q$，或注明 $N=p,\;K=q$。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-m">中</span></td></tr>
+<tr><td>P6-2</td><td>6 节 注记</td><td><b>近似条件丢失：</b>「压缩比约 $1/K$」同样需 $N\gg K$；严格比值为 $\dfrac{N+K-1}{NK}$。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-h">高</span></td></tr>
+<tr><td>P6-3</td><td>导读 / 总结注记</td><td>导读称「光路五步」（含中继），总结称「四步合成前向模型」（未计中继）。两处口径不一致，建议统一为「四步物理操作（中继不改变坐标，可并入成像）」。</td><td><span class="tag t-b">B</span></td><td><span class="tag lv-l">低</span></td></tr>
+<tr><td>P6-4</td><td>6 节 总结段</td><td>「3.6 nm/通道」建议补全为「3.6 nm/光谱通道」，与第 5 节一致。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+
+<tr><td>F-1</td><td>式 (10)</td><td>原文括号层级为 $W[\arg\min_\theta\{\cdot\}]$（外层方括号、内层花括号），网页写成 $W(\arg\min_\theta[\cdot])$。语义等价，但建议与原文一致，便于逐式对照。</td><td><span class="tag t-c">C</span></td><td><span class="tag lv-l">低</span></td></tr>
+</table>
+
+<!-- ================= ② 并排对照 ================= -->
+<h2>② 按原文顺序并排对照</h2>
+
+<div class="secmark">标题 · Title</div>
+
+<div class="item">
+<h3>T-1 标题<span class="where">原文：Single disperser design for coded aperture snapshot spectral imaging</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">单色散器编码孔径快照光谱成像（SD-CASSI）</td>
+<td class="col-b">单色散器<b>设计</b>的编码孔径快照光谱成像（SD-CASSI）</td>
+<td class="col-c">补回 “design”。中文更顺的写法是「编码孔径快照光谱成像的单色散器设计」。</td>
+</tr>
+</table>
+</div>
+
+<div class="secmark">第 1 节 · Introduction</div>
+
+<div class="item">
+<h3>1.1 第 1 段<span class="where">原文：Spectral imaging is a technique that generates a spatial map of spectral variation…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">光谱成像生成场景光谱变化的空间分布图，广泛应用于环境遥感、军事目标识别、天体物理与生物医学光学。光谱 imager 输出的每个像素位置是一个光谱向量，两个空间维加一个光谱维构成的三维数据集称为数据立方体（data cube）。</td>
+<td class="col-b">光谱成像技术生成表征光谱变化的空间分布图，因此在环境遥感 [1]、军事目标识别 [2]、天体物理 [3] 与生物医学光学 [4] 等众多应用中都是有力工具。对场景成像时，光谱成像仪输出一个二维空间阵列，阵列中每个元素（像素位置）是一个光谱向量；由此得到的三维数据集包含两个空间维和一个光谱维，称为数据立方体（data cube）。</td>
+<td class="col-c"><b>P1-1</b>：imager 一律译「成像仪」，不保留英文。<br><b>P1-2</b>：补「二维空间阵列」，与「每个像素一个向量」形成结构关系。<br>另补回原文四个引文编号，便于溯源。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>1.2 第 2 段：扫描型仪器 + 层析型仪器<span class="where">原文：Whiskbroom, pushbroom, and tunable filter imagers…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">传统方案各有硬伤：挥帚式（whiskbroom）、推帚式（pushbroom）与可调滤光片 imager 需要时间扫描，且对非相干光源光收集效率差、信噪比低；扫描 Michelson 傅里叶变换光谱 imager 需要极高的机械稳定性；Hadamard 复用推帚方案依赖昂贵的空间光调制器，且仍然需要扫描，难以拍摄非静态场景。层析路线（Mooney 的直视旋转色散设计、CTIS 计算层析成像光谱仪）虽有快照能力，但受傅里叶切片定理限制存在傅里叶空间的「缺失锥（missing cone）」问题，CTIS 还需要大靶面焦平面。</td>
+<td class="col-b">多年来已发展出多种光谱成像技术。挥帚式（whiskbroom）[5]、推帚式（pushbroom）[6] 与可调滤光片式 [7] 成像仪在概念上都很简单：它们只采集数据立方体的一维或二维子集，因此必须对其余维度进行时间扫描才能获得完整立方体；此外，它们对非相干光源的光收集效率低，导致信噪比（SNR）差。<br><br>基于傅里叶变换与 Hadamard 变换的复用型光谱成像设计缓解了光收集问题。扫描 Michelson 傅里叶变换光谱成像仪 [8] 使用扫描干涉仪，因而要求较高的机械稳定性 [9]；采用 Hadamard 编码的复用推帚式设计依赖昂贵的空间光调制器 [10]。这些设计虽提高了光通量，但仍需某种形式的扫描，难以用于非静态场景的光谱成像。<br><br>层析（tomography）途径也取得了重大进展。Mooney 等人 [11] 提出一种直视（direct-view）设计，它不依赖狭缝等空间滤波器，从而最大化光收集效率；该设计通过旋转色散元件观察场景，并在不同旋转角度下采集测量，这些测量是穿过数据立方体的投影测量，可用层析方法重建。此类仪器的光收集效率虽高，但系统几何限制了对数据立方体做投影的角度范围。由傅里叶切片定理，这会在傅里叶空间留下未采样区域；由于该区域在数据立方体的傅里叶域表示中呈锥形，故称「缺失锥（missing cone）」问题 [13]。计算层析成像光谱仪（CTIS）[13] 是一种静态快照仪器，可一次采集数据立方体的多个投影，因此特别适合瞬态场景的光谱成像；但它需要很大的焦平面面积，并且同样受缺失锥问题困扰 [14]。</td>
+<td class="col-c"><b>P1-5（高）</b>：原译把 Mooney 与 CTIS 合并成「虽有快照能力」，与原文冲突——Mooney 需旋转取样，CTIS 才是快照。改写后按原文三段结构恢复：扫描型 → 复用型 → 层析型。<br><b>P1-3</b>：补「概念上简单」「只采集一维/二维子集」「对其余维度扫描」。<br><b>P1-4</b>：补「扫描干涉仪」，并把「极高的」降为「较高的」（significant）。<br><b>P1-1</b>：imager 统一译「成像仪」。<br>保留作者对 Mooney/CTIS 的原始评价，不添加任何新结论。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>1.3 第 4 段：压缩光谱成像与 CASSI 的提出<span class="where">原文：An important characteristic shared by all the designs…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">上述所有设计有一个共同点：测量总数 ≥ 重建立方体的体素总数。与此相反，我们组提出了压缩光谱成像（compressive spectral imaging）——故意让测量数少于立方体体素数 [12]。压缩感知利用自然场景在某个多尺度基上趋于稀疏这一关键性质，求解这个欠定的立方体估计问题。为此我们研制了编码孔径快照光谱成像仪（CASSI）：用一个编码孔径和一个或多个色散元件调制场景光场，探测器拍下三维数据立方体的二维复用投影。复用的具体形式取决于编码孔径与色散元件在仪器中的相对位置。</td>
+<td class="col-b">上述所有设计有一个共同特征：它们产生的测量总数大于或等于所重建数据立方体的体素总数。与此相反，我们组提出了压缩光谱成像（compressive spectral imaging）的概念——有意使测量数少于所重建数据立方体的体素数 [12]。压缩感知（compressed sensing）依靠自然场景的一个重要性质来求解这一欠定的数据立方体估计问题，即自然场景在某种多尺度基上往往呈现稀疏性。为实现压缩光谱成像，我们组发展了一类新型成像仪，称为编码孔径快照光谱成像仪（coded aperture snapshot spectral imager, CASSI）。CASSI 利用一个编码孔径和一个或多个色散元件对来自场景的光场进行调制；探测器采集代表场景的三维数据立方体的二维复用投影。复用以何种方式进行，取决于编码孔径与色散元件在仪器中的相对位置。</td>
+<td class="col-c"><b>P1-6</b>：把「研制了」改为「发展了一类新型成像仪」，与第 6 节口径一致。<br>「测量总数 ≥ 体素总数」正确；「欠定」「体素」「复用」术语无误。<br>建议在站点注记中把「扁矩阵」改为「宽矩阵（行数远小于列数）」。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>1.4 第 5 段：DD-CASSI 回顾<span class="where">原文：We recently reported on a dual disperser (DD) CASSI design…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">我们最近报道了双色散器（DD）CASSI [15]：两条顺序色散臂反向布置，使第二臂的色散<b>抵消</b>第一臂引入的色散；编码孔径置于两臂之间，用针对高光谱图像设计的期望最大化（EM）方法恢复立方体。DD-CASSI 等价于施加空间变化的窄特征光谱滤波器，探测器测量的是立方体在光谱域的投影——<b>本质上牺牲空间信息换取光谱信息</b>。其优点是测量图像与场景相似、易于对焦，且可对探测器数据做局部块处理。</td>
+<td class="col-b">我们最近报道了一种双色散器（dual disperser, DD）CASSI 设计 [15]：它由两条顺序排列、方向相反的色散臂构成，使第二臂的色散抵消第一臂引入的色散；编码孔径置于两臂之间。由探测器测量恢复数据立方体时，采用针对高光谱图像设计的期望最大化（expectation-maximization, EM）方法。该设计实际上施加了一组具有窄特征的空间变化光谱滤波函数；借助这些滤波器，探测器测得的是数据立方体在光谱域的投影测量。本质上，DD-CASSI 以牺牲空间信息为代价来获取数据立方体的光谱信息：场景中每个空间位置的光谱信息，只在探测器的一个局部区域上被复用。该设计的一个有用性质是测量图像与场景相似，便于将相机对焦到场景中的物体；这也使得可以对探测器数据做局部块处理，从而生成整个场景某些子集的较小数据立方体。</td>
+<td class="col-c"><b>P1-8（高）</b>：补「光谱信息只在探测器局部区域复用」——这是 DD 与 SD「大面积色散」形成对照的关键。<br><b>P1-9</b>：补「生成场景子集的较小立方体」。<br><b>P1-10</b>：「等价于」改回「实际上施加」，尊重原文 applies。<br>「反向布置」补成「方向相反」，避免与「顺序」连读成矛盾。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>1.5 第 6 段：SD-CASSI 的提出与两种仪器的分工<span class="where">原文：We report a new compressive CASSI instrument dubbed the single disperser (SD) CASSI…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">本文报道新的压缩仪器——单色散器（SD）CASSI。与 DD 一样，它不直接测量每个体素，而是采集少量（相对立方体尺寸）编码测量，再用稀疏重建估计立方体。SD 把每个空间位置的光谱信息<b>色散到探测器上很大一片区域</b>，因此空间与光谱信息在探测器上被一起复用，其感知算子的零空间与 DD 不同；原始测量几乎看不出场景的空间结构，块处理也更困难。<br><br>由于 DD 只复用光谱信息，它<b>无法重建点光源的光谱</b>；而 SD 可以——只要该点源空间上落在编码孔径的一个开孔元上。因此：需要高空间分辨率、光谱要求宽松时选 DD；光谱分辨率更关键时选 SD。SD 还少用光学元件、装调更容易，并摆脱了 CTIS「多次投影 + 大焦平面」的约束——<b>本质上，一幅被孔径编码在全波段上调制过的、光谱色散的立方体投影，就足以重建整个光谱立方体</b>。</td>
+<td class="col-b">本文报道一种新型压缩 CASSI 仪器，称为单色散器（single disperser, SD）CASSI。与 DD-CASSI 一样，SD-CASSI 并不直接测量目标三维数据立方体中的每个体素；它采集数量较少（相对于数据立方体尺寸而言）的编码测量，并用稀疏重建方法从含噪投影中估计数据立方体。该仪器把场景中每个空间位置的光谱信息色散到探测器上横跨较大面积的区域。因此，场景的空间信息与光谱信息在探测器上被共同复用，这意味着 SD-CASSI 感知操作的零空间与 DD-CASSI 的不同。此外，探测器上对场景的原始测量几乎看不出场景的空间结构，也使块处理更加困难。<br><br>由于 DD-CASSI 只对数据立方体中的光谱信息做复用，它无法重建点光源目标的光谱。相反，只要点源在空间上映射到编码输入孔径的一个透光元上，SD-CASSI 就能重建该点源的光谱。这意味着：若重建任务要求高空间分辨率而对光谱分辨率要求较宽松，应选择 DD-CASSI；反之，当数据立方体的光谱分辨率比空间分辨率更关键时，应选择 SD-CASSI。SD-CASSI 还有额外优点：所需光学元件更少，光学装调容易得多。它也摆脱了 CTIS 必须测量数据立方体多个投影、并使用大面积焦平面阵列的约束。本质上，只需一幅经孔径码在全波段上做过空间调制、并经光谱色散的数据立方体投影，就足以重建整个光谱数据立方体。</td>
+<td class="col-c"><b>P1-11</b>：补「含噪投影」。<br>「很大一片区域」改为「横跨较大面积的区域」，与原文 across the detector 对应。<br>「感知算子的零空间」保留，但注意：原文只说零空间不同，未解释成「空间成分/光谱成分」，该解释应放在注记并标为理解（见 P2-13）。<br>「开孔元」改「透光元」，与 2 节「开/关」表述统一。</td>
+</tr>
+</table>
+
+<div class="fig">
+<div class="ft">【配图方案 D】DD-CASSI 与 SD-CASSI 的剪切路径对比</div>
+<dl>
+<dt>绑定段落</dt><dd>1.4–1.5（DD 段 + SD 段），用于解释「两者只是色散臂数量与顺序不同，为什么零空间会不同」。</dt>
+<dt>构图</dt><dd>上下两条横向泳道，等宽等高，左端同一「数据立方体」图标（三层薄片等轴测）。<br>上泳道 DD：立方体 → <b>剪切</b>（薄片右移）→ <b>编码</b>（打孔网格）→ <b>反剪切</b>（箭头反向、位移 −α）→ 空间配准像 → 沿 λ 求和 → 探测器上「清晰场景」。<br>下泳道 SD：立方体 → <b>编码</b> → <b>剪切</b>（不再反剪切）→ 沿 λ 求和 → 探测器上「斜向拖影叠影」。<br>右端各画一个小探测器方框，DD 内画可辨识的双球轮廓，SD 内画斜向条纹。</dd>
+<dt>标注</dt><dd>$\alpha$、$-\alpha$、shear / unshear、「局部区域复用」vs「大面积复用」、「零空间：仅光谱方向」vs「空间 + 光谱」。用引线箭头标出两组差异，不用彩色。</dd>
+<dt>线稿规范</dt><dd>学术线稿：单色 #1F2937，线宽 1.0–1.2 pt；立方体层片用 3 级灰阶；编码孔径画 45° 斜线填充的方格；箭头用实心三角；字体 Cambria Math（公式）+ 思源黑体（中文）。</dd>
+</dl>
+</div>
+</div>
+
+<div class="secmark">第 2 节 · System Model</div>
+
+<div class="item">
+<h3>2.1 示意图段<span class="where">原文：A schematic of the compressive, snapshot SD CASSI is shown in Fig. 1…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">压缩快照 SD-CASSI 的示意图如图 1 所示。一个标准成像镜头将远处场景成像在<b>编码孔径所在平面</b>；编码孔径用编码图案对光谱立方体所有波长的空间信息进行调制；把这个平面上被编码调制的立方体经色散元件再成像，会在探测器阵列平面上得到<b>一系列位置随波长变化的、被码调制场景的像</b>。该平面的空间光强分布包含场景空间与光谱信息的编码混合。这一设计本质上是把我们此前的计算型静态多模态复用光谱仪 [10] 架构扩展到计算光谱成像，只是在输入孔径码前方加了一个成像镜头。</td>
+<td class="col-b">压缩型快照 SD-CASSI 的示意图见图 1。标准成像镜头将远处场景成像于编码孔径平面。编码孔径以编码图案对光谱立方体中所有波长的空间信息进行调制。将这一平面上的立方体经色散元件成像，会在探测器阵列平面上形成多幅被码调制的场景图像，其位置随波长而变。该平面上的空间强度分布包含场景空间信息与光谱信息的编码混合。我们注意到，这一设计本质上是将我们此前的计算型静态多模态、多路复用光谱仪 [10] 架构扩展到计算光谱成像，只是在输入孔径码前增加了一个成像镜头。</td>
+<td class="col-c"><b>P2-1</b>：原文此句用 spectral cube，他处用 data cube；建议首次出现时注明「光谱立方体与数据立方体同指」。<br><b>P2-2</b>：补「多路复用」，恢复 multimodal 与 multiplex 两个并列限定。<br>「一系列……的像」改为「多幅……图像」，更贴 multiple images。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>2.2 建模说明段<span class="where">原文：Below we mathematically model the SD CASSI sensing process…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">下面用数学建模 SD-CASSI 的感知过程，以推导重建算法所需的系统算子矩阵。模型<b>不计入</b>光学元件引入的模糊与谱线弯曲（smile）失真 [16]，但足以刻画各光学元件执行的基本操作。</td>
+<td class="col-b">下面我们对 SD-CASSI 的感知过程进行数学建模。该模型有助于我们推导重建算法所需的系统算子矩阵。模型未计入仪器中光学元件引入的光学畸变，例如模糊与 smile 畸变 [16]；但它确实有助于理解各光学元件所执行的基本操作。</td>
+<td class="col-c">语义准确。仅把 smile 术语统一为「smile 畸变」（<b>P5-8</b>），并保留原文「does help」的让步语气（模型虽不完美但仍有用）。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>2.3 公式 (1)：掩膜调制<span class="where">原文：The spectral density that enters the instrument…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">进入仪器并被转送到编码孔径平面的光谱密度记为 $f_0(x,y;\lambda)$。设印在编码孔径上的透射函数为 $T(x,y)$，则紧接编码孔径之后的光谱密度为<br><div class="texblock"><code>$f_1(x,y;\lambda)=f_0(x,y;\lambda)\,T(x,y)$　(1)</code></div></td>
+<td class="col-b">进入仪器并中继到编码孔径平面的光谱密度可表示为 $f_0(x,y;\lambda)$。若将印制在编码孔径上的透射函数记为 $T(x,y)$，则紧接编码孔径之后的光谱密度为<br><div class="texblock"><code>$f_1(x,y;\lambda)=f_0(x,y;\lambda)\,T(x,y)$　(1)</code></div></td>
+<td class="col-c"><b>P2-3</b>：「relayed」译「中继」，与 relay optics 对应。<br>公式逐符号核对无误：$T$ 不依赖 $\lambda$，故为对所有波段共用的同一掩膜。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>2.4 公式 (2)：中继 + 色散后的剪切立方体<span class="where">原文：After propagation through the coded aperture, the relay optics and the dispersive element…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">经编码孔径、中继镜组与色散元件传播后，探测器平面上的光谱密度为<br><div class="texblock"><code>$f_2(x,y;\lambda)=\iint \delta\big(x'-[x+\alpha(\lambda-\lambda_c)]\big)\,\delta(y'-y)\,f_1(x',y';\lambda)\,dx'dy'$<br>$=f_0\big(x+\alpha(\lambda-\lambda_c),\,y;\lambda\big)\,T\big(x+\alpha(\lambda-\lambda_c),\,y\big)$　(2)</code></div>其中 Dirac $\delta$ 函数描述了「单位倍率成像镜组 + 线性色散率为 $\alpha$、中心波长 $\lambda_c$ 的色散元件」的传播过程。</td>
+<td class="col-b">经编码孔径、中继光学与色散元件传播后，探测器平面上的光谱密度为<br><div class="texblock"><code>$f_2(x,y;\lambda)=\iint \delta\big(x'-[x+\alpha(\lambda-\lambda_c)]\big)\,\delta(y'-y)\,f_1(x',y';\lambda)\,dx'dy'$<br>$=f_0\big(x+\alpha(\lambda-\lambda_c),\,y;\lambda\big)\,T\big(x+\alpha(\lambda-\lambda_c),\,y\big)$　(2)</code></div>其中 Dirac $\delta$ 函数描述了光通过单位放大率成像光学系统、以及通过线性色散率为 $\alpha$、中心波长为 $\lambda_c$ 的色散元件的传播过程。</td>
+<td class="col-c">已对照原文第 3 页图像逐符号确认：$\delta\big(x'-[x+\alpha(\lambda-\lambda_c)]\big)$、$f_0\big(x+\alpha(\lambda-\lambda_c),y;\lambda\big)$ 的加号与方括号层级均与原文一致，<b>无符号错误</b>。<br>「unity magnification」建议「单位放大率（1:1 成像）」，「单位倍率」可保留但需全文统一。</td>
+</tr>
+</table>
+
+<div class="fig">
+<div class="ft">【配图方案 A】SD-CASSI 四步光路 ↔ 式 (1)–(3) 的逐项映射</div>
+<dl>
+<dt>绑定段落</dt><dd>2.3–2.5（式 (1)(2)(3)），解释「为什么连续积分式就是 $y=\sum_k \mathrm{shift}_k(F_k\odot M)$」。</dt>
+<dt>构图</dt><dd>横向四联画，左→右四个等大方框，框间用粗箭头连接；每个方框正下方挂一条「数学对应」窄带，写明该步对应的式子。① 场景立方体（三层薄片，等轴测，标注 $\lambda_c$ 与 $\lambda_k$）；② 立方体穿过打孔网格（开孔实线穿过、闭孔虚线被截断）；③ 整个立方体被剪切成平行四边形，每层右移量不同；④ 所有层竖直落入一条探测器像素行，用汇流箭头表示求和。</dd>
+<dt>标注</dt><dd>$f_0(x,y;\lambda)$、$T(x,y)$、$f_1=f_0T$、$f_2$、$\alpha(\lambda-\lambda_c)$、$\lambda_c$、$g(x,y)=\int f_2\,d\lambda$；第 ③ 步标「位移随 $\lambda$ 线性变化」，第 ④ 步标「CCD 对 $\lambda$ 不敏感 → 积分」。</dd>
+<dt>线稿规范</dt><dd>单色 #1F2937，线宽 1.2 pt；三层薄片用 3 级灰阶（10%/25%/45%），关闭孔用 45° 细斜线；箭头实心三角；不使用彩色与阴影；公式用 Cambria Math 斜体。</dd>
+</dl>
+</div>
+</div>
+
+<div class="item">
+<h3>2.5 公式 (3)：探测器沿波长积分<span class="where">原文：The detector array is insensitive to wavelength…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">探测器阵列对波长不敏感，测量的是入射光<b>强度</b>而非光谱密度。因此探测器上的连续像为<br><div class="texblock"><code>$g(x,y)=\int f_0\big(x+\alpha(\lambda-\lambda_c),y;\lambda\big)\,T\big(x+\alpha(\lambda-\lambda_c),y\big)\,d\lambda$　(3)</code></div>这幅图像是「先被掩膜调制、再被横向剪切的立方体」沿波长维的求和。注意这与 DD-CASSI 探测器上形成的空间配准图像不同：DD 是立方体<b>先被剪切、再被掩膜调制、最后被反剪切</b>之后沿波长求和。</td>
+<td class="col-b">探测器阵列对波长不敏感，测量的是入射光强度而非光谱密度。因此探测器阵列上的连续图像可表示为<br><div class="texblock"><code>$g(x,y)=\int f_0\big(x+\alpha(\lambda-\lambda_c),y;\lambda\big)\,T\big(x+\alpha(\lambda-\lambda_c),y\big)\,d\lambda$　(3)</code></div>该图像是「先经掩膜调制、随后被剪切的数据立方体」沿波长维求和的结果。注意，这与 DD-CASSI 探测器上形成的空间配准图像不同：后者是先对数据立方体做剪切、再做掩膜调制、最后反剪切（unshear），然后沿波长维求和的结果。</td>
+<td class="col-c">语义准确。统一 shear/unshear 为「剪切/反剪切」，不再混用「横向剪切」与「反剪切」；「这幅图像」改「该图像」更书面。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>2.6 公式 (4)：像素化采样与噪声<span class="where">原文：Since the detector array is spatially pixelated with pixel size $\Delta$…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">探测器阵列在空间上被像素化，像素尺寸为 $\Delta$，$g(x,y)$ 在两个维度上被采样。含噪声 $w$ 时，探测器 $(n,m)$ 位置的测量为<br><div class="texblock"><code>$g_{nm}=\iint g(x,y)\,\mathrm{rect}\!\left(\frac{x}{\Delta}-m,\frac{y}{\Delta}-n\right)dxdy+w_{nm}$　(4)</code></div></td>
+<td class="col-b">由于探测器阵列在空间上按像素尺寸 $\Delta$ 离散化，$g(x,y)$ 在探测器的两个维度上均被采样。在存在噪声 $w$ 的情况下，探测器上 $(n,m)$ 位置的测量可表示为<br><div class="texblock"><code>$g_{nm}=\iint g(x,y)\,\mathrm{rect}\!\left(\frac{x}{\Delta}-m,\frac{y}{\Delta}-n\right)dxdy+w_{nm}$　(4)</code></div></td>
+<td class="col-c">公式与原文一致（已对照页图）。「pixelated」译「按像素离散化」比「被像素化」更明确。注意原文探测器位置写作 $(n,m)$，而 $g_{nm}$ 下标顺序为 $n$ 行、$m$ 列，译文中不要调换。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>2.7 公式 (5)：编码孔径的离散化表示<span class="where">原文：Reconstruction of data cubes from the physical system benefits if…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">若编码孔径的<b>最小</b>特征尺寸取探测器像素 $\Delta$ 的整数倍 $q$，则物理系统重建立方体时可避免亚像素级对准要求。孔径图案 $T(x,y)$ 可表示为方形针孔的空间阵列，每个针孔边长 $q\Delta$，$t_{n'm'}$ 表示针孔阵列 $(n',m')$ 位置处的开（1）/ 关（0）：<br><div class="texblock"><code>$T(x,y)=\sum_{m',n'} t_{n'm'}\,\mathrm{rect}\!\left(\frac{x}{q\Delta}-m',\frac{y}{q\Delta}-n'\right)$　(5)</code></div></td>
+<td class="col-b">当编码孔径的特征尺寸是探测器像素尺寸 $\Delta$ 的整数倍 $q$ 时，从该物理系统重建数据立方体会更容易，因为这样可以避免对编码孔径提出亚像素级的定位精度要求。孔径图案 $T(x,y)$ 可表示为方形透光孔的空间阵列，每个孔的边长为 $q\Delta$，$t_{n'm'}$ 表示孔阵列中 $(n',m')$ 位置处的孔是打开（1）还是关闭（0）：<br><div class="texblock"><code>$T(x,y)=\sum_{m',n'} t_{n'm'}\,\mathrm{rect}\!\left(\frac{x}{q\Delta}-m',\frac{y}{q\Delta}-n'\right)$　(5)</code></div></td>
+<td class="col-c"><b>P2-4</b>：删去增译的「最小」（原文 feature size 无最小义）。<br><b>P2-5</b>：「针孔」改「透光孔」，避免与小孔成像混淆。<br>补回原文「benefits if」的因果结构：特征尺寸取整数倍 → 重建更容易。<br>公式无误；本文原型 $q=4$。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>2.8 公式 (6)：代入孔径模型后的测量<span class="where">原文：With this representation for the aperture pattern…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">用上述孔径表示，式 (4) 的探测器测量变为<br><div class="texblock"><code>$g_{nm}=\sum_{m',n'} t_{n'm'}\iiint \mathrm{rect}\!\left(\frac{x+\alpha(\lambda-\lambda_c)}{q\Delta}-m',\frac{y}{q\Delta}-n'\right)\mathrm{rect}\!\left(\frac{x}{\Delta}-m,\frac{y}{\Delta}-n\right)f_0(\cdot)\,dxdyd\lambda+w_{nm}$　(6)</code></div></td>
+<td class="col-b">采用孔径图案的上述表示后，式 (4) 所表示的探测器测量变为<br><div class="texblock"><code>$g_{nm}=\sum_{m',n'} t_{n'm'}\iiint \mathrm{rect}\!\left(\frac{x+\alpha(\lambda-\lambda_c)}{q\Delta}-m',\frac{y}{q\Delta}-n'\right)\mathrm{rect}\!\left(\frac{x}{\Delta}-m,\frac{y}{\Delta}-n\right)f_0(\cdot)\,dxdyd\lambda+w_{nm}$　(6)</code></div></td>
+<td class="col-c">无实质错误。已核对：式 (6) 第一个 rect 的自变量确实含 $x+\alpha(\lambda-\lambda_c)$（把式 (5) 的 $T(x+\alpha(\lambda-\lambda_c),y)$ 代入式 (4) 所得），网页写法正确。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>2.9 公式 (7)：离散前向模型 $g=Hf+w$<span class="where">原文：Denoting the source spectral density $f_0(x,y;\lambda)$ in discrete form as $f_{ijk}$…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">把源光谱密度 $f_0(x,y;\lambda)$ 的离散形式记为 $f_{ijk}$、孔径编码图案 $T(x,y)$ 记为 $t_{ij}$，探测器测量可写成矩阵形式<br><div class="texblock"><code>$g_{nm}=\sum_k f_{(m-k)nk}\,t_{(m-k)n}+w_{nm}=(Hf)_{nm}+w_{nm}$　(7)</code></div>其中 $H$ 是表示系统前向模型的线性算子。</td>
+<td class="col-b">将源光谱密度 $f_0(x,y;\lambda)$ 的离散形式记为 $f_{ijk}$，孔径编码图案 $T(x,y)$ 记为 $t_{ij}$，则探测器测量写成矩阵形式为<br><div class="texblock"><code>$g_{nm}=\sum_k f_{(m-k)nk}\,t_{(m-k)n}+w_{nm}=(Hf)_{nm}+w_{nm}$　(7)</code></div>其中 $H$ 是表示系统前向模型的线性算子。</td>
+<td class="col-c">公式与原文逐下标一致（已对照页图）。<b>术语提醒：</b>$H$ 是「系统算子/前向算子」，不是「感知矩阵」；压缩感知意义下的感知矩阵是 $A=HW$（见 <b>P2-7</b>）。<br>建议在注记中明确 $i$ 为列、$j$ 为行、$k$ 为波段，且 $k$ 的零点与 $\lambda_c$ 对应。</td>
+</tr>
+</table>
+
+<div class="fig">
+<div class="ft">【配图方案 B】式 (7) 的三维体素读取：为什么下标是 $(m-k)$</div>
+<dl>
+<dt>绑定段落</dt><dd>2.9（式 (7)），替换或升级现有 images/formula7_indexing_3d.svg。</dd>
+<dt>构图</dt><dd>左侧等轴测立方体，自下而上三层波段平面 $k=1,2,3$，每层横轴标列号 1–5；右侧一条水平排列的探测器像素（$m=1$–$5$，行 $n=2$ 固定）。三根粗箭头分别从 $(列4,k=1)$、$(列3,k=2)$、$(列2,k=3)$ 出发，经「右移 $k$ 列」后全部汇入探测器同一像素 $m=4$；箭头旁标位移量 $+1,+2,+3$。被掩膜关闭的体素用空心圆标出，箭头改为虚线并标 $t=0$。</dd>
+<dt>标注</dt><dd>$f_{(m-k)nk}$、$t_{(m-k)n}$、「读第 $m$ 列须回看第 $m-k$ 列」、「掩膜取平移前位置」；右下角写 $g_{nm}=\sum_k f_{(m-k)nk}t_{(m-k)n}+w_{nm}$。</dd>
+<dt>线稿规范</dt><dd>立方体用细线等轴测，不填色；三层平面用 0/20%/40% 灰；箭头 1.4 pt；探测器像素画成方格链；公式 Cambria Math。</dd>
+</dl>
+</div>
+</div>
+
+<div class="item">
+<h3>2.10 站内注记：$H$ 矩阵的物理含义（科学内容校订）<span class="where">非原文段落，但含影响理解的错误表述</span></h3>
+<div class="warn">
+<b>需要修改的三处表述：</b><br>
+1. <b>P2-7（高）</b>「$H$：系统算子 → 感知矩阵 $\Phi$」应改为「$H$：系统算子（前向算子）；感知矩阵为 $A=HW$」。<br>
+2. <b>P2-10（高）</b>「$H$ 的每一列 = 体素在整张探测器上产生的响应图案……一小片」应改为：按式 (7)，体素 $(i,j,k)$ 只映射到唯一探测器像素 $(n=j,\;m=i+k)$，权重为 $t_{ij}$，故 $H$ 每列至多一个非零元；「响应图案」只有在模型包含 PSF/模糊时才成立，而本文明确不计模糊。<br>
+3. <b>P2-11</b>「每块是对角阵 $\mathrm{diag}(\mathrm{vec}(T))$」应改为「平移后的对角选择块（错位对角，元素取 $t_{ij}$）」。
+</div>
+<table class="cmp">
+<tr><th>原表述</th><th>修改后表述</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">H 的每一列 = 立方体中单个体素 $f_{ijk}$ 在整张探测器上产生的响应图案……<br>每块是对角阵 $\mathrm{diag}(\mathrm{vec}(T))$，块与块之间水平错开一列。<br>压缩比约 $1/q$。</td>
+<td class="col-b">$H$ 的每一列对应一个体素 $f_{ijk}$，其中只有一个非零元：它落在探测器像素 $(n=j,\;m=i+k)$ 上，取值为 $t_{ij}$；因此 $H$ 是一个每列至多一个非零元的极稀疏算子。按波段分块看，第 $k$ 块把该波段平面整体右移 $k$ 列后逐点乘掩膜，故各块是「错位对角的 0/1 选择块」，相邻块水平错开一列。其尺寸为 $[p(p+q-1)]\times[p^2q]$，测量数与体素数之比为 $\dfrac{p(p+q-1)}{p^2q}=\dfrac{p+q-1}{pq}\approx\dfrac{1}{q}$，其中近似成立需 $p\gg q$。</td>
+<td class="col-c"><b>P2-8（高）</b>：补 $p\gg q$ 前提，并给出精确比值。<br><b>P2-10（高）</b>：纠正「响应图案」与式 (7) 的矛盾。<br><b>P2-11</b>：纠正「对角阵」。<br><b>P2-12</b>：「贡献为 1」改为「权重为 $t_{in}=1$」，避免与体素亮度混淆。<br><b>P2-13</b>：「DD 零空间主要在光谱维」为站点推断，原文未言，应标为「理解」。</td>
+</tr>
+</table>
+
+<div class="fig">
+<div class="ft">【配图方案 C】$H$ 矩阵的块错位结构、零空间与压缩比</div>
+<dl>
+<dt>绑定段落</dt><dd>2.10（$H$ 矩阵卡片），解释「$H$ 长什么样、为什么每列只有一个非零元、为什么压缩比要写 $p\gg q$」。</dt>
+<dt>构图</dt><dd>左：一张示意矩阵，行标「探测器像素 $p(p+q-1)$」、列标「体素 $p^2q$」；沿主对角方向画 $q$ 条细窄的非零带，每条带内的非零元画实心小方块（表示 $t=1$），空位留白；相邻带整体水平错开一格，用两条虚线箭头标「每块平移一列」。右：上下两条长度条，上为「测量数 $p(p+q-1)$」，下为「体素数 $p^2q$」，比例明显不同，旁边写比值公式。</dd>
+<dt>标注</dt><dd>$H\in\mathbb{R}^{p(p+q-1)\times p^2q}$、「每列至多一个非零元：$t_{ij}\in\{0,1\}$」、「零列 = 掩膜关孔，构成零空间的一部分」、$\dfrac{p+q-1}{pq}\approx\dfrac{1}{q}\ (p\gg q)$。</dd>
+<dt>线稿规范</dt><dd>只画结构示意（例如 $p=6,q=4$），不追求真实规模；非零带用 45° 细线框出，避免大面积填色；标出「平移方向」与「波段 $k$」的对应；单色 #1F2937，线宽 1.0 pt。</dd>
+</dl>
+</div>
+</div>
+
+<div class="secmark">第 3 节 · Data Cube Reconstruction Method</div>
+
+<div class="item">
+<h3>3.1 重建假设与式 (8)<span class="where">原文：The SD CASSI measures a two-dimensional, spatiospectral multiplexed projection…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">SD-CASSI 测得的是三维数据立方体的二维空间-光谱复用投影。从这种压缩测量重建立方体，依赖于一个假设：场景中的<b>源</b>具有<b>分片平滑</b>的空间结构，使立方体在小波基下高度可压缩。立方体可表示为<br><div class="texblock"><code>$f=W\theta$　(8)</code></div></td>
+<td class="col-b">SD-CASSI 测得的是代表场景的三维数据立方体的二维空间-光谱复用投影。从这一压缩测量中重建数据立方体，依赖于如下假设：场景中的目标（辐射源）具有分段平滑（piecewise smooth）的空间结构，从而使数据立方体在小波基下高度可压缩。这里我们描述用于从探测器测量估计数据立方体的重建方法。数据立方体可表示为<br><div class="texblock"><code>$f=W\theta$　(8)</code></div></td>
+<td class="col-c"><b>P3-1（中）</b>：补回整句「Here we describe the reconstruction method…」。<br><b>P3-2</b>：「源」→「目标（辐射源）」。<br><b>P3-3</b>：「分片平滑」→「分段平滑」，全文统一。<br>补「代表场景的」，与原文 that represents the scene 对应。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>3.2 式 (8)(9) 的变量与尺寸<span class="where">原文：where $\theta$ is a vector composed of the two-dimensional wavelet transform coefficients…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">其中 $\theta$ 是把每个光谱波段的二维小波变换系数拼接成的一个向量，$W$ 表示对每个光谱波段施加的二维小波逆变换。<br>SD-CASSI 的探测器测量可写为<br><div class="texblock"><code>$g_{nm}=(HW\theta)_{nm}+w_{nm}$　(9)</code></div>其中 $H$ 是第 2 节描述的系统前向模型，$w_{nm}$ 为噪声。<br><br>立方体 $f$：$p\times p\times q$（$p\times p$ 空间通道，$q$ 个光谱通道）；测量 $g$：$p\times(p+q-1)$；矩阵 $H$：$[p(p+q-1)]\times[p^2q]$；小波系数向量 $\theta$：$[p^2q(3\log_2(p)+1)]\times1$。</td>
+<td class="col-b">其中 $\theta$ 是由每个光谱波段的二维小波变换系数拼接而成的向量；$W$ 表示对每个光谱波段施加二维小波逆变换，以构成数据立方体 $f$。SD-CASSI 的探测器测量可表示为<br><div class="texblock"><code>$g_{nm}=(HW\theta)_{nm}+w_{nm}$　(9)</code></div>其中 $H$ 是第 2 节所述系统前向模型的一种表示，$w_{nm}$ 为噪声。<br><br>若数据立方体 $f$ 含 $p\times p$ 个空间像素（空间通道）与 $q$ 个光谱通道，则可表示为一个 $p\times p\times q$ 的立方体。相应的探测器测量 $g$ 可表示为一个 $p\times(p+q-1)$ 的矩阵。该矩阵的列数反映了如下事实：探测器测量是场景在各光谱通道上编码图像的求和，且每幅光谱图像相对相邻图像平移一列像素。若将 $f$ 与 $g$ 表示为列向量，则线性算子矩阵 $H$ 可表示为 $[p(p+q-1)]\times[p^2q]$ 的矩阵。数据立方体的小波系数向量 $\theta$ 的尺寸为 $[p^2q(3\log_2 p+1)]\times1$。该向量的尺寸反映了如下事实：数据立方体的小波分解是对 $q$ 个光谱通道分别做二维非下采样（undecimated）变换；采用非下采样变换是为了保证所得方法具有平移不变性。</td>
+<td class="col-c"><b>P3-4</b>：补「to form data cube f」。<br><b>P3-5</b>：补「一种表示」——原文 a representation of。<br><b>P3-6</b>：$p\times p$ spatial channels 改「空间像素（空间通道）」，避免与光谱通道混淆。<br>尺寸全部正确（已对照第 4 页）：$H$ 为 $[p(p+q-1)]\times[p^2q]$，$\theta$ 为 $[p^2q(3\log_2p+1)]\times1$。<br>原文两句「reflects the fact」在网页中被压成注释，建议补回正文。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>3.3 公式 (10)：$\ell_2$ 保真 + $\ell_1$ 稀疏<span class="where">原文：An estimate $\hat f$ for the data cube can be found by solving the problem…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">这一非线性优化问题的求解近年受到广泛关注 [17–19]。我们采用 Figueiredo 等人提出的<b>稀疏重建梯度投影法（GPSR）</b> [20]，它基于 Barzilai–Borwein 梯度投影法的一个变体 [21]，代码已公开 [22]。该方法寻找一个在小波基下表示稀疏的立方体估计——即 $\theta$ 中大多数为零、仅少数大系数。目标式第一项最小化「由估计生成的模型测量」与真实测量之间的 $\ell_2$ 误差；第二项是惩罚项，鼓励重建在小波域稀疏，控制对分片平滑估计的偏好程度。$\tau$ 是惩罚项的调节参数，$\tau$ 越大 $\theta$ 越稀疏。</td>
+<td class="col-b">这一非线性优化问题的求解方法近年来受到广泛关注 [17–19]。我们采用 Figueiredo 等人提出的梯度投影稀疏重建（gradient projection for sparse reconstruction, GPSR）方法 [20]。该方法基于 Barzilai–Borwein 梯度投影法的一个变体 [21]，其代码已在线公开 [22]。该重建方法寻找一个在小波基下具有稀疏表示的数据立方体估计，即 $\theta$ 中大多数元素为零、只有相对少量的大系数。目标函数第一项最小化「由估计值经前向模型得到的测量」与真实测量之间的 $\ell_2$ 误差；第二项是惩罚项，鼓励重建结果在小波域稀疏，并控制对分段平滑估计的偏好程度。式中 $\tau$ 是惩罚项的调节参数；$\tau$ 越大，$\theta$ 的估计越稀疏。<br><div class="texblock"><code>$\hat f=W\!\left[\arg\min_{\theta}\left\{\|g-HW\theta\|_2^2+\tau\|\theta\|_1\right\}\right]$　(10)</code></div></td>
+<td class="col-c">语义准确。<b>P3-9</b>：GPSR 按英文语序作「梯度投影稀疏重建」。<br>「大多数为零」补「元素」，避免把 $\theta$ 当成标量。<br><b>F-1</b>：式 (10) 建议恢复原文的外层方括号与内层花括号，便于逐式对照。<br>注记中「基追踪写法」与「不相干性（RIP 类条件）」两处术语需按 P3-7、P3-8 修正。</td>
+</tr>
+</table>
+
+<div class="fig">
+<div class="ft">【配图方案 F】重建流程图（式 (8)–(10)）</div>
+<dl>
+<dt>绑定段落</dt><dd>3.3（式 (10)），用于把「小波稀疏 + GPSR」从公式变成可执行流程。</dt>
+<dt>构图</dt><dd>左→右主链：探测器测量 $g$ → 前向算子 $H$（画成剪切+掩膜的小图标）→ 小波逆变换 $W$ → 数据立方体 $f$。下方一条反向回路：由 $\theta$ 生成 $HW\theta$，与 $g$ 相减得残差，送入 $\|\cdot\|_2^2$；右侧旁路：$\theta$ 送入 $\|\cdot\|_1$ 与权重 $\tau$；两支汇入「argmin」圆角框；框右侧接一个环形箭头标「GPSR 迭代」，再回到 $\theta$。用虚线区分「前向」与「反演」。</dd>
+<dt>标注</dt><dd>$f=W\theta$、$g=HW\theta+w$、$\hat f=W[\arg\min_\theta\{\|g-HW\theta\|_2^2+\tau\|\theta\|_1\}]$、GPSR、$\tau$、「小波域稀疏：多数为零」。</dd>
+<dt>线稿规范</dt><dd>学术流程图：圆角矩形 + 实心箭头，单色线稿；不使用神经网络层状图；公式与中文标签分列上下；$\ell_1$ 支路用点划线以示「正则项」。</dd>
+</dl>
+</div>
+</div>
+
+<div class="secmark">第 4 节 · Experimental Setup</div>
+
+<div class="item">
+<h3>4.1 原型机部件清单<span class="where">原文：The prototype consisted of (i) a coded aperture…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">为实验验证 SD-CASSI 光谱成像概念，我们搭建了图 2 所示的概念验证原型机，由以下部件组成：<br>1. 编码孔径：在镀铬石英掩膜上光刻图案；<br>2. 三只镜头：Schneider Optics，f/# = 1.4，焦距 22.5 mm（物镜 + 中继镜组）；<br>3. 色散元件：Edmund Optics 等边棱镜；<br>4. 探测器：Photometrics 单色 CCD，1040×1392 像素，像元 4.65 μm 见方；<br>5. 带通滤光片：500–620 nm，置于成像镜头前以消除杂散光影响。数据由 MATLAB 程序控制采集。</td>
+<td class="col-b">为通过实验验证 SD-CASSI 光谱成像概念，我们搭建了图 2 所示的概念验证原型机。该原型机由以下部分组成：<br>(i) 编码孔径，采用光刻工艺制作在石英基底镀铬掩膜上；<br>(ii) 三只 Schneider Optics（美国纽约州 Hauppauge）镜头，F 数（f/#）为 1.4，焦距 22.5 mm；<br>(iii) 一只 Edmund Optics（美国新泽西州 Barrington）等边棱镜，作为色散元件；<br>(iv) 一台 Photometrics（美国亚利桑那州 Tucson）单色电荷耦合器件（CCD）探测器，具有 1040×1392 个像素，每个像素为 4.65 μm 见方；<br>(v) 一片 500–620 nm 带通滤光片，置于成像镜头前，用于消除杂散光对实验测量的影响。<br>我们编写 MATLAB 程序来控制 CCD 并采集数据。</td>
+<td class="col-c"><b>P4-1（中）</b>：删去增译「（物镜 + 中继镜组）」——原文只写 three lenses，未交代分工；如确需说明，应标「据光路推断」。<br>「f/#」补「F 数」，便于中文读者。<br>厂商地点属原文括注，可保留（不影响科学内容）。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>4.2 孔径码设计<span class="where">原文：The aperture code used in all the experiments was based on an order 192 S-matrix code…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">所有实验使用的孔径码基于 <b>192 阶 S-矩阵码</b> [23]（Hadamard 变换光学中的经典码），码元宽 4 个 CCD 像素、高 4 个 CCD 像素，码行之间另加两行全闭像素行；原 S-矩阵的列经随机但可复现的打乱。该码最初为编码孔径光谱仪设计，并未针对本文的光谱成像应用优化；最优孔径码的设计将另文报道。</td>
+<td class="col-b">所有实验采用的孔径码基于一个阶数为 192 的 S-矩阵码 [23]：其码元宽 4 个 CCD 像素、高 4 个 CCD 像素，并在码行之间加入两行完全关闭的 CCD 像素行。原始 S-矩阵码的各列以随机但可重复的方式被打乱。该码最初是为编码孔径光谱仪设计的，并未针对本文所展示的光谱成像应用做优化。尽管我们已经建立了编码孔径光谱学中最优孔径码的理论并开展了实验研究 [9,24]，但该理论并不适用于本文展示的光谱成像应用。针对 CASSI 仪器的最优孔径码研究将在后续论文中报道。</td>
+<td class="col-c"><b>P4-3（高）</b>：补回整句「Although we have developed the theory…」。<br><b>P4-4</b>：补「针对 CASSI 仪器」。<br><b>P4-2</b>：「192 阶」改「阶数为 192」，避免被读成衍射级次。<br>「随机但可复现」改「随机但可重复」，与 repeatable 对应。<br>删去括注「Hadamard 变换光学中的经典码」——此为译注而非原文，如保留应标明。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>4.3 棱镜而非光栅<span class="where">原文：An equilateral prism was used instead of a grating…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">选用等边棱镜而非光栅，是因为光栅会产生重叠的衍射级次，而棱镜只把各波长折射到单一级次；棱镜还有很高的透射效率 [25]。给定系统几何与等边棱镜的低色散率，白光通过系统时照亮的 CCD 列数不足靶面宽度的一半，因此仪器的光谱范围实际上由 CCD 图像传感器的量子效率决定。</td>
+<td class="col-b">我们选用等边棱镜而非光栅，是因为光栅会产生相互重叠的衍射级次，而棱镜只将各波长折射到单一级次；此外棱镜还具有很高的透射效率 [25]。受系统几何结构与等边棱镜低色散的共同影响，让白光通过系统时，被照亮的 CCD 列数不到 CCD 阵列宽度的一半。因此，仪器的光谱范围实际上受 CCD 图像传感器量子效率的限制。</td>
+<td class="col-c"><b>P4-6</b>：limited by 是「受……限制」，不是「由……决定」；后者把限制关系说成了决定关系。<br>「给定系统几何」改「受……影响」，中文更通顺且不改变原意。</td>
+</tr>
+</table>
+
+<div class="fig">
+<div class="ft">【配图方案 E】3.6 nm/光谱通道的几何来源</div>
+<dl>
+<dt>绑定段落</dt><dd>4.3 与 5.6（分辨率段），解释「码元宽度 × 色散率 = 光谱通道间隔」。</dt>
+<dt>构图</dt><dd>横轴为探测器列号（0–120），上方画两条由同一物点发出的单色像（543 nm 与 632 nm），像斑为 4 像素宽的方框，二者中心相距 100 像素；下方一条比例尺标「0.9 nm/像素」；左侧引线标「最小码特征 = 4 像素」。再用一条竖直虚线把 543 nm 像的左右边界与 4 像素标尺对齐。</dd>
+<dt>标注</dt><dd>$\Delta\lambda=632-543=89\ \mathrm{nm}$、$100\ \mathrm{pixel}$、$0.9\ \mathrm{nm/pixel}$、$4\ \mathrm{pixel}$、$3.6\ \mathrm{nm/channel}$；右下角写 $\delta\lambda=0.9\times4=3.6$，并注「若两波段像落入同一码元/像素，则不可分」。</dd>
+<dt>线稿规范</dt><dd>横轴细实线，刻度朝内；两个像斑用不同填充（实心/斜线）区分波长；比例尺用双箭头；全局单色，不引入彩色光谱。</dd>
+</dl>
+</div>
+</div>
+
+<div class="secmark">第 5 节 · Experimental Results and Discussion</div>
+
+<div class="item">
+<h3>5.1 概念验证说明<span class="where">原文：We note from the outset that given the proof-of-concept nature…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">首先说明：原型机是概念验证性质，仅用现货零件拼装、未在光学追迹软件中优化。因此本节结果仅限于展示 SD-CASSI 重建较简单空间-光谱场景的能力；我们正在建造更坚固、测量质量更高的第二代仪器。</td>
+<td class="col-b">需要首先指出：鉴于原型系统属于概念验证性质，它只是用现成商用部件简单拼装而成，并未在光学光线追迹软件中进行优化。因此，本节给出的结果仅限于展示 SD-CASSI 重建相对简单空间-光谱场景的能力。我们正在研制第二代仪器，它将更加坚固，测量质量也会高得多。</td>
+<td class="col-c"><b>P4-5</b>：「optical ray tracing software」→「光学光线追迹软件」。<br>「现货零件」→「现成商用部件」，更贴 off-the-shelf。<br>「much higher measurement quality」补出程度「高得多」。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>5.2 用 543 nm 激光实测孔径码<span class="where">原文：To generate an estimate of the data cube representing the scene…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">重建算法需要两个输入：仪器用来编码立方体的孔径码，以及探测器对立方体的测量。<b>我们没有直接用印在掩膜上的码图案做重建</b>，而是用 543 nm 激光均匀照明整机，把传播过整个光路后的孔径码图案测下来（图 3）。它比印在掩膜上的设计图案更真实地反映实际施加在立方体上的空间编码，因而重建更准确。</td>
+<td class="col-b">为生成代表场景的数据立方体估计，重建算法需要两个输入：仪器用于对数据立方体编码的孔径码，以及探测器对数据立方体的测量。我们没有把印制在孔径掩膜上的码图案直接用作重建所用的码图案，而是用 543 nm 激光这一单波长光源对仪器做均匀照明。图 3 给出孔径码图案经光学系统传播后在探测器上的测量结果。它比印制在孔径掩膜上的码更准确地代表了实际施加于数据立方体的空间编码方案，因而能产生更准确的数据立方体重建。</td>
+<td class="col-c">语义准确。<br>「more accurate representation」应保留「更准确的表示/代表」，不要弱化成「更真实地反映」。<br>「重建算法需要两个输入」补出目的「为生成……估计」，与原文 To generate an estimate 对应。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>5.3 场景与重建参数<span class="where">原文：We constructed a scene consisting of two Ping-Pong balls…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">场景由两个乒乓球构成（图 4）：一只被 543 nm 激光和经 560 nm 窄带滤光片滤过的白光照明；另一只是被白光照射的红色乒乓球。图 5 是 SD-CASSI 对该场景的 CCD 测量。码图案与场景的测量在重建前均在行、列方向数字降采样 2 倍以缩短重建时间，得到 <b>128×128×28</b> 的立方体，覆盖 540–640 nm。GPSR 取 <b>$\tau = 0.05$</b>（试错确定），100 次迭代在台式机上约需 <b>14 分钟</b>。</td>
+<td class="col-b">我们搭建了一个由两个乒乓球组成的场景，如图 4 所示。其中一只乒乓球由 543 nm 激光以及经 560 nm 绿色窄带滤光片滤光的白光光源照明；另一只是红色乒乓球，由白光光源照明。图 5 给出用 SD-CASSI 对该场景获得的 CCD 测量。由于棱镜的线性色散较低，两个球的孔径码调制图像存在空间-光谱交叠。置于成像镜头前的 500–620 nm 带通滤光片确保仪器只测量数据立方体中与该波段对应的子集。在对数据立方体进行重建之前，码图案与场景的探测器测量均在行、列方向上进行因子为 2 的数字降采样。这一降采样有助于减少重建算法生成数据立方体估计所需的时间。所得 $128\times128\times28$ 数据立方体覆盖 540–640 nm 的光谱范围。重建算法迭代 100 次在台式机上约需 14 分钟运行时间。GPSR 方法运行时取 $\tau=0.05$；该值由试错确定。如何选取 $\tau$ 的最优值仍有待未来研究。</td>
+<td class="col-c"><b>P5-1（高）</b>：补回「色散低 → 空间-光谱交叠」整句，这是图 5 的读图前提。<br><b>P5-2（高）</b>：补回 500–620 nm 带通滤光片句。<br><b>P5-3（中）</b>：补回「最优 $\tau$ 有待未来研究」。<br>「降采样 2 倍」改「因子为 2 的数字降采样」，避免与「放大 2 倍」歧义。<br>540–640 nm 与 500–620 nm 的不一致属原文事实，保留不改。</td>
+</tr>
+</table>
+
+<div class="fig">
+<div class="ft">【配图方案 G】为什么图 5 看不出场景：低色散 → 空间-光谱交叠</div>
+<dl>
+<dt>绑定段落</dt><dd>5.3（场景段）与 5.4（图 6/7 段），连接「原始测量一团叠影」与「重建后 28 幅干净图像」。</dt>
+<dt>构图</dt><dd>上方三个小方块分别代表绿球、红球在短/中/长波段的编码像，用不同平移量错位叠放在同一探测器面上；错误叠合处用交叉斜线标「空间-光谱交叠」。下方并排两个探测器示意：左「原始测量（叠影）」画斜向拖影条纹；右「重建后（第 $k$ 通道）」画两个清晰分离的球。中间一支粗箭头标「$\ell_1$ + GPSR」。<br>右上角再画一条 500–620 nm 带通滤波器的透过率梯形，注明「限定测量波段」。</dt>
+<dt>标注</dt><dd>spatiospectral overlap、$\alpha(\lambda-\lambda_c)$、bandpass 500–620 nm、$128\times128\times28$、「28 个通道」。</dd>
+<dt>线稿规范</dt><dd>探测器画成方格矩阵（8×8 示意）；叠影用等距斜线填充；重建结果用实心圆；箭头 1.4 pt；不使用真实实验结果图。</dd>
+</dl>
+</div>
+</div>
+
+<div class="item">
+<h3>5.4 图 6 / 图 7：28 个通道与光谱对比<span class="where">原文：Figure 6 shows the spatial content of each of 28 wavelength channels…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">图 6 给出 540–640 nm 之间 28 个波长通道的空间内容：图 5 中可见的掩膜调制在各通道中均被消除，两个球在空间上被分开——绿球出现在第 3–8 通道，红球出现在第 23–25 通道。为验证光谱重建能力，我们用 Ocean Optics 非成像光谱仪测量了每个球的光谱作参照。图 7(a)、7(b) 分别给出 SD-CASSI 在绿球、红球上一点处重建的光谱，并与参照光谱对比，两者吻合良好。由于棱镜在探测器上的色散是非线性的，波长轴需要标定——通过追踪一个点源在改变波长时的位置完成。</td>
+<td class="col-b">图 6 给出 540–640 nm 之间 28 个波长通道各自的空间内容。可以看到，图 5 中可见的空间结构上的掩膜调制已在所有波长通道中被去除，且两个球在空间上是分离的。为验证 SD-CASSI 重建场景中目标光谱特征的能力，我们使用 Ocean Optics 光谱仪测量了每个乒乓球的光谱特征。图 7(a) 给出绿球上某点的 SD-CASSI 光谱，图 7(b) 给出红球上某点的 SD-CASSI 光谱。由于棱镜在探测器上的色散是非线性的，图中波长轴必须进行标定；标定通过追踪一个点源在改变波长时的位置来完成。图 7(a) 与 7(b) 同时给出 Ocean Optics 测得的光谱以作比较。两条重建的 SD-CASSI 光谱与 Ocean Optics 光谱仪测得的结果高度吻合。</td>
+<td class="col-c"><b>P5-5</b>：「spectral signature」→「光谱特征」，全文统一。<br>「吻合良好」→「高度吻合」，对应 closely match。<br>补「图 7(a)(b) 同时给出参照光谱」，原文有此句。<br>绿球在通道 3–8、红球在 23–25 属图注信息，移到图注更合适，正文可保留。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>5.5 系统响应假设（整段漏译）<span class="where">原文：We note that the reconstruction algorithm used to generate the data cube assumed…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a"><b>（本段无译文；仅站内注记以「作者的局限」概括，未给出原文内容。）</b></td>
+<td class="col-b">需要指出，用于生成数据立方体的重建算法假设：当孔径码被任意波长完全照明时，系统响应与 543 nm 处的系统响应相同。因此，该算法没有计入图像随波长变化的水平向变形（anamorphic horizontal stretch）。如果重建算法能够采用在仪器整个光谱范围内、以所有波长分别完全照明孔径码所测得的系统响应，则重建数据立方体的质量可望提高。</td>
+<td class="col-c"><b>P5-4（高）</b>：整段漏译。该段是理解本文标定局限、以及后续 CASSI 工作「逐波段系统响应」改进的关键，必须补回。<br>「anamorphic stretch」译「水平向变形（anamorphic stretch）」，不要译成「畸变」以免与 smile 混淆。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>5.6 光谱分辨率：3.6 nm 的来源<span class="where">原文：An important characteristic of any spectrometer or spectral imager is its spectral resolution…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">忽略模糊与 smile 失真时，SD-CASSI 的光谱分辨率由<b>最小码特征的宽度</b>决定。设最小码特征映射到两个探测器像素：两个波长接近但不同的相邻单色点源若成像到最小码特征上，可能被映射到探测器同一像素，无法区分。因此光谱通道间隔等于「跨两个探测器像素的色散量（纳米）」。由于棱镜色散非线性，分辨率随波长变化，故给出平均值：去掉带通滤光片，用 543 nm 与 632 nm 激光照明，两波长产生的孔径像间距约 100 像素，对应平均色散 <b>0.9 nm/像素</b>；最小码特征宽 4 个探测器像素，故仪器平均光谱分辨率为 <b>3.6 nm/光谱通道</b>。</td>
+<td class="col-b">任何光谱仪或光谱成像仪的一个重要特性是其光谱分辨率。若忽略模糊与 smile 畸变等光学畸变，SD-CASSI 的光谱分辨率将由最小码特征的宽度决定。考虑最小码特征映射到两个探测器像素的情形：此时，若将两个波长接近但彼此不同的相邻单色点源成像到该最小码特征上，有可能使两个点源在空间-光谱映射后落到探测器的同一像素上。因此，SD-CASSI 的光谱分辨率（即光谱通道之间的间隔）由跨两个探测器像素的色散量（以纳米计）决定。由于棱镜色散是非线性的，该仪器的光谱分辨率随波长变化，因此可为 SD-CASSI 实验原型机计算一个平均光谱分辨率。测定方法是：移除成像镜头前的带通滤光片，用 543 nm 与 632 nm 激光照明仪器。两波长产生的孔径像间距约为 100 像素，对应平均色散 0.9 nm/像素。由于最小码特征宽度为 4 个探测器像素，仪器的平均光谱分辨率为 3.6 nm/光谱通道。</td>
+<td class="col-c"><b>P5-6</b>：补回首句。<br>「spatiospectral mapping」补「空间-光谱映射」。<br>「跨两个探测器像素的色散量」保留——原文确实以 2 像素举例，后文实测用 4 像素；这是作者写法，<b>不修改</b>，但可在注记中提示读者区分「示例」与「实测」。</td>
+</tr>
+</table>
+</div>
+
+<div class="secmark">第 6 节 · Summary</div>
+
+<div class="item">
+<h3>6.1 总结第 1 段<span class="where">原文：We have developed a new class of spectral imagers known as the CASSI…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">我们发展了一类新的光谱成像仪——编码孔径快照光谱成像仪（CASSI）。双色散器 CASSI 测量三维数据立方体的二维编码光谱投影；本文报道的单色散器 CASSI 测量代表场景的三维数据立方体的二维编码<b>空间-光谱</b>投影。两种仪器的主要差异列于图 8 的表中。</td>
+<td class="col-b">我们发展了一类新的光谱成像仪，称为编码孔径快照光谱成像仪（CASSI）。双色散器 CASSI 测量三维数据立方体的二维编码光谱投影。本文报道的单色散器 CASSI 测量的是代表场景的三维数据立方体的二维编码空间-光谱投影。这两种仪器之间的差异以表格形式列于图 8。</td>
+<td class="col-c">语义准确。仅把「列于图 8 的表中」改为「以表格形式列于图 8」，更贴原文 table format。</td>
+</tr>
+</table>
+</div>
+
+<div class="item">
+<h3>6.2 总结第 2 段<span class="where">原文：The GPSR method was used to estimate the data cube…</span></h3>
+<table class="cmp">
+<tr><th>原翻译文本</th><th>修改后译文</th><th>批注说明</th></tr>
+<tr>
+<td class="col-a">本文用 GPSR 方法、基于场景在小波基下的空间稀疏假设，从 SD-CASSI 测量估计数据立方体；第一代原型机实验验证了压缩光谱成像概念：空间分辨率足以区分场景中的两个物体；原型机测得的光谱与参照非成像光谱仪吻合良好，平均光谱分辨率 3.6 nm/通道。未来工作包括：建造成像质量更好的第二代 SD-CASSI；在重建中使用完整的、随波长变化的系统响应以提升立方体质量；确定 SD-CASSI 的最优孔径码。最后指出：DD 与 SD 是压缩光谱成像仪的两个极端——若修改 DD 的第二色散臂使其色散<b>不完全抵消</b>第一臂，将得到一种介于「空间良好配准图像」与「空间-光谱投影」之间的新型 CASSI。</td>
+<td class="col-b">GPSR 方法被用于从 SD-CASSI 测量中估计数据立方体，其前提是假设场景在小波基下具有空间稀疏性。第一代原型机用于对压缩光谱成像概念提供实验验证。其空间分辨率足以识别所构建场景中的两个不同物体。实验原型机测得的光谱特征与参考非成像光谱仪吻合良好，平均光谱分辨率为 3.6 nm/光谱通道。未来工作将集中于：研制成像质量更好的第二代 SD-CASSI；在重建过程中利用完整的、随波长变化的系统响应，以提高重建数据立方体的质量；以及确定 SD-CASSI 仪器的最优孔径码。最后我们指出，DD-CASSI 与 SD-CASSI 代表压缩光谱成像仪的两种极端形式。若修改 DD-CASSI 的第二色散臂，使其色散不完全抵消第一臂引起的色散，将得到一种新的 CASSI 仪器，它所测量的是介于空间良好配准图像与数据立方体空间-光谱投影之间的某种结果。</td>
+<td class="col-c"><b>P6-4</b>：「3.6 nm/通道」补「光谱」。<br>「本文用」改为被动/客观表述，更贴原文。<br>「介于……之间的某种结果」补出 something between，避免中文读成确定的第三种形态。</td>
+</tr>
+</table>
+</div>
+
+<div class="warn">
+<b>注记中需同步修正的两处（P6-1、P6-2、P6-3）：</b><br>
+① 变量符号：正文用 $p,q$，导读与总结注记改用 $N,K$。建议统一为 $p,q$，或首次出现时写「$N=p,\;K=q$」。<br>
+② 压缩比：$N\times N\times K$ 立方体摊成 $N\times(N+K-1)$ 测量，压缩比为 $\dfrac{N+K-1}{NK}$，<b>仅当 $N\gg K$ 时</b>才约等于 $1/K$。<br>
+③ 「光路五步」与「四步合成前向模型」口径不一致：中继镜为 1:1 转像、不改变坐标，可并入成像步；建议统一为「四步物理操作 + 中继（坐标不变）」。
+</div>
+
+<!-- ================= 术语表 ================= -->
+<h2>③ 术语统一对照表</h2>
+<table>
+<tr><th style="width:22%;">英文</th><th style="width:26%;">译稿现状</th><th style="width:24%;">建议统一译法</th><th style="width:28%;">说明</th></tr>
+<tr><td>spectral imager</td><td>光谱 imager / 光谱成像仪</td><td>光谱成像仪</td><td>不保留英文；首次出现可括注英文</td></tr>
+<tr><td>coded aperture</td><td>编码孔径 / 编码掩膜 / 掩膜</td><td>编码孔径</td><td>指器件；物理基片才称「镀铬石英掩膜」</td></tr>
+<tr><td>aperture code</td><td>孔径码 / 码图案 / 编码图案</td><td>孔径码（或编码图案）</td><td>指图案；与 coded aperture 区分</td></tr>
+<tr><td>data cube</td><td>数据立方体 / 立方体</td><td>数据立方体（首次），后文可简称立方体</td><td>spectral cube 可译「光谱立方体」并注明同指</td></tr>
+<tr><td>compressed sensing</td><td>压缩感知</td><td>压缩感知</td><td>正确</td></tr>
+<tr><td>compressive spectral imaging</td><td>压缩光谱成像</td><td>压缩光谱成像</td><td>正确</td></tr>
+<tr><td>underdetermined</td><td>欠定</td><td>欠定</td><td>正确</td></tr>
+<tr><td>voxel / elements</td><td>体素</td><td>体素</td><td>正确</td></tr>
+<tr><td>forward model / system operator</td><td>前向模型 / 系统算子</td><td>前向模型；$H$ 称系统算子（前向算子）</td><td>不要把 $H$ 叫「感知矩阵」</td></tr>
+<tr><td>sensing matrix</td><td>感知矩阵 $\Phi$（现用于 $H$）</td><td>感知矩阵 $A=HW$</td><td>压缩感知语境下才用</td></tr>
+<tr><td>spatiospectral</td><td>空间-光谱</td><td>空间-光谱</td><td>正确，连接号统一用半角「-」</td></tr>
+<tr><td>spatiospectral overlap</td><td>空间-光谱交叠</td><td>空间-光谱混叠（overlap）</td><td>与「色散混叠」一致</td></tr>
+<tr><td>shear / unshear</td><td>剪切 / 反剪切 / 横向剪切</td><td>剪切 / 反剪切</td><td>统一，不再混用「横向剪切」</td></tr>
+<tr><td>smile distortion</td><td>谱线弯曲（smile）失真 / smile 失真</td><td>smile 畸变（谱线弯曲）</td><td>统一为一种写法</td></tr>
+<tr><td>unity magnification</td><td>单位倍率</td><td>单位放大率（1:1 成像）</td><td>更贴 optics 术语</td></tr>
+<tr><td>piecewise smooth</td><td>分片平滑</td><td>分段平滑</td><td>数学惯用</td></tr>
+<tr><td>spectral density</td><td>光谱密度</td><td>光谱密度（可注：光谱辐亮度密度）</td><td>正确</td></tr>
+<tr><td>linear dispersion $\alpha$</td><td>线性色散率 / 低色散率</td><td>线性色散率 $\alpha$；色散量（nm）</td><td>区分「率」与「量」</td></tr>
+<tr><td>order 192 S-matrix code</td><td>192 阶 S-矩阵码</td><td>阶数为 192（$n=192$）的 S-矩阵码</td><td>避免与衍射级次混淆</td></tr>
+<tr><td>off-the-shelf parts</td><td>现货零件</td><td>现成商用部件</td><td>更书面</td></tr>
+<tr><td>wide / fat matrix</td><td>扁矩阵</td><td>宽矩阵（行数远小于列数）</td><td>学术写作更规范</td></tr>
+<tr><td>spectral signature</td><td>光谱</td><td>光谱特征</td><td>保留 signature 义</td></tr>
+<tr><td>anamorphic horizontal stretch</td><td>（漏译）</td><td>随波长变化的水平向变形（anamorphic stretch）</td><td>与 smile 区分</td></tr>
+</table>
+
+<!-- ================= 公式 LaTeX 清单 ================= -->
+<h2>④ 全文公式 LaTeX 清单（与原文逐符号核对）</h2>
+<div class="texblock"><code>(1)　$f_1(x,y;\lambda)=f_0(x,y;\lambda)\,T(x,y)$</code></div>
+<div class="texblock"><code>(2)　$f_2(x,y;\lambda)=\iint \delta\big(x'-[x+\alpha(\lambda-\lambda_c)]\big)\,\delta(y'-y)\,f_1(x',y';\lambda)\,dx'dy'$<br>　　$=f_0\big(x+\alpha(\lambda-\lambda_c),\,y;\lambda\big)\,T\big(x+\alpha(\lambda-\lambda_c),\,y\big)$</code></div>
+<div class="texblock"><code>(3)　$g(x,y)=\int f_0\big(x+\alpha(\lambda-\lambda_c),y;\lambda\big)\,T\big(x+\alpha(\lambda-\lambda_c),y\big)\,d\lambda$</code></div>
+<div class="texblock"><code>(4)　$g_{nm}=\iint g(x,y)\,\mathrm{rect}\!\left(\frac{x}{\Delta}-m,\frac{y}{\Delta}-n\right)dxdy+w_{nm}$<br>　　$=\iiint f_0\big(x+\alpha(\lambda-\lambda_c),y;\lambda\big)T\big(x+\alpha(\lambda-\lambda_c),y\big)\mathrm{rect}\!\left(\frac{x}{\Delta}-m,\frac{y}{\Delta}-n\right)dxdyd\lambda+w_{nm}$</code></div>
+<div class="texblock"><code>(5)　$T(x,y)=\sum_{m',n'} t_{n'm'}\,\mathrm{rect}\!\left(\frac{x}{q\Delta}-m',\frac{y}{q\Delta}-n'\right)$</code></div>
+<div class="texblock"><code>(6)　$g_{nm}=\sum_{m',n'} t_{n'm'}\iiint \mathrm{rect}\!\left(\frac{x+\alpha(\lambda-\lambda_c)}{q\Delta}-m',\frac{y}{q\Delta}-n'\right)\mathrm{rect}\!\left(\frac{x}{\Delta}-m,\frac{y}{\Delta}-n\right)f_0\big(x+\alpha(\lambda-\lambda_c),y;\lambda\big)dxdyd\lambda+w_{nm}$</code></div>
+<div class="texblock"><code>(7)　$g_{nm}=\sum_{k} f_{(m-k)nk}\,t_{(m-k)n}+w_{nm}=(Hf)_{nm}+w_{nm}$</code></div>
+<div class="texblock"><code>(8)　$f=W\theta$</code></div>
+<div class="texblock"><code>(9)　$g_{nm}=(HW\theta)_{nm}+w_{nm}$</code></div>
+<div class="texblock"><code>(10)　$\hat f=W\!\left[\arg\min_{\theta}\left\{\|g-HW\theta\|_2^2+\tau\|\theta\|_1\right\}\right]$</code></div>
+
+<div class="note">
+<b>维度（原文第 3 节原文表述，逐字核对）：</b><br>
+数据立方体 $f$：$p\times p$ 空间通道 × $q$ 光谱通道，即 $p\times p\times q$；<br>
+探测器测量 $g$：$p\times(p+q-1)$（列数来自相邻光谱像平移一列后的叠加）；<br>
+线性算子 $H$：$[p(p+q-1)]\times[p^2q]$；<br>
+小波系数向量 $\theta$：$[p^2q(3\log_2 p+1)]\times1$（对 $q$ 个波段各做二维非下采样小波变换，故有冗余、保证平移不变）。<br>
+压缩比：$\dfrac{p(p+q-1)}{p^2q}=\dfrac{p+q-1}{pq}\xrightarrow{p\gg q}\dfrac{1}{q}$；一般情形不可直接写 $\approx 1/q$。
+</div>
+
+<!-- ================= 配图索引 ================= -->
+<h2>⑤ 配图方案索引（绑定段落）</h2>
+<table>
+<tr><th style="width:8%;">编号</th><th style="width:36%;">图标题</th><th style="width:28%;">绑定段落</th><th style="width:28%;">要解决的问题</th></tr>
+<tr><td>A</td><td>SD-CASSI 四步光路 ↔ 式 (1)–(3) 逐项映射</td><td>2.4 公式 (2) 批注后</td><td>连续积分式与 $y=\sum\mathrm{shift}(F\odot M)$ 的对应</td></tr>
+<tr><td>B</td><td>式 (7) 的三维体素读取：为什么是 $(m-k)$</td><td>2.9 公式 (7) 批注后</td><td>离散下标与色散位移的对应</td></tr>
+<tr><td>C</td><td>$H$ 矩阵的块错位结构、零空间与压缩比</td><td>2.10 $H$ 卡片批注后</td><td>$H$ 的稀疏结构、每列单非零、$p\gg q$ 前提</td></tr>
+<tr><td>D</td><td>DD-CASSI 与 SD-CASSI 的剪切路径对比</td><td>1.5 SD 段批注后</td><td>两种架构的复用方式与零空间差异</td></tr>
+<tr><td>E</td><td>3.6 nm/光谱通道的几何来源</td><td>4.3 棱镜段批注后</td><td>码元宽度 × 色散率 = 通道间隔</td></tr>
+<tr><td>F</td><td>重建流程图（式 8–10）</td><td>3.3 公式 (10) 批注后</td><td>小波稀疏 + GPSR 的执行链</td></tr>
+<tr><td>G</td><td>低色散 → 空间-光谱混叠（图 5 为何是叠影）</td><td>5.3 场景段批注后</td><td>原始测量到 28 通道重建的飞跃</td></tr>
+</table>
+
+<footer>
+CASSI 中文译稿学术校对报告 · 底稿 Applied Optics 47(10): B44–B51 (2008) · 公式编号与原文一致 · 本报告只修正翻译偏差，不改动作者的实验、观点与推导结论
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCCHI 论文学习站 · 双相机编码孔径快照光谱成像</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px; font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Segoe UI Symbol",serif;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto; white-space:nowrap;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .concept-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:14px 0;
+  }
+  .concept-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .concept-card h4{color:var(--acc); font-size:15px; margin-bottom:6px;}
+  .concept-card p{font-size:14px; margin:0;}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+  /* ===== 批注折叠控件 ===== */
+  .cbtn{
+    display:block; width:100%; text-align:left; font:inherit; color:inherit;
+    background:none; border:0; margin:0; padding:0; cursor:pointer; font-weight:600;
+  }
+  .cbtn .cmark{display:inline-block; margin-right:7px; font-size:12px; color:var(--acc2); transition:transform .15s ease;}
+  .warnbox .cbtn .cmark{color:var(--warn);}
+  .cbtn[aria-expanded="true"] .cmark{transform:rotate(90deg);}
+  .cbtn:focus-visible{outline:2px solid var(--acc); outline-offset:2px; border-radius:4px;}
+  .cbody{padding-top:7px; margin-top:7px; border-top:1px dashed rgba(0,0,0,.09);}
+  @media print{
+    .cbody[hidden]{display:block !important;}
+    .cbtn{cursor:auto;}
+    .cbtn .cmark{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><span class="cur" title="DCCHI：双相机编码孔径快照光谱成像">DCCHI</span><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>DCCHI 学习站</b>
+  <nav class="topnav">
+    <a href="#s0">概览</a><a href="#s1">引言</a><a href="#s2">系统原理</a>
+    <a href="#s2c">重建算法</a><a href="#s2d">性能分析</a><a href="#s3">仿真</a>
+    <a href="#s4">系统实现</a><a href="#s5">实验</a><a href="#s6">讨论</a><a href="#s7">结论</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s0">0 论文信息</a>
+  <a href="#s1">1 引言</a>
+  <a href="#s2">2 系统原理</a>
+  <a href="#s2c">2.C 重建算法</a>
+  <a href="#s2d">2.D 性能分析</a>
+  <a href="#s3">3 仿真结果</a>
+  <a href="#s4">4 系统实现</a>
+  <a href="#s5">5 实验结果</a>
+  <a href="#s6">6 讨论</a>
+  <a href="#s7">7 结论与未来工作</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= 概览 ================= -->
+<section id="s0">
+  <h1>Dual-camera design for coded aperture snapshot spectral imaging<br><span style="font-size:20px;color:var(--ink2)">编码孔径快照光谱成像的双相机设计（DCCHI）</span></h1>
+  <div class="badges">
+    <span class="badge">Lizhi Wang · Zhiwei Xiong · Dahua Gao · Guangming Shi · Feng Wu</span>
+    <span class="badge g">Applied Optics, Vol. 54, No. 4, pp. 848–858</span>
+    <span class="badge g">2015 年 2 月</span>
+    <span class="badge o">双相机压缩高光谱成像开山之作</span>
+  </div>
+  <p class="lead">
+    本篇是「在 CASSI 旁边再加一台全色（PAN / 灰度）相机」这一系统设计路线的源头论文。作者在 CASSI 物镜前方放置一块分光镜（beam splitter），让同一场景同时被 CASSI 与一台普通灰度相机拍摄：CASSI 提供<b>编码 + 色散</b>的压缩测量，灰度相机提供<b>未编码、未色散</b>的全色测量。两者联合求解后，重建质量大幅超越单帧 CASSI，甚至可与多帧 CASSI 竞争——而代价仅仅是「一次曝光 + 一台廉价灰度相机」。
+  </p>
+  <div class="note">
+    <b>给熟悉单相机 CASSI 的读者：</b>从这篇论文开始，测量模型从「一个 y」变成「y + PAN 图」两份测量。你之前学过的前向模型 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>g</mi><mo>=</mo><mi>H</mi><mi>f</mi></math> 在这里被纵向堆叠成 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>g</mi><mo>′</mo></msup><mo>=</mo><msup><mi>H</mi><mo>′</mo></msup><mi>f</mi></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>H</mi><mo>′</mo></msup></math> 的上半部分是 CASSI 的剪切-叠加算子，下半部分是 PAN 相机的「沿光谱维均匀求和」算子。后面所有深度展开方法（MAP/HQS、MST、DAUHST 的 PAN 分支）都是在这个堆叠模型上做文章。
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">摘要（译文）</h3>
+    <p>编码孔径快照光谱成像（CASSI）提供了一种从单个 2D 测量恢复 3D 光谱数据的高效机制。然而，由于重建问题严重欠定，恢复的光谱数据质量通常受限。本文提出一种新颖的<b>双相机设计</b>，在保持 CASSI 快照优势的同时提升其性能。具体地，在 CASSI 的物镜前放置一块分光镜，使同一场景可被一台灰度相机同步捕获。这份未编码的灰度测量与编码的 CASSI 测量联合，大大简化了重建问题，从而产出高质量的 3D 光谱数据。仿真与实验结果均证明了所提方法的有效性。</p>
+  </div>
+</section>
+
+<!-- ================= 1 引言 ================= -->
+<section id="s1">
+  <h2>1. 引言（Introduction）</h2>
+  <p>
+    光谱成像在医学、天体物理、制造与遥感等领域扮演重要角色。为获得由 2 维空间 + 1 维光谱构成的 3D 数据立方体，传统光谱成像仪通常沿某一维度逐次扫描场景，耗时且不适合动态场景。近年来兴起的计算型光谱成像技术中，<b>CASSI</b> 因能从单张 2D 图像恢复整个 3D 数据立方体而备受关注。其背后的秘密在于：自然场景的光谱数据本质上是<b>稀疏</b>的，而这种稀疏性可以被压缩采样（CS）理论很好地利用。
+  </p>
+  <p>
+    但在实际中，高保真 CS 重建所需的条件很难通过编码孔径设计来验证满足。因此 CASSI 恢复的光谱数据质量受限，尤其是对空间和光谱分辨率要求高的应用。一个已有的解决方案是<b>多帧 CASSI</b>：用不同的编码孔径对同一场景拍多张。虽然测量增多可以提升重建质量，但这牺牲了 CASSI 最独特的「快照」优势。
+  </p>
+  <div class="note">
+    <b>本文的出发点一句话版：</b>多帧 CASSI 用「时间换质量」（多次曝光），本文用「空间换质量」——在光路上分叉出一路给灰度相机，一次曝光拿到两份互补测量。快照属性被完整保留。
+  </div>
+  <p>
+    本文提出的双相机设计（见 Fig. 1）仅在一套 CASSI 之外增加一块分光镜和一台普通灰度相机。灰度分支使用与 CASSI 分支<b>相同的探测器</b>。分光镜置于 CASSI 物镜前方，将场景入射光等分到两个方向，两束光分别被 CASSI 与灰度相机同步捕获（由计算单元做同步控制）。灰度相机的测量可视为对<b>所有光谱波段的一次线性采样</b>，与 CASSI 所做的压缩采样互补。这份未编码灰度测量与编码 CASSI 测量联合后，大大简化了重建问题。因此本方法相比单帧 CASSI 能够生成质量更高的光谱数据，甚至可与多帧 CASSI 竞争——而后者需要多次拍摄。
+  </p>
+  <p>
+    <b>与已有混合相机工作的关系：</b>本工作受此前光谱成像系统中混合相机设计的启发。全色锐化（pansharpening）技术用一台低分辨率光谱成像仪加一台高分辨率全色相机分别拍摄同一地理区域的光谱图与全色图，再经后处理增强光谱图分辨率——但这类系统不具备快照能力。Ma 等人提出的混合相机系统（高分辨率 RGB 相机 + 定制低分辨率光谱成像仪）可拍摄光谱视频，通过三边滤波（trilateral filtering）的传播算法生成高分辨率光谱图像。相比之下，本文的双相机设计继承了 CASSI 的优点：<b>高分辨率光谱图像可以直接获得</b>。
+  </p>
+</section>
+
+<!-- ================= 2 系统原理 ================= -->
+<section id="s2">
+  <h2>2. 系统原理（System Principles）</h2>
+
+  <figure>
+    <img src="images/fig-1.png" alt="Fig.1 双相机系统光路图" style="max-width:100%">
+    <figcaption>原文 Fig. 1（论文原图，图内英文标注保持不动）：双相机系统光路图——场景光经分束器分为两路：上路进入 CASSI（物镜 → 编码孔径 → 中继镜 → 色散棱镜 → 探测器），下路进入灰度相机；两路曝光由计算单元同步。</figcaption>
+  </figure>
+
+  <h3>2.A CASSI 成像模型（回顾）</h3>
+  <p>
+    记进入物镜的 3D 源信息为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>λ</mi><mo>)</mo></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>,</mo><mi>y</mi></math> 为空间坐标、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> 为波长坐标。物镜将源信息投射到编码孔径上进行<b>空间调制</b>；穿过编码孔径后，已调制的信息被棱镜做<b>光谱色散</b>。焦平面之前的光谱信息可写为：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mi>f</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>λ</mi><mo>)</mo><mo>=</mo>
+      <msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>−</mo><mi>φ</mi><mo>(</mo><mi>λ</mi><mo>)</mo><mo>,</mo><mi>y</mi><mo>,</mo><mi>λ</mi><mo>)</mo>
+      <mi>T</mi><mo>(</mo><mi>x</mi><mo>−</mo><mi>φ</mi><mo>(</mo><mi>λ</mi><mo>)</mo><mo>,</mo><mi>y</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(1)</div>
+  </div>
+  <p>
+    其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math> 是编码孔径的透射函数，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>φ</mi><mo>(</mo><mi>λ</mi><mo>)</mo></math> 是棱镜引入的波长相关色散函数；通常假设色散沿探测器的一个方向（此处为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 坐标）。
+  </p>
+  <div class="note">
+    <b>式 (1) 直觉：</b>「先挡、后挪」。每个波长 λ 的图像先被同一张掩膜 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>T</mi></math> 遮挡，再沿 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 方向平移 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>φ</mi><mo>(</mo><mi>λ</mi><mo>)</mo></math> 个像元。于是不同波长的图像在探测器上错开位置——这正是 CASSI 必然引入<b>空间剪切（voxel shift）</b>、从而导致重建图空间模糊的几何根源，也是本文要用 PAN 相机来补偿的那个「坑」。
+  </div>
+  <p>
+    探测器上某个位置 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math> 最终记录到的亮度 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>g</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>，就是把该处所有波长的光、按「探测器对各波长的敏感程度」加在一起。积分号在这里没别的意思，就是「把这些颜色加起来」：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mi>g</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mo>=</mo>
+      <msub><mo>∫</mo><mi>Λ</mi></msub>
+      <mi>ω</mi><mo>(</mo><mi>λ</mi><mo>)</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>λ</mi><mo>)</mo><mi>d</mi><mi>λ</mi>
+      </mrow>
+    </math>
+    <div class="formula-label">(2)</div>
+  </div>
+  <p>
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ω</mi><mo>(</mo><mi>λ</mi><mo>)</mo></math> 就是「探测器对哪个波长更敏感」的权重：响应弱的波段乘个小系数，等于打个折。另外探测器不是一整块连续的面，它被切成一个个小方格，第 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo>)</mo></math> 个方格只收落在自己那 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Δ</mi><mo>×</mo><mi>Δ</mi></math> 面积里的光，所以还要对这块面积再累加一次：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <msub><mi>g</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub><mo>=</mo>
+      <msubsup><mo>∫</mo><mrow><mi>m</mi><mi>Δ</mi></mrow><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo><mi>Δ</mi></mrow></msubsup>
+      <msubsup><mo>∫</mo><mrow><mi>n</mi><mi>Δ</mi></mrow><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo><mi>Δ</mi></mrow></msubsup>
+      <mi>g</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mi>d</mi><mi>x</mi><mi>d</mi><mi>y</mi>
+      </mrow>
+    </math>
+    <div class="formula-label">(3)</div>
+  </div>
+  <p>
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Δ</mi></math> 是像元边长。到这里都还是连续写法，计算机没法直接算。把波长切成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi></math> 段、每个方格只取一个采样点，积分就变成了下面这种「乘一乘、再加一加」：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <msub><mi>g</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub><mo>=</mo>
+      <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></munderover>
+      <msub><mi>ω</mi><mi>k</mi></msub>
+      <msub><mi>f</mi><mrow><mo>(</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo>)</mo><mi>n</mi><mi>k</mi></mrow></msub>
+      <msub><mi>T</mi><mrow><mo>(</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo>)</mo><mi>n</mi></mrow></msub>
+      </mrow>
+    </math>
+    <div class="formula-label">(4)</div>
+  </div>
+  <p>
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>ω</mi><mi>k</mi></msub></math> 是第 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> 个波段的探测灵敏度，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mrow><mi>m</mi><mi>n</mi><mi>k</mi></mrow></msub></math> 是数据立方体里的一个体素，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>T</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub></math> 是掩膜上那一格透光还是挡光（1 或 0）。关键全在下标 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo>)</mo></math>：第 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> 个波段原本在第 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>m</mi><mo>−</mo><mi>k</mi></math> 列，被色散沿 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 方向推了 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> 格，正好推到当前这个像素上。所以一个像素的值 = 「各波段被推过来的那一个体素」×「它当时穿过的掩膜」，再全部相加。写成矩阵就是：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mi>g</mi><mo>=</mo><mi>H</mi><mi>f</mi>
+      </mrow>
+    </math>
+    <div class="formula-label">(5)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi></math> 表示 CASSI 的系统前向响应。</p>
+  <div class="note">
+    <b>式 (4) 直觉（只看 shape 怎么变）：</b>数据立方体是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi><mo>×</mo><mi>N</mi><mo>×</mo><mi>L</mi></math> 的一块「三维砖」。盯住探测器上某一个像素 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo>)</mo></math>：第 0 个波段拿的是自己这一列，第 1 个波段拿左边 1 格，第 2 个拿左边 2 格……一直到第 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi><mo>−</mo><mn>1</mn></math> 个波段拿左边 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi><mo>−</mo><mn>1</mn></math> 格。这些点在三维砖里连起来正好是<b>一条斜线</b>。所以一个像素值，就是这条斜线上 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi></math> 个体素各自乘上掩膜后再求和。记住这条斜线：下面 PAN 相机给的是一条<b>直线</b>（同一位置所有波段直接相加），斜线 + 直线互补，正是全文的核心。
+  </div>
+  <p>
+    对多帧 CASSI，系统模型扩展为：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mo>[</mo><mtable><mtr><mtd><msub><mi>g</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd><msub><mi>g</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd><mo>⋮</mo></mtd></mtr><mtr><mtd><msub><mi>g</mi><mi>N</mi></msub></mtd></mtr></mtable><mo>]</mo>
+      <mo>=</mo>
+      <mo>[</mo><mtable><mtr><mtd><msub><mi>H</mi><mn>1</mn></msub></mtd></mtr><mtr><mtd><msub><mi>H</mi><mn>2</mn></msub></mtd></mtr><mtr><mtd><mo>⋮</mo></mtd></mtr><mtr><mtd><msub><mi>H</mi><mi>N</mi></msub></mtd></mtr></mtable><mo>]</mo>
+      <mi>f</mi>
+      </mrow>
+    </math>
+    <div class="formula-label">(6)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> 是用于重建的帧数；注意每一帧都需要一个<b>不同</b>的编码孔径。</p>
+
+  <h3>2.B 双相机设计（Dual-Camera Design）</h3>
+  <p>
+    在所提双相机设计中，场景的入射光被分向两个方向。一个方向的光被 CASSI 捕获，即经历空间调制、光谱色散、探测器积分——这是对 3D 光谱数据立方体的一次压缩采样（CS）。另一个方向的光被一台与 CASSI 分支使用<b>相同探测器</b>的灰度相机直接捕获。这份灰度测量<b>没有空间调制、没有光谱色散</b>，可视为沿光谱维的<b>均匀采样</b>。于是同一场景通过两种不同的采样机制被成像两次。Fig. 2 直观对比了两类测量的形成过程。
+  </p>
+  <figure>
+    <img src="images/fig-2.png" alt="Fig.2 两类测量形成过程" style="max-width:100%">
+    <figcaption>原文 Fig. 2（论文原图，图内英文标注保持不动）：未编码灰度测量与编码 CASSI 测量的形成过程（1D 视角）——上支路：光谱立方体直接沿光谱维积分成灰度测量；下支路：先调制（Modulation）、再色散（Dispersion）、最后积分（Integration）成 CASSI 测量。</figcaption>
+  </figure>
+  <p>
+    具体地，灰度相机对源信息 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>λ</mi><mo>)</mo></math> 的积分为：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mi>g</mi><mo>~</mo><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo><mo>=</mo>
+      <msub><mo>∫</mo><mi>Λ</mi></msub>
+      <mi>ω</mi><mo>(</mo><mi>λ</mi><mo>)</mo><msub><mi>f</mi><mn>0</mn></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>λ</mi><mo>)</mo><mi>d</mi><mi>λ</mi>
+      </mrow>
+    </math>
+    <div class="formula-label">(7)</div>
+  </div>
+  <p>空间像素化后，灰度测量写为：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <msub><mi>g</mi><mrow><mi>m</mi><mi>n</mi></mrow></msub><mo>~</mo><mo>=</mo>
+      <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></munderover>
+      <msub><mi>ω</mi><mi>k</mi></msub>
+      <msub><mi>f</mi><mrow><mi>m</mi><mi>n</mi><mi>k</mi></mrow></msub>
+      </mrow>
+    </math>
+    <div class="formula-label">(8)</div>
+  </div>
+  <p>式 (8) 可写成线性矩阵形式：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mi>g</mi><mo>~</mo><mo>=</mo><mi>H</mi><mo>~</mo><mi>f</mi>
+      </mrow>
+    </math>
+    <div class="formula-label">(9)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi><mo>~</mo></math> 表示灰度相机的系统前向响应。</p>
+  <div class="note">
+    <b>式 (8) 直觉（关键对比）：</b>对照式 (4)——CASSI 里像素 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo>)</mo></math> 累加的是<b>斜线</b> <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>k</mi><mo>)</mo></math> 上的体素且带掩膜权重；PAN 里同一像素累加的是<b>竖直直线</b> <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo>,</mo><mi>k</mi><mo>)</mo></math> 上的体素且无掩膜。直线叠加保留了完好的空间结构（所以 PAN 图清晰），但完全丢失了光谱维信息；斜线叠加保留了光谱可分性但混淆了空间。两种采样在信息论意义上互补，这就是「为什么加一台便宜灰度相机能换来 6.5 dB」。
+  </div>
+  <p>
+    有了双相机设计，我们同时得到对应式 (5) 与式 (9) 的两类测量，它们服从如下观测模型：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <msup><mi>g</mi><mo>′</mo></msup><mo>=</mo><msup><mi>H</mi><mo>′</mo></msup><mi>f</mi><mo>+</mo><msup><mi>ν</mi><mo>′</mo></msup>
+      </mrow>
+    </math>
+    <div class="formula-label">(10)</div>
+  </div>
+  <p>其中</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <msup><mi>g</mi><mo>′</mo></msup><mo>=</mo>
+      <mo>[</mo><mtable><mtr><mtd><mi>g</mi></mtd></mtr><mtr><mtd><mi>g</mi><mo>~</mo></mtd></mtr></mtable><mo>]</mo>
+      <mo>,</mo><mspace width="1em"/>
+      <msup><mi>H</mi><mo>′</mo></msup><mo>=</mo>
+      <mo>[</mo><mtable><mtr><mtd><mi>H</mi></mtd></mtr><mtr><mtd><mi>H</mi><mo>~</mo></mtd></mtr></mtable><mo>]</mo>
+      <mo>,</mo><mspace width="1em"/>
+      <msup><mi>ν</mi><mo>′</mo></msup><mo>=</mo>
+      <mo>[</mo><mtable><mtr><mtd><mi>ν</mi></mtd></mtr><mtr><mtd><mi>ν</mi><mo>~</mo></mtd></mtr></mtable><mo>]</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(11)</div>
+  </div>
+  <p>
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ν</mi></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ν</mi><mo>~</mo></math> 分别表示两台探测器的加性噪声，通常建模为高斯白噪声。
+  </p>
+  <div class="note">
+    <b>式 (10)–(11) 直觉（本篇最重要的一步）：</b>把两份测量<b>纵向堆叠</b>成一个更长的向量，两个前向算子也纵向堆叠成更高的矩阵。未知数 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math> 的个数没变，方程个数直接翻倍——欠定程度减半。而且新增的方程不是「同一个斜线叠加再换个掩膜」（多帧 CASSI 的做法），而是另一种几何结构的直线叠加，所以新方程带来的独立信息量远大于多一帧 CASSI。这就是后文 2.D 节用相干性（coherence）定量证明的事情。
+  </div>
+</section>
+
+<!-- ================= 2.C 重建算法 ================= -->
+<section id="s2c">
+  <h2>2.C 重建算法（Reconstruction Algorithm）</h2>
+  <p>
+    给定系统前向响应 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>H</mi><mo>′</mo></msup></math>，目标是从不完整测量 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>g</mi><mo>′</mo></msup></math> 中恢复整个光谱数据立方体 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi></math>。由于光谱数据固有的稀疏性，CS 理论保证可通过求解如下优化问题为该欠定系统找到唯一解：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mover><mi>f</mi><mo>^</mo></mover><mo>=</mo>
+      <munder><mi>arg</mi><mi>f</mi></munder><mi>min</mi><mspace width="0.5em"/>
+      <msubsup><mrow><mo>‖</mo><msup><mi>g</mi><mo>′</mo></msup><mo>−</mo><msup><mi>H</mi><mo>′</mo></msup><mi>f</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo><mi>τ</mi><mi>Γ</mi><mo>(</mo><mi>f</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(12)</div>
+  </div>
+  <p>
+    其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Γ</mi><mo>(</mo><mi>f</mi><mo>)</mo></math> 是施加稀疏性的正则项，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 是保真项与稀疏项之间的加权因子。
+  </p>
+  <div class="note">
+    <b>式 (12) 直觉——PAN 提供的空间约束如何进入目标函数？</b>答案出奇地朴素：<b>不需要任何新的正则项</b>。PAN 图直接出现在<b>数据保真项</b>里——把式 (11) 代入，保真项展开就是
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><mi>f</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>~</mo><mo>−</mo><mi>H</mi><mo>~</mo><mi>f</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math>。
+    第二项要求重建立方体「沿光谱维求和」后必须与清晰的 PAN 图逐像素一致，这等价于一个强力的<b>空间结构约束</b>：任何会让空间边缘模糊（TV 正则化的副作用）的解都会被这项惩罚。所以 PAN 的补偿作用发生在目标函数的保真项中，而不是先验项中——这与后来 DAUHST 等方法把 PAN 作为显式先验/引导是两条路线，注意区分。
+  </div>
+  <p>
+    为与原始多帧 CASSI 工作保持一致、便于性能对比，本文采用全变分（TV）正则化子：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <msub><mi>Γ</mi><mrow><mi>T</mi><mi>V</mi></mrow></msub><mo>(</mo><mi>f</mi><mo>)</mo><mo>=</mo>
+      <munder><mo>∑</mo><mi>k</mi></munder>
+      <munder><mo>∑</mo><mrow><mi>m</mi><mo>,</mo><mi>n</mi></mrow></munder>
+      <msqrt>
+        <msup><mrow><mo>(</mo><msub><mi>f</mi><mrow><mo>(</mo><mi>m</mi><mo>+</mo><mn>1</mn><mo>)</mo><mi>n</mi><mi>k</mi></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mi>m</mi><mi>n</mi><mi>k</mi></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup>
+        <mo>+</mo>
+        <msup><mrow><mo>(</mo><msub><mi>f</mi><mrow><mi>m</mi><mo>(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo>)</mo><mi>k</mi></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mi>m</mi><mi>n</mi><mi>k</mi></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup>
+      </msqrt>
+      </mrow>
+    </math>
+    <div class="formula-label">(13)</div>
+  </div>
+  <p>
+    并采用两步迭代收缩/阈值算法（<b>TwIST</b>）求解式 (12) 的优化问题。
+  </p>
+  <div class="note">
+    <b>式 (13) 直觉：</b>逐波段（固定 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math>）计算 2D 图像的各向异性 TV：对每个像素取 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi></math> 两个方向的差分，求欧氏长度后累加。TV 偏好分段平滑的解——它能压制噪声，但也会把真实边缘磨平。单相机 CASSI 重建的「过度平滑」观感，一半来自剪切叠加的信息混淆，一半来自 TV 的这个偏好；PAN 保真项恰好在这两处都起到对冲作用。
+  </div>
+  <div class="warnbox">
+    <b>与你熟悉的深度展开衔接：</b>式 (12) 就是 MAP 框架下的正则化目标函数。HQS 展开时会把保真子问题（含堆叠算子 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>H</mi><mo>′</mo></msup></math>）与先验子问题交替求解；本文时代先验是 TV + TwIST，后来的 MST/DAUHST 用 Transformer 学习先验，并把 PAN 分支显式建进网络。测量堆叠的几何（式 11）在所有这些后续工作中保持不变。
+  </div>
+</section>
+
+<!-- ================= 2.D 性能分析 ================= -->
+<section id="s2d">
+  <h2>2.D 性能分析（Performance Analysis）</h2>
+  <p>
+    双相机设计把单帧 CASSI 的测量数翻倍，重建质量变好并不奇怪。但值得注意的是：<b>双相机设计显著优于测量数相同的 2 帧 CASSI</b>。根本原因在于双相机提供了另一种与 CASSI 互补的采样方式。
+  </p>
+  <ul>
+    <li><b>体素集合视角：</b>在 CASSI 模型中，探测器上每个像素对应 3D 数据立方体中一组固定的体素（Fig. 2 下支路的斜列）。2 帧 CASSI 中，两帧同一像素的测量由<b>同一组体素</b>贡献，只是编码孔径给的权重不同。而双相机设计中，两台探测器同一像素的测量由数据立方体中<b>两组不同的体素</b>贡献。这种源信息的独特叠加方式减轻了重建负担。</li>
+    <li><b>空间模糊视角：</b>CASSI 涉及沿一个空间维的体素平移，其引入的主要失真是<b>空间模糊</b>，重建图像往往过度平滑。而灰度相机只对未平移的体素沿光谱维积分，这份互补测量在重建中起到抑制空间模糊的重要作用。</li>
+  </ul>
+  <div class="note">
+    <b>直觉总结：</b>2 帧 CASSI ≈ 同一条斜线换两个掩膜量两次（新信息有限）；双相机 ≈ 一条斜线 + 一条直线各量一次（信息几何结构不同，互补性强）。质量差距的主要来源就在于此，而不是简单的「测量翻倍」。
+  </div>
+  <p>
+    <b>相干性定量证明。</b>CS 理论中，给定测量矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi></math> 与稀疏基 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>D</mi></math>，可得感知矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><mo>=</mo><mi>H</mi><mi>D</mi></math>。评估 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi></math> 性能的一个汇总参数是<b>相干性（coherence）</b>，定义为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi></math> 任意两列之间内积的最大值：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mi>μ</mi><mo>(</mo><mi>Φ</mi><mo>)</mo><mo>=</mo>
+      <munder><mi>max</mi><mrow><mn>1</mn><mo>≤</mo><mi>i</mi><mo>≠</mo><mi>j</mi><mo>≤</mo><mi>N</mi></mrow></munder>
+      <mfrac>
+        <mrow><mo>|</mo><mo>⟨</mo><msub><mi>φ</mi><mi>i</mi></msub><mo>,</mo><msub><mi>φ</mi><mi>j</mi></msub><mo>⟩</mo><mo>|</mo></mrow>
+        <mrow><msub><mrow><mo>‖</mo><msub><mi>φ</mi><mi>i</mi></msub><mo>‖</mo></mrow><mn>2</mn></msub><msub><mrow><mo>‖</mo><msub><mi>φ</mi><mi>j</mi></msub><mo>‖</mo></mrow><mn>2</mn></msub></mrow>
+      </mfrac>
+      </mrow>
+    </math>
+    <div class="formula-label">(14)</div>
+  </div>
+  <p>
+    相干性越低，表明测量之间相关性越低、整个感知矩阵性能越好。作者比较了双相机设计与 2 帧 CASSI 的感知矩阵相干性：稀疏基取 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>D</mi><mo>=</mo><msub><mi>D</mi><mn>1</mn></msub><mo>⊗</mo><msub><mi>D</mi><mn>1</mn></msub><mo>⊗</mo><msub><mi>D</mi><mn>1</mn></msub></math>（<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mn>1</mn></msub></math> 为 Symmlet 8 小波基），测量矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi></math> 对应 16×16×4 的光谱立方体，进行 1000 次蒙特卡洛模拟（每次用独立的二值编码孔径），平均相干性结果如下表。
+  </p>
+  <figure>
+    <img src="images/tab-1.png" alt="Table 1 感知矩阵相干性对比" style="max-width:100%">
+    <figcaption>原文 Table 1（论文原表，图内英文标注保持不动）：感知矩阵相干性对比；下方为中文表头的可检索版。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 1 裁图。</caption>
+    <tr><th>Table 1. 感知矩阵相干性对比</th><th>双相机</th><th>2 帧 CASSI</th></tr>
+    <tr><td>相干性（越低越好）</td><td class="ok">0.6817</td><td>0.9345</td></tr>
+  </table>
+  <div class="note">
+    <b>Table 1 解读：</b>「未编码灰度采样」与「编码 + 平移采样」之间的相关性，低于两个「编码 + 平移采样」之间的相关性。0.6817 vs 0.9345 的差距在 16×16×4 的小立方体上已相当显著——这就是双相机优于 2 帧 CASSI 的理论证据。
+  </div>
+</section>
+
+<!-- ================= 3 仿真 ================= -->
+<section id="s3">
+  <h2>3. 仿真结果（Simulation Results）</h2>
+  <p>
+    仿真使用 CASSI 开创性工作中报道的<b>真实系统前向响应</b>（一组矩阵、每矩阵对应一个光谱波段；605 nm 单色光下标定响应见原文 Fig. 3(a)）。灰度相机的前向响应对探测器（Sony ICX414）光谱响应曲线（Fig. 3(b)）离散化得到。测试数据为公开的光谱图像数据集，裁剪为 224×234 空间分辨率、31 个光谱波段（400–700 nm），强度归一化到 [0,1]，并在生成测量时加入高斯白噪声。
+  </p>
+  <figure>
+    <img src="images/fig-3.png" alt="Fig.3 系统前向响应与探测器光谱响应" style="max-width:100%">
+    <figcaption>原文 Fig. 3（论文原图，图内英文标注保持不动）：(a) 605 nm 单色光下 CASSI 的系统前向响应（编码孔径的像）；(b) CASSI 所用探测器（Sony ICX414）的光谱响应曲线。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-4.png" alt="Fig.4 迭代收敛与权重因子曲线" style="max-width:100%">
+    <figcaption>原文 Fig. 4（论文原图，图内英文标注保持不动）：(a) 目标函数值与 PSNR 随迭代次数的变化；(b) PSNR 随加权因子 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 的变化。</figcaption>
+  </figure>
+  <p>
+    加权因子 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 与迭代次数会影响重建保真度。为便于比较，定义各波段峰值信噪比：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mi>P</mi><mi>S</mi><mi>N</mi><mi>R</mi><mo>=</mo><mn>10</mn><mo>·</mo>
+      <msub><mi>log</mi><mn>10</mn></msub>
+      <mo>(</mo><msubsup><mi>I</mi><mrow><mi>max</mi></mrow><mn>2</mn></msubsup><mo>/</mo><mi>M</mi><mi>S</mi><mi>E</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(15)</div>
+  </div>
+  <p>其中</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+      <mi>M</mi><mi>S</mi><mi>E</mi><mo>=</mo>
+      <mfrac><mn>1</mn><mrow><mi>m</mi><mo>·</mo><mi>n</mi></mrow></mfrac>
+      <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></munderover>
+      <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover>
+      <msup><mrow><mo>[</mo><mi>I</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo><mo>−</mo><mi>K</mi><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo><mo>]</mo></mrow><mn>2</mn></msup>
+      </mrow>
+    </math>
+    <div class="formula-label">(16)</div>
+  </div>
+  <p>
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>I</mi></math> 为参考波段、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math> 为对应重建波段。实验发现：迭代次数小于 50 时目标函数值与 PSNR 剧烈变化，超过 100 后二者收敛（原文 Fig. 4(a)）；PSNR 对 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 的依赖趋势与多帧 CASSI 原文一致（Fig. 4(b)）。考察 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 影响时迭代次数固定为 200；最终重建的 TwIST 迭代数对所有方法固定为 100，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 按各方法最优选取：1 帧 CASSI 取 0.5，2 帧 CASSI 取 0.2，双相机设计取 0.1。
+  </p>
+  <div class="note">
+    <b>τ 取值的直觉：</b>双相机的 τ 最小（0.1），说明有了 PAN 保真项后，重建对 TV 正则的依赖降低——空间结构主要由 PAN 测量约束，TV 只需做轻度去噪。这本身就是「PAN 补偿空间信息」的一个间接证据。
+  </div>
+  <p>
+    <b>公平性处理：</b>分光镜使双相机每支路光强减半，为公平起见，双相机测量的噪声水平应加倍。即便如此，所提方法仍显著优于 1 帧与 2 帧 CASSI。当双相机在 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>σ</mi><mo>=</mo><mn>0.2</mn></math>、另两方法在 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>σ</mi><mo>=</mo><mn>0.1</mn></math> 噪声下比较时，双相机平均 PSNR 比 1 帧 CASSI 高 <b>6.5 dB</b>、比 2 帧 CASSI 高 <b>3.9 dB</b>。与更多帧的多帧 CASSI 比较时结论因测试图而异：beads 数据上双相机可与 8 帧 CASSI 竞争，toy 数据上甚至可与多达 20 帧 CASSI 竞争。
+  </p>
+  <figure>
+    <img src="images/tab-2.png" alt="Table 2 不同噪声水平下的重建 PSNR" style="max-width:100%">
+    <figcaption>原文 Table 2（论文原表，图内英文标注保持不动）：不同噪声水平下重建图像的 PSNR（31 个光谱波段平均）；下方为中文表头的可检索版。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 2 裁图。</caption>
+    <tr><th>Table 2. 不同噪声水平下重建 PSNR (dB)（31 波段平均）</th><th>双相机 σ=0.1</th><th>1帧 σ=0.1</th><th>2帧 σ=0.1</th><th>双相机 σ=0.2</th><th>1帧 σ=0.2</th><th>2帧 σ=0.2</th><th>双相机 σ=0.4</th><th>1帧 σ=0.4</th><th>2帧 σ=0.4</th></tr>
+    <tr><td>Balloons</td><td>33.4</td><td>25.6</td><td>28.8</td><td>32.5</td><td>25.3</td><td>28.1</td><td>30.3</td><td>24.5</td><td>26.8</td></tr>
+    <tr><td>Beads</td><td>23.0</td><td>17.0</td><td>19.1</td><td>22.6</td><td>16.4</td><td>18.9</td><td>21.5</td><td>16.3</td><td>18.0</td></tr>
+    <tr><td>CD</td><td>28.8</td><td>24.5</td><td>26.9</td><td>28.3</td><td>24.4</td><td>26.2</td><td>26.6</td><td>23.6</td><td>25.0</td></tr>
+    <tr><td>Toy</td><td>26.7</td><td>19.5</td><td>22.3</td><td>25.4</td><td>18.1</td><td>19.6</td><td>23.8</td><td>17.9</td><td>19.2</td></tr>
+    <tr><td>Egyptian</td><td>38.7</td><td>30.4</td><td>32.0</td><td>37.2</td><td>29.2</td><td>31.1</td><td>35.4</td><td>27.9</td><td>29.4</td></tr>
+    <tr><td>Face</td><td>35.7</td><td>27.8</td><td>30.3</td><td>33.7</td><td>27.5</td><td>29.5</td><td>31.7</td><td>26.3</td><td>27.8</td></tr>
+    <tr><td>Beer</td><td>34.1</td><td>25.1</td><td>27.9</td><td>32.5</td><td>24.8</td><td>27.3</td><td>30.9</td><td>23.8</td><td>26.0</td></tr>
+    <tr><td>Lemon</td><td>32.5</td><td>21.9</td><td>25.0</td><td>30.2</td><td>21.7</td><td>24.4</td><td>28.3</td><td>21.2</td><td>23.4</td></tr>
+    <tr><td>Strawberry</td><td>33.3</td><td>24.9</td><td>27.2</td><td>32.1</td><td>24.7</td><td>26.4</td><td>29.9</td><td>23.6</td><td>25.1</td></tr>
+    <tr><td>Sushi</td><td>34.8</td><td>26.6</td><td>29.1</td><td>33.6</td><td>26.1</td><td>28.1</td><td>32.1</td><td>24.5</td><td>26.1</td></tr>
+    <tr><td><b>Average</b></td><td><b>32.1</b></td><td>24.3</td><td>26.9</td><td><b>30.8</b></td><td>23.8</td><td>26.0</td><td><b>29.0</b></td><td>23.0</td><td>24.7</td></tr>
+  </table>
+  <figure>
+    <img src="images/fig-5.png" alt="Fig.5 仿真视觉对比" style="max-width:100%">
+    <figcaption>原文 Fig. 5（论文原图，图内英文标注保持不动）：beads 与 toy 两个数据立方体某一波段的重建视觉对比——1 帧 CASSI 的空间模糊明显，2 帧 CASSI 改善有限，双相机成功复现珠子边缘、玩偶头发等细节；图中标注了用于光谱精度分析的选线（20 个连续点，中心位于高频边缘处）。</figcaption>
+  </figure>
+  <p>
+    视觉与光谱分析（原文 Fig. 6）：在高空间频率点（边缘处）上，双相机重建的光谱签名（spectral signature）与真值明显更贴近，说明<b>高频空间位置处的光谱精度显著提升</b>；沿选线 20 个点的光谱签名 RMSE 在不同空间位置上一致下降，说明改善不是局部的。
+  </p>
+  <figure>
+    <img src="images/fig-6.png" alt="Fig.6 光谱精度分析" style="max-width:100%">
+    <figcaption>原文 Fig. 6（论文原图，图内英文标注保持不动）：光谱精度分析——左列为选定中心点的光谱签名（纵轴 Intensity，横轴 Spectral wavelength，图例 Ground truth / 1-frame CASSI / 2-frame CASSI / Dual camera），右列为沿选线 20 个点的光谱签名 RMSE（横轴 Pixel index）；双相机曲线在高频边缘处明显更贴近真值。</figcaption>
+  </figure>
+</section>
+
+<!-- ================= 4 系统实现 ================= -->
+<section id="s4">
+  <h2>4. 系统实现（System Implementation）</h2>
+  <h3>4.A 装置（Setup）</h3>
+  <p>
+    实验系统由 CASSI 前方的分光镜与其反射方向上的灰度相机组成。选用<b>半反半透</b>分光镜为两台相机均分光量；光学滤光片通带 460–650 nm。编码孔径为 300×300 单元的随机二值图案（Bernoulli 分布，概率 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>=</mo><mn>0.5</mn></math>），由双向平移台（Thorlabs CXY1）精密操控以支持 2 帧 CASSI 实验。经中继棱镜，编码孔径每个单元光学映射到探测器 2×2 像素。双 Amici 棱镜做竖直方向色散，中心波长 550 nm。两台相机为同型号 PointGray 探测器（FL3-U3-13Y3M），用 PointGray MultiSync 软件同步。
+  </p>
+  <figure>
+    <img src="images/fig-7.png" alt="Fig.7 双相机系统实物" style="max-width:100%">
+    <figcaption>原文 Fig. 7（论文原图，图内英文标注保持不动）：双相机系统实物照片——CASSI 主机前方的分束镜与侧置的灰度相机清晰可见，图中标注了 objective lens、coded aperture、relay prism、dispersive prism、optical filter 与两台相机。</figcaption>
+  </figure>
+  <h3>4.B 标定（Calibration）</h3>
+  <p>
+    CASSI 标定沿用既有成熟流程，特别关注非均匀照明、非线性色散、曝光时间控制与降噪。用商用单色仪（Zolix Omni-λ 300）出射的不同波长单色光照明编码孔径，单色仪在各波长的照明强度由光谱计测得。记录编码孔径的像，将滤光片通带内光谱离散为 25 个波段（间隔不等）；每个间隔中心处的编码孔径图像即作为系统前向算子。原文 Fig. 8(a) 给出 584 nm 单色光下编码孔径的像。为实施 2 帧 CASSI，两次 CASSI 测量之间轻微平移编码孔径以保证测量矩阵贡献唯一；两套标定矩阵分别在两次测量前后各标定一次。
+  </p>
+  <p>
+    <b>灰度相机与 CASSI 之间的标定</b>是双相机设计的关键。由于色散光谱在 CASSI 像面上相对波长<b>并非线性分布</b>，原本需要逐波长检查灰度图与各波长在 CASSI 像面投影的对应关系；但借助 CASSI 已完成的标定，<b>只需将灰度图与某一个波长的投影对齐</b>，其余波长的对齐即可推导得出。具体做法：在分光镜前放置一块<b>次级编码孔径</b>作为目标景物，用单色光照明并被两台相机同时拍摄（原文 Fig. 8(b)(c)，此时只关心其边界而非内容）。固定 CASSI 后，先微调灰度相机位置使次级编码孔径在两探测器上占据相同分辨率的正方形区域；再在某一指定波长照明下，由两幅图像联合确定灰度测量与 CASSI 测量的对应关系。
+  </p>
+  <figure>
+    <img src="images/fig-8.png" alt="Fig.8 编码孔径标定图像" style="max-width:100%">
+    <figcaption>原文 Fig. 8（论文原图，图内英文标注保持不动）：(a) 584 nm 单色光下 CASSI 编码孔径的像；(b)(c) 次级编码孔径在灰度探测器与 CASSI 探测器上的像（标定只关心其边界）。</figcaption>
+  </figure>
+  <div class="note">
+    <b>标定直觉：</b>双相机联合重建的前提是「两台相机说的是同一个像素坐标系」。由于 CASSI 侧的波长-位置映射已在 CASSI 标定中获得，PAN 侧只需做一次单波长空间对齐即可挂接到整条标定链上——标定成本一次性、且远低于想象。这是本文把「加一台相机」工程代价压到最低的关键一步。
+  </div>
+</section>
+
+<!-- ================= 5 实验 ================= -->
+<section id="s5">
+  <h2>5. 实验结果（Experimental Results）</h2>
+  <p>
+    <b>曝光与噪声的公平设置：</b>真实实验中双相机每支路接收 50% 光功率，而 2 帧 CASSI 每次拍摄接收 100%。为使各系统获得相同曝光，可以 (1) 同 ISO 下把双相机曝光时间设为 1 帧 CASSI 的两倍，或 (2) 同曝光时间下把双相机 ISO 设为两倍。作者选择后者以保证双相机与 1 帧 CASSI <b>采集速度相同</b>——自然地，双相机的噪声水平相对 1 帧/2 帧 CASSI 翻倍。
+  </p>
+  <p>
+    <b>场景一：X-rite Colorchecker 色卡。</b>实验室照明下 1 帧 CASSI 与双相机达到合适曝光各需 50 ms；2 帧 CASSI 需 100 ms 两次曝光外加平移编码孔径的时间。重建算法与参数同仿真。原文 Fig. 10 展示所提方法重建的全部 25 个波段；Fig. 11 对比 595 nm 单波段：2 帧 CASSI 相对 1 帧 CASSI 改善有限，而双相机在感知质量上显著胜出——CASSI 引入的空间模糊被消除（红框标记的方块边界、绿框标记的字符处尤为明显）。
+  </p>
+  <figure>
+    <img src="images/fig-10.png" alt="Fig.10 色卡25个波段重建结果" style="max-width:100%">
+    <figcaption>原文 Fig. 10（论文原图，图内英文标注保持不动）：双相机重建的色卡全部 25 个光谱波段，每幅图左下角标注对应中心波长（415 nm–695 nm），可逐波段检查重建质量。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-11.png" alt="Fig.11 595nm波段三方法对比" style="max-width:100%">
+    <figcaption>原文 Fig. 11（论文原图，图内英文标注保持不动）：595 nm 单波段重建对比——(a) 1 帧 CASSI、(b) 2 帧 CASSI、(c) 双相机；红框标记的方块边界与绿框标记的字符处，双相机的空间模糊明显消除。</figcaption>
+  </figure>
+  <p>
+    <b>光谱定量评估：</b>在色卡两个标注区域比较平均光谱签名，真值由扫描式光谱计（StellarNet BLK-CXR-SR-50，1.3 nm 光谱分辨率，220–1100 nm 范围）测得，并计入了非均匀波段间隔与光谱计量子效率；所有光谱签名按区域总能量归一化。Fig. 9 的曲线清楚显示双相机的优越性。
+  </p>
+  <figure>
+    <img src="images/fig-9.png" alt="Fig.9 色卡场景与两区域光谱签名" style="max-width:100%">
+    <figcaption>原文 Fig. 9（论文原图，图内英文标注保持不动）：(a) X-rite Colorchecker 场景及两个标注区域；(b)(c) 区域 1、区域 2 的平均光谱签名对比（Reference、1 帧 CASSI、2 帧 CASSI、双相机）。</figcaption>
+  </figure>
+  <p>
+    <b>场景二：荧光纸花。</b>由于 534 nm 以下几乎没有内容，选取 534–650 nm 的最后 12 个波段对比（原文 Fig. 13）：最高质量重建由所提方法获得；Fig. 12 两区域的光谱签名曲线与视觉结果一致。
+  </p>
+  <figure>
+    <img src="images/fig-12.png" alt="Fig.12 纸花场景与两区域光谱签名" style="max-width:100%">
+    <figcaption>原文 Fig. 12（论文原图，图内英文标注保持不动）：(a) 纸花测试场景及两个标注区域；(b)(c) 区域 1、区域 2 的光谱签名对比（Reference、1 帧 CASSI、2 帧 CASSI、双相机）。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-13.png" alt="Fig.13 纸花12波段重建对比" style="max-width:100%">
+    <figcaption>原文 Fig. 13（论文原图，图内英文标注保持不动）：纸花场景最后 12 个光谱波段（534–650 nm）的重建结果对比——每一行对应一个波段，三列分别为 (a) 1 帧 CASSI、(b) 2 帧 CASSI、(c) 双相机设计。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/tab-3.png" alt="Table 3 光谱签名 RMSE 对比" style="max-width:100%">
+    <figcaption>原文 Table 3（论文原表，图内英文标注保持不动）：选定区域光谱签名 RMSE 对比；下方为中文表头的可检索版。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 3 裁图。</caption>
+    <tr><th>Table 3. 选定区域光谱签名 RMSE 对比（归一化）</th><th>1 帧 CASSI</th><th>2 帧 CASSI</th><th>双相机</th></tr>
+    <tr><td>Colorchecker 区域 1</td><td>0.054</td><td>0.0471</td><td class="ok">0.0284</td></tr>
+    <tr><td>Colorchecker 区域 2</td><td>0.0414</td><td>0.0404</td><td class="ok">0.0166</td></tr>
+    <tr><td>Flower 区域 1</td><td>0.0456</td><td>0.0396</td><td class="ok">0.0188</td></tr>
+    <tr><td>Flower 区域 2</td><td>0.0425</td><td>0.0388</td><td class="ok">0.0197</td></tr>
+  </table>
+  <div class="note">
+    <b>Table 3 解读：</b>光谱 RMSE 上双相机比 1 帧 CASSI 降低了约一半，比 2 帧 CASSI 也降低约 40–60%。注意这还是在双相机噪声翻倍的公平设置下取得的。与单相机的质量差距来源可以归结为两点：(1) 空间模糊被 PAN 保真项抑制 → 边缘处不再过度平滑；(2) 高空间频率位置的光谱估计受益最大——仿真 Fig. 6 与真实实验 Table 3 相互印证。
+  </div>
+</section>
+
+<!-- ================= 6 讨论 ================= -->
+<section id="s6">
+  <h2>6. 讨论（Discussion）</h2>
+  <p>从五个方面总结 1 帧 CASSI、多帧 CASSI 与双相机设计的对比：</p>
+  <table>
+    <tr><th>维度</th><th>结论</th></tr>
+    <tr><td><b>重建精度</b></td><td>双相机远高于 1 帧 CASSI，亦优于 2 帧 CASSI；但随着帧数增加，多帧 CASSI 精度会平滑提升并最终超过双相机。</td></tr>
+    <tr><td><b>曝光时间</b></td><td>双相机相对多帧 CASSI 的主要优势是<b>快照</b>：与 1 帧 CASSI 一样只需一次曝光；多帧 CASSI 需多次曝光外加更换编码孔径的时间。快照是 CASSI 区别于传统光谱成像仪、能拍动态场景的本质属性。</td></tr>
+    <tr><td><b>光效率</b></td><td>1 帧/多帧 CASSI 的随机二值编码孔径损失 50% 光强；双相机配等分分光镜时整体光效率为 <b>75%</b>——灰度相机无编码孔径不损失光强，光利用更充分。</td></tr>
+    <tr><td><b>标定工作量</b></td><td>相比 1 帧 CASSI，双相机需要额外对齐 CASSI 与灰度测量（多帧 CASSI 则取决于换编码孔径的装置）。所幸标定只需提前做一次。</td></tr>
+    <tr><td><b>额外设备</b></td><td>相对 1 帧 CASSI 的主要缺点是需要第二台相机，但成本有限；相对使用平移台或 DMD 的多帧 CASSI，双相机是潜在更低成本、且保住快照优势的另一条路线。</td></tr>
+  </table>
+  <div class="note">
+    <b>光效率算账：</b>分光镜把光五五分成两路。CASSI 支路再被编码孔径挡掉一半 → 25%；PAN 支路无遮挡 → 50%。合计 75%，反而高于单 CASSI 的 50%。「加一台相机不仅没浪费光，还更省光」——这是常被忽略的亮点。
+  </div>
+</section>
+
+<!-- ================= 7 结论 ================= -->
+<section id="s7">
+  <h2>7. 结论与未来工作（Conclusion and Future Work）</h2>
+  <p>
+    CASSI 的性能可以通过对场景多次拍摄进一步提升，但代价是牺牲使其区别于传统光谱成像仪的快照优势。本文提出的双相机设计，通过引入一份灰度测量提供互补的均匀采样，在保持快照优势的同时大幅提升了 CASSI 的重建质量。
+  </p>
+  <p>
+    除了直接作为额外测量参与重建，灰度图像还可能提供其他辅助信息来<b>引导</b>重建。例如：可从灰度图中划分出边缘与纹理区域，在此基础上应用更高级的 CS 算法以进一步提升性能。这一方向留作未来工作。
+  </p>
+  <div class="note">
+    <b>历史视角（给读 MST/DAUHST 的你）：</b>这段「未来工作」预言了此后十年的研究主线——PAN 图从「保真项里的第二份测量」逐步升级为「显式的空间结构先验/引导分支」。本文确立的堆叠观测模型（式 10–11）与「直线叠加 + 斜线叠加互补」的几何直觉，是理解后续所有双相机/全色引导方法的共同起点。
+  </div>
+  <p style="font-size:13.5px;color:var(--mut)">
+    资助信息：本工作完成于 Lizhi Wang 在微软亚洲研究院实习期间，获中国国家重点基础研究发展计划（973 计划，编号 2013CB329402）、国家自然科学基金（61425026、61227004、61372131、31300473）及山西省新星科学基金（2013KJXX-80）支持。通讯作者：Zhiwei Xiong（zhxiong@microsoft.com）。
+  </p>
+</section>
+
+<footer>
+  DCCHI 论文学习站 · Dual-camera design for coded aperture snapshot spectral imaging (Applied Optics, 2015) · 公式编号与原文一致 · 页面图引自原文扫描页
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var KEY = 'dcchi-note-collapse-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var blocks = document.querySelectorAll('.note, .warnbox');
+  Array.prototype.forEach.call(blocks, function(el, i){
+    var id = 'note-' + (i + 1);
+    var inner = el.innerHTML;
+    var probe = document.createElement('div');
+    probe.innerHTML = inner;
+    var text = (probe.textContent || '').replace(/\s+/g, ' ').trim();
+    var m = text.match(/^.*?[。！？!?]/);
+    var title = m ? m[0] : text;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cbtn';
+    btn.setAttribute('aria-controls', id);
+    var mark = document.createElement('span');
+    mark.className = 'cmark';
+    var lab = document.createElement('span');
+    lab.textContent = title;
+    btn.appendChild(mark);
+    btn.appendChild(lab);
+    var body = document.createElement('div');
+    body.className = 'cbody';
+    body.id = id;
+    body.innerHTML = inner;
+    el.innerHTML = '';
+    el.appendChild(btn);
+    el.appendChild(body);
+    function set(open){
+      body.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mark.textContent = open ? '▾' : '▸';
+    }
+    set(state[id] === true);
+    btn.addEventListener('click', function(){
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      set(open);
+      state[id] = open;
+      save();
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In2SET 论文学习站 · 双相机压缩高光谱成像的内部-外部相似性 Transformer</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  /* ===== 可折叠批注 ===== */
+  details.note, details.warnbox{padding:0;}
+  details.note > summary, details.warnbox > summary{
+    cursor:pointer; list-style:none; display:flex; gap:8px; align-items:flex-start;
+    padding:10px 16px; font-size:14.5px; font-weight:600; color:var(--ink); outline:none;
+  }
+  details.note > summary::-webkit-details-marker,
+  details.warnbox > summary::-webkit-details-marker{display:none;}
+  details.note > summary::before,
+  details.warnbox > summary::before{
+    content:"▸"; flex:0 0 auto; color:var(--acc2); font-size:13px; line-height:1.75;
+  }
+  details.warnbox > summary::before{color:var(--warn);}
+  details.note[open] > summary::before,
+  details.warnbox[open] > summary::before{content:"▾";}
+  details.note > summary:focus-visible,
+  details.warnbox > summary:focus-visible{box-shadow:inset 0 0 0 2px rgba(36,86,200,.35); border-radius:6px;}
+  details.note > summary .fold-lead,
+  details.warnbox > summary .fold-lead{
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  }
+  details.note > .fold-body,
+  details.warnbox > .fold-body{padding:0 16px 10px 34px;}
+  details.note > .fold-body > :first-child,
+  details.warnbox > .fold-body > :first-child{margin-top:0;}
+  .tabcap{font-size:13px; color:var(--mut); text-align:center; margin:6px 0 18px;}
+  @media print{
+    details.note > .fold-body,
+    details.warnbox > .fold-body{display:block !important;}
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  .kbd{background:#2b3446; color:#e8ecf5; border-radius:6px; padding:2px 8px; font-family:Consolas,monospace; font-size:13px;}
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .concept-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:14px 0;
+  }
+  .concept-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .concept-card h4{color:var(--acc); font-size:15px; margin-bottom:6px;}
+  .concept-card p{font-size:14px; margin:0;}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><span class="cur" title="In2SET：内部-外部相似性 Transformer">In2SET</span><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>In2SET 学习站</b>
+  <nav class="topnav">
+    <a href="#s1">概览</a><a href="#s2">引言与相关工作</a><a href="#s3">PGDU 框架</a>
+    <a href="#s4">In2SET 架构</a><a href="#s5">Intra 注意力</a><a href="#s6">Inter 注意力</a>
+    <a href="#s7">实验</a><a href="#s8">消融</a><a href="#s9">结论</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s1">1 概览</a>
+  <a href="#s2">2 引言与相关工作</a>
+  <a href="#s3">3 PGDU 框架</a>
+  <a href="#s4">4 In2SET 整体架构</a>
+  <a href="#s5">5 Intra-Similarity 注意力</a>
+  <a href="#s6">6 Inter-Similarity 注意力</a>
+  <a href="#s7">7 实验设置与结果</a>
+  <a href="#s8">8 消融实验</a>
+  <a href="#s9">9 结论</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ==================== S1 概览 ==================== -->
+<section id="s1">
+  <h1>In2SET: Intra-Inter Similarity Exploiting Transformer for Dual-Camera Compressive Hyperspectral Imaging</h1>
+  <p class="lead" style="margin-top:10px;">用于双相机压缩高光谱成像的「内部-外部相似性」利用 Transformer —— 中文翻译与精读讲解</p>
+  <div class="badges">
+    <span class="badge">CVPR 2023</span>
+    <span class="badge">Xin Wang · Lizhi Wang（通讯）· Xiangtian Ma · Maoqing Zhang · Lin Zhu · Hua Huang</span>
+    <span class="badge g">北京理工大学 · 北京师范大学</span>
+    <span class="badge o">双相机 DCCHI · PAN 引导深度展开</span>
+    <span class="badge">代码：github.com/2JONAS/In2SET</span>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">一句话定位</h3>
+    <p>如果把 <b>MST</b>（CVPR 2022）看作「单相机 CASSI 上、沿光谱维做自注意力的 Transformer」，那么 <b>In2SET</b> 就是它的<b>双相机 DCCHI 版</b>：在 MST 式的光谱自注意力（MHA-C）之外，新增一支来自 PAN 全色图像的空间交叉注意力（MHA-S）提供 <b>intra-similarity（内部相似性）</b>，再用余弦相似度重加权（CRW）实现 PAN↔HSI 的 <b>inter-similarity（外部相似性）</b>，整体嵌入 PAN 引导的深度展开框架（PGDU，HQS + CG 数据项 + 去噪器先验项，与 DAUHST 同族）。</p>
+  </div>
+
+  <h3>摘要（翻译）</h3>
+  <p>双相机压缩高光谱成像（DCCHI）通过融合压缩图像与全色（PAN）图像来重建三维高光谱图像（HSI），在快照高光谱成像中展现出巨大潜力。本文提出一种新的 DCCHI 重建网络——内部-外部相似性利用 Transformer（In2SET）。核心洞察是<b>充分利用 PAN 图像辅助重建</b>。为此，作者提出用 <b>PAN 图像内部的自相似性（intra-similarity）作为代理，近似原始 HSI 中的自相似性</b>，从而为更精确的 HSI 重建提供增强的内容先验；进一步提出用<b>外部相似性（inter-similarity）对齐 HSI 与 PAN 图像之间的特征</b>，在重建过程中维持两种模态之间的语义一致性。将 In2SET 集成进 PAN 引导的深度展开（PGDU）框架后，重建图像的空间-光谱保真度与细节显著提升，提供了更全面、准确的场景描述。仿真与真实数据集上的实验表明，本方法在重建质量与计算复杂度上均持续优于现有 SOTA 方法。</p>
+
+  <details class="note fold" data-fold="in2set-01"><summary><span class="fold-lead"><b>💡 直觉：为什么 PAN 图能当「相似性代理」？</b></span></summary><div class="fold-body">
+    <b>💡 直觉：为什么 PAN 图能当「相似性代理」？</b><br>
+    PAN（全色）图像相当于把所有光谱波段「积分」成一张高分辨率灰度图。HSI 里「哪两个空间位置相似」这种结构信息，在 PAN 图里几乎原样保留——本文 Table 2 用数据证明了这一点（HSI 与 PAN 的空间相关性图相关系数高达 0.996~0.999）。而 CASSI 分支的中间重建结果又糊又不可靠，直接算自相似性会引入噪声。所以 In2SET 的做法是：<b>空间相似性从 PAN 图算（干净），光谱相似性从 HSI 特征算（PAN 没有光谱信息），跨模态一致性用余弦相似度当「打分器」</b>。
+  </div></details>
+
+  <figure>
+    <img src="images/fig-1.png" alt="原文 Fig. 1：In2SET 方法示意图">
+    <figcaption>原文 Fig. 1（论文原图，图内英文标注保持不动）：所提 In2SET 方法的示意图。(a) Intra-Similarity：从 PAN 图像提取空间注意力图并施加到重建 HSI 上；(b) Inter-Similarity：对 HSI 与 PAN 的浅层语义特征做一致性打分（Scorer），据此指导并精化 HSI 重建。</figcaption>
+  </figure>
+
+  <div class="concept-grid">
+    <div class="concept-card">
+      <h4>① Intra-Similarity（内部相似性）</h4>
+      <p>同一张图内部的自相似：HSI 在空间维与光谱维都有大量冗余。做法：空间自相似性用 PAN 特征算（MHA-S，Q/K 来自 PAN），光谱自相似性用 HSI 特征算（MHA-C，Q/K/V 全部来自 HSI，即 MST 的做法）。</p>
+    </div>
+    <div class="concept-card">
+      <h4>② Inter-Similarity（外部相似性）</h4>
+      <p>PAN 与 HSI 两个模态之间的相似：同一区域的纹理/形状/亮度应一致。做法：CRW 用 PAN 的 Q₂ 与 HSI 特征的 K₃ 算余弦相似度当「可信度权重」，逐位置重加权 HSI 的 V₃——相似度越高，该区域重建越可信。</p>
+    </div>
+    <div class="concept-card">
+      <h4>③ PGDU（PAN 引导深度展开）</h4>
+      <p>与 DAUHST 同属深度展开家族：HQS 把 MAP 问题拆成「数据保真项（共轭梯度 CG 求解）+ 先验项（In2SET 去噪器）」交替迭代 K 个 stage；PAN 特征金字塔 [G₁,G₂,G₃] 只提取一次、各 stage 共享。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">三项贡献（原文翻译）</h3>
+    <ul>
+      <li>提出 <b>PGDU</b>：利用 PAN 图像的特征金字塔引导 HSI 重建的深度展开框架；</li>
+      <li>提出 <b>In2SET</b>：一种新型注意力机制，专门为同时捕获光谱图像与 PAN 图像之间的 intra-similarity 与 inter-similarity 而设计；</li>
+      <li>真实与仿真数据上的实验表明本方法持续优于 SOTA 方法。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== S2 引言与相关工作 ==================== -->
+<section id="s2">
+  <h2>2 · 引言与相关工作（Sec. 1 &amp; 2）</h2>
+
+  <h3>2.1 引言要点（翻译）</h3>
+  <p>高光谱成像把光谱划分成数十至数百个波段来采集场景信息，已广泛应用于医疗诊断、遥感、识别/分类/分割等任务。HSI 天然是三维结构（二维空间 + 一维光谱），普通 2D 传感器无法直接捕获完整 3D 信号，于是出现了快照式光谱成像仪。编码孔径快照光谱成像（CASSI）是其代表：通过装饰光学系统把光谱信息编码进一张压缩图像。受多模态图像融合启发，<b>双相机压缩高光谱成像（DCCHI）在 CASSI 基础上增加一台 PAN 相机</b>，补充 CASSI 丢失的空间信息，因此能比 CASSI 更精确地重建 HSI。</p>
+  <p>DCCHI 的核心挑战在于重建方法，决定因素是对 HSI 先验的建模能力。早期方法依赖平滑、稀疏、低秩、非局部相似等通用图像先验，<b>忽略了 PAN 图像连续而完整的空间特性</b>。近年的 PAN 引导方法（ANSR、PFusion、PIDS）虽有效，但受两点限制：</p>
+  <ul>
+    <li><b>手工先验</b>：缺乏对 HSI 内在结构的精确刻画，需要手动调参，复杂场景下重建质量下降；</li>
+    <li><b>单一视角的跨模态建模</b>：只用 PAN 的边缘约束 HSI 边缘、或只用 PAN 内容补充空间细节。然而 HSI 与 PAN 在结构、纹理、亮度、对比度、语义内容等多个方面一致，单一约束无法充分利用 PAN 提供的综合空间-语义引导。</li>
+  </ul>
+
+  <p>本文的两个关键观察（In2SET 的立论基础）：</p>
+  <ol>
+    <li><b>intra-similarity</b>：HSI 空间维与光谱维冗余巨大，自相似性无处不在。但原始 HSI 不可得，只能基于中间重建结果计算，而中间结果不可靠。幸运的是 PAN 图像可看作所有光谱波段的积分，<b>天然是估计 HSI 自相似性的参考</b>，因此用 PAN 的 intra-similarity 作为 HSI intra-similarity 的近似代理；</li>
+    <li><b>inter-similarity</b>：HSI 与 PAN 描述同一场景，语义层面应存在外部相似性。inter-similarity 充当<b>打分器</b>：HSI 中与 PAN 对应区域更相似的区域被赋予更高权重，从而改善这些区域的特征表示，降低重建过程的不确定性与风险，让这个高度病态的逆问题在「更有信心的监督」下求解。</li>
+  </ol>
+
+  <details class="note fold" data-fold="in2set-02"><summary><span class="fold-lead"><b>💡 与 MST/DAUHST 谱系对照</b>：MST 解决的是单相机 CASSI，注意力全部沿光谱维（把每个通道当一个 token）；DAUHST 把它升级为深度展开 + 退化感知。</span></summary><div class="fold-body">
+    <b>💡 与 MST/DAUHST 谱系对照</b>：MST 解决的是单相机 CASSI，注意力全部沿光谱维（把每个通道当一个 token）；DAUHST 把它升级为深度展开 + 退化感知。In2SET 面对的问题多了一台 PAN 相机，因此核心问题从「怎么用好 HSI 自身的冗余」变成「<b>怎么用好 PAN 这根拐杖</b>」——答案就是把「相似性」拆成两种：PAN 内部算得到的（intra）与 PAN↔HSI 之间算得到的（inter），分别注入注意力的 Q/K 与重加权系数。
+  </div></details>
+
+  <h3>2.2 相关工作三类（翻译要点）</h3>
+  <ul>
+    <li><b>手工 HSI 先验</b>：TV 正则利用分片平滑性（但会压制高频结构细节）；稀疏表示构建字典；低秩先验捕获高维上下文。缺点：大量手动调参、难以表示复杂场景。</li>
+    <li><b>数据驱动先验</b>：HyperReconNet、λ-net、TSA-Net、DNU、DGSMP、PnP-DIP-HSI 等深度模型显著提升质量；Transformer 系的 MST、CST、DAU(HST)、RDLUF、PADUT 更进一步——注意力机制能高效建模 HSI 内部的空间与光谱相似性，处理输入更灵活、特征表示更丰富。</li>
+    <li><b>PAN 引导重建</b>：ANSR 提出 PAN 引导的自适应非局部稀疏表示；PFusion 用 RGB 测量估空间系数、CASSI 测量取光谱基，配 patch 策略增强光谱低秩性；PIDS 用 RGB 测量当先验图增强 HSI-PAN 语义对应。共同不足：需手动调参，且未能利用 PAN 中丰富的空间上下文与细节特征。</li>
+  </ul>
+</section>
+
+<!-- ==================== S3 PGDU ==================== -->
+<section id="s3">
+  <h2>3 · PGDU：PAN 引导的深度展开框架（Sec. 3）</h2>
+
+  <h3>3.1 DCCHI 前向模型（Sec. 3.1）</h3>
+  <p>DCCHI 系统由<b>分束器、CASSI 分支、PAN 相机分支</b>组成。分束器把场景入射光分成等强的两路：一路进 CASSI，经空间调制（编码孔径）与光谱调制（色散棱镜）形成压缩测量；另一路由 PAN 相机直接捕获。</p>
+
+  <figure>
+    <img src="images/fig-2.png" alt="原文 Fig. 2：双相机压缩高光谱成像系统">
+    <figcaption>原文 Fig. 2（论文原图，图内英文标注保持不动）：双相机压缩高光谱成像系统。分束器把场景光分为两路：一路经物镜、编码孔径、中继镜、棱镜到传感器（CASSI 支路），另一路经物镜直接到传感器（PAN 支路）。</figcaption>
+  </figure>
+
+  <p>设 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math> 为目标场景的光谱图像，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi><mo>,</mo><mi>W</mi><mo>,</mo><mi>C</mi></math> 分别为高、宽、波段数。CASSI 中的空间与光谱调制为：</p>
+
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Y</mi><mi>c</mi></msub><mo>=</mo>
+      <munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover>
+      <mi>shift</mi><mo>(</mo><mi>φ</mi><mo>⊙</mo><mi>X</mi><mo>[</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><mi>c</mi><mo>]</mo><mo>)</mo>
+      <mo>+</mo><msub><mi>V</mi><mi>c</mi></msub>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(1)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>φ</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi></mrow></msup></math> 是编码孔径的透射强度，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>shift</mi><mo>(</mo><mo>·</mo><mo>)</mo></math> 表示色散棱镜引起的光谱调制（逐波段平移），<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Y</mi><mi>c</mi></msub></math> 是 CASSI 分支捕获的图像，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>V</mi><mi>c</mi></msub></math> 视为高斯噪声。</p>
+
+  <details class="note fold" data-fold="in2set-03"><summary><span class="fold-lead"><b>💡 式 (1) 逐符号直读</b>：每个波段 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>[</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><mi>c</mi><mo>]</mo></math> 先与掩膜 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>φ</mi></math> 逐像素相乘（<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>⊙</mo></math>，空间调制），再整体平移 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 个色散步长（光谱调制，<b>shift</b>），最后 28 个波段叠加到同一张 2D 传感器上。</span></summary><div class="fold-body">
+    <b>💡 式 (1) 逐符号直读</b>：每个波段 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>[</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><mi>c</mi><mo>]</mo></math> 先与掩膜 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>φ</mi></math> 逐像素相乘（<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>⊙</mo></math>，空间调制），再整体平移 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 个色散步长（光谱调制，<b>shift</b>），最后 28 个波段叠加到同一张 2D 传感器上。这就是单相机 CASSI 的经典模型——与 MST/DAUHST 完全相同的物理层。DCCHI 的新东西在下面：多了一支 PAN 测量。
+  </div></details>
+
+  <p>写成矩阵-向量形式，CASSI 分支与 PAN 分支的成像模型分别为：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>y</mi><mi>c</mi></msub><mo>=</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>+</mo><msub><mi>v</mi><mi>c</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(2)</div>
+  </div>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>y</mi><mi>p</mi></msub><mo>=</mo><msub><mi>Φ</mi><mi>p</mi></msub><mi>x</mi><mo>+</mo><msub><mi>v</mi><mi>p</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(3)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>p</mi></msub></math> 分别为 CASSI 与 PAN 分支的感知矩阵（<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>p</mi></msub></math> 由传感器光谱响应决定），<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>v</mi><mi>c</mi></msub><mo>,</mo><msub><mi>v</mi><mi>p</mi></msub></math> 为各自的高斯噪声。把两路测量堆叠起来：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>y</mi><mo>=</mo>
+      <mo>[</mo><mtable><mtr><mtd><msub><mi>y</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>y</mi><mi>p</mi></msub></mtd></mtr></mtable><mo>]</mo>
+      <mo>,</mo><mspace width="1em"/>
+      <mi>Φ</mi><mo>=</mo>
+      <mo>[</mo><mtable><mtr><mtd><msub><mi>Φ</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>Φ</mi><mi>p</mi></msub></mtd></mtr></mtable><mo>]</mo>
+      <mo>,</mo><mspace width="1em"/>
+      <mi>v</mi><mo>=</mo>
+      <mo>[</mo><mtable><mtr><mtd><msub><mi>v</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>v</mi><mi>p</mi></msub></mtd></mtr></mtable><mo>]</mo>
+      <mo>.</mo>
+    </math>
+    <div class="formula-label">(4)</div>
+  </div>
+  <p>于是整个 DCCHI 成像模型统一为：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>y</mi><mo>=</mo><mi>Φ</mi><mi>x</mi><mo>+</mo><mi>v</mi><mo>,</mo>
+    </math>
+    <div class="formula-label">(5)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>M</mi><mo>×</mo><mi>N</mi></mrow></msup></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi><mo>=</mo><mi>H</mi><mo>(</mo><mi>W</mi><mo>+</mo><mi>d</mi><mo>(</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>)</mo><mo>+</mo><mi>H</mi><mi>W</mi></math>（CASSI 测量因色散在宽度方向多出 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mo>(</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo>)</mo></math> 列，再加上 PAN 的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi><mi>W</mi></math> 个像素），<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi><mo>=</mo><mi>H</mi><mi>W</mi><mi>C</mi></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi></math> 为色散步长。注意 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi><mo>≪</mo><mi>N</mi></math>，所以 DCCHI 重建仍是<b>严重病态（ill-posed）的逆问题</b>——这正是需要强先验（Transformer 去噪器）的原因。</p>
+
+  <h3>3.2 重建框架：HQS 展开（Sec. 3.2）</h3>
+  <p>相比暴力学习 HSI 与测量间的映射，基于模型的方法充分考虑成像模型，把重建表述为 MAP 框架下求解式 (5)：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>^</mo></mover><mo>=</mo>
+      <munder><mi>arg</mi><mi>x</mi></munder><mo> </mo><mi>min</mi><mo> </mo>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo><mi>η</mi><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(6)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo></math> 为正则项（先验），<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>η</mi></math> 为平衡数据保真与正则的系数。</p>
+
+  <p>用<b>半二次分裂（HQS）</b>把式 (6) 拆成两个交替求解的子问题（上标 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> 为 stage 序号，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 为辅助变量）：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+      <munder><mi>arg</mi><mi>x</mi></munder><mo> </mo><mi>min</mi><mo> </mo>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo><msup><mi>µ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup>
+      <msubsup><mrow><mo>‖</mo><msup><mi>z</mi><mi>k</mi></msup><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(7)</div>
+  </div>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+      <munder><mi>arg</mi><mi>z</mi></munder><mo> </mo><mi>min</mi><mo> </mo>
+      <mfrac><mn>1</mn><mrow><mn>2</mn><msup><mi>µ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></mrow></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo><msup><mi>η</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mi>J</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(8)</div>
+  </div>
+  <p><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>µ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 是松弛参数，控制当前估计 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 与辅助变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 的对齐程度；<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>η</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 是 stage 相关的正则系数。</p>
+
+  <details class="note fold" data-fold="in2set-04"><summary><span class="fold-lead"><b>💡 HQS 的直觉（与 DAUHST 同框架）</b>：式 (7) 是「数据项」——解一个只含物理模型的最小二乘，把测量信息灌进来；式 (8) 是「先验项」——等价于对 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 做一次噪声水平为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>σ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msqrt><msup><mi>η</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>/</mo><msup><mi>µ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></msqrt></math> 的高斯去噪。</span></summary><div class="fold-body">
+    <b>💡 HQS 的直觉（与 DAUHST 同框架）</b>：式 (7) 是「数据项」——解一个只含物理模型的最小二乘，把测量信息灌进来；式 (8) 是「先验项」——等价于对 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 做一次噪声水平为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>σ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msqrt><msup><mi>η</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>/</mo><msup><mi>µ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></msqrt></math> 的高斯去噪。深度展开就是：数据项照解（或用 CG 迭代近似），去噪器换成神经网络（这里就是 In2SET），展开 K 个 stage 端到端训练。
+  </div></details>
+
+  <p>数据项式 (7) 理论上有闭式解：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+      <msup><mrow><mo>(</mo><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mo>+</mo><mi>µ</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <mo>(</mo><msup><mi>Φ</mi><mi>T</mi></msup><mi>y</mi><mo>+</mo><msup><mi>µ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><msup><mi>z</mi><mi>k</mi></msup><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(9)</div>
+  </div>
+  <p>在单相机 CASSI 中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi></math> 是严格对角阵，闭式解可以直接算；但 DCCHI 加入 PAN 分支后，<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi></math> 只是<b>对角占优</b>而不再对角，无法显式求逆。因此作者采用<b>共轭梯度（CG）</b>法高效求解这一大规模稀疏线性系统（消融实验表明 CG 迭代 5 次是精度/速度的最优折中，见 Table 4）。</p>
+
+  <p>先验项用一个 <b>PAN 引导的高斯去噪器</b>估计：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+      <msub><mi>Denoiser</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>(</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>,</mo><mi>GFE</mi><mo>(</mo><msub><mi>y</mi><mi>p</mi></msub><mo>)</mo><mo>,</mo><msup><mi>σ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(10)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>GFE</mi><mo>(</mo><msub><mi>y</mi><mi>p</mi></msub><mo>)</mo></math>（Guided Feature Extractor，引导特征提取器）为去噪提供结构引导，把高分辨率 PAN 数据的多尺度空间细节注入去噪器；去噪噪声水平 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>σ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msqrt><msup><mi>η</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>/</mo><msup><mi>µ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></msqrt></math>。<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>µ</mi></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>σ</mi></math> 两个向量由 PGDU 的 <b>InitialNet</b> 推断（输入压缩测量与感知矩阵）。</p>
+
+  <details class="note fold" data-fold="in2set-05"><summary><span class="fold-lead"><b>💡 PAN 特征金字塔「只提取一次、逐 stage 共享」</b>：GFE 用一摞卷积块（Conv3×3 → Down → Conv3×3 → Down，见图 3）从 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>p</mi></msub></math> 提取不同分辨率的特征图，组装成引导特征金字塔 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>[</mo><msub><mi>G</mi><mn>1</mn></msub><mo>,</mo><msub><mi>G</mi><mn>2</mn></msub><mo>,</mo><msub><mi>G</mi><mn>3</mn></msub><mo>]</mo></math>，在展开框架中只算一次，之后每个 stage 的每个尺度都拿去用——既保留细节又省算力。</span></summary><div class="fold-body">
+    <b>💡 PAN 特征金字塔「只提取一次、逐 stage 共享」</b>：GFE 用一摞卷积块（Conv3×3 → Down → Conv3×3 → Down，见图 3）从 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>p</mi></msub></math> 提取不同分辨率的特征图，组装成引导特征金字塔 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>[</mo><msub><mi>G</mi><mn>1</mn></msub><mo>,</mo><msub><mi>G</mi><mn>2</mn></msub><mo>,</mo><msub><mi>G</mi><mn>3</mn></msub><mo>]</mo></math>，在展开框架中只算一次，之后每个 stage 的每个尺度都拿去用——既保留细节又省算力。
+  </div></details>
+
+  <figure>
+    <img src="images/fig-3.png" alt="原文 Fig. 3：PGDU 总览">
+    <figcaption>原文 Fig. 3（论文原图，图内英文标注保持不动）：PGDU 总览。InitialNet 由压缩测量与感知矩阵推断初始 x⁰ 与参数 (μ, σ)；随后 K 个 stage，每 stage 含一个共轭梯度（CG）块与一个 In2SET 去噪器；下方 Guided Feature Extractor（GFE）从 PAN 测量提取特征金字塔供各 stage 共享。</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== S4 In2SET 整体架构 ==================== -->
+<section id="s4">
+  <h2>4 · In2SET 整体架构（Sec. 4.1）</h2>
+  <p>In2SET 就是式 (10) 中的去噪器，采用 <b>U 形（编码器-解码器 + 跳跃连接）结构</b>，基础单元是 <b>In2AB</b>（intra-inter attention block，内部-外部注意力块）。</p>
+  <ul>
+    <li><b>输入</b>：当前 stage 数据项输出的光谱图像 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 与噪声水平 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>σ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math>，先过一层 3×3 卷积得到特征图 X；</li>
+    <li><b>每个 In2AB 的输入</b>：PAN 引导特征 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>G</mi><mi>i</mi></msub></math>（来自特征金字塔对应尺度）+ HSI 特征 X；</li>
+    <li><b>输出</b>：去噪结果 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>+</mo><mi>Conv</mi><msub><mrow/><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msub><mo>(</mo><mtext>最后一个 In2AB 的输出</mtext><mo>)</mo></math>——即网络只学残差；</li>
+    <li><b>In2AB 内部</b>：两个归一化层 + 一个 <b>intra-similarity 注意力模块</b>（MHA-C ∥ MHA-S）+ 一个 <b>inter-similarity 注意力模块</b>（CRW）+ 一个 FFN 前馈层。</li>
+  </ul>
+
+  <figure>
+    <img src="images/fig-4.png" alt="原文 Fig. 4：In2SET 架构图">
+    <figcaption>原文 Fig. 4（论文原图，图内英文标注保持不动）：In2SET 架构图。(a) U 形 In2SET 结构；(b) In2AB：两个归一化层 + intra-similarity 注意力 + inter-similarity 注意力 + FFN；(c) NPL 分量；(d) 通道多头自注意力（MHA-C）与空间多头交叉注意力（MHA-S）；(e) 余弦相似度重加权（CRW）。</figcaption>
+  </figure>
+
+  <details class="note fold" data-fold="in2set-06"><summary><span class="fold-lead"><b>💡 与 MST 的结构对应关系</b>：MST 的基本块 MS-MSA 只有一个光谱维多头自注意力（通道当 token，Q/K/V 都来自 HSI 特征）。</span></summary><div class="fold-body">
+    <b>💡 与 MST 的结构对应关系</b>：MST 的基本块 MS-MSA 只有一个光谱维多头自注意力（通道当 token，Q/K/V 都来自 HSI 特征）。In2AB 可以看成在 MST 块里<b>并联加了一条 MHA-S 空间交叉注意力支路</b>（Q/K 来自 PAN 的 G，V 来自 HSI 的 X，token 是空间位置），再<b>串联一个 CRW 跨模态打分器</b>。MST 的位置编码 P ∈ R^{Ĉ×Ĉ} 也被保留：MHA-C 的 P₁ 是 Ĉ×Ĉ（光谱），MHA-S 的 P₂ 是 N×N（空间）。
+  </div></details>
+</section>
+
+<!-- ==================== S5 Intra ==================== -->
+<section id="s5">
+  <h2>5 · 内部相似性（Intra-Similarity）注意力（Sec. 4.2）</h2>
+  <p>intra-similarity 模块基于两条原则：</p>
+  <ol>
+    <li><b>空间自相似性</b>：PAN 图像提供完整连续的空间数据，其空间相似性可作为 HSI 空间相似性的有效代理；</li>
+    <li><b>光谱自相似性</b>：PAN 缺乏光谱颜色信息，因此光谱相似性必须分析重建的 HSI 自身。</li>
+  </ol>
+  <p>对应两条支路：<b>MHA-C（channel 维多头自注意力，沿用 MST）</b>负责光谱自相似性；<b>MHA-S（spatial 维多头交叉注意力）</b>负责空间自相似性。</p>
+
+  <h3>5.1 维度与 NPL 预处理</h3>
+  <p>输入特征 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math>（HSI 分支）与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>G</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mover><mi>C</mi><mo>^</mo></mover></mrow></msup></math>（PAN 分支），其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mover><mi>C</mi><mo>^</mo></mover><mo>=</mo><mfrac><mi>C</mi><mn>2</mn></mfrac></math>。经归一化与分块（NPL：Norm → Partition → Linear）后变为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mi>N</mi><mo>×</mo><mi>C</mi></mrow></msup></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mi>N</mi><mo>×</mo><mover><mi>C</mi><mo>^</mo></mover></mrow></msup></math>：</p>
+  <ul>
+    <li>In2SET 的<b>首层与末层</b>：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi><mo>=</mo><mfrac><mrow><mi>H</mi><mi>W</mi></mrow><msup><mi>M</mi><mn>2</mn></msup></mfrac></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi><mo>=</mo><msup><mi>M</mi><mn>2</mn></msup></math>（即分成 HW/M² 个块、每块 M² 个空间 token）；</li>
+    <li><b>其余层</b>：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi><mo>=</mo><msup><mi>M</mi><mn>2</mn></msup></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi><mo>=</mo><mfrac><mrow><mi>H</mi><mi>W</mi></mrow><msup><mi>M</mi><mn>2</mn></msup></mfrac></math>（分块方式对调，控制空间注意力的计算量）。</li>
+  </ul>
+
+  <h3>5.2 线性投影（Q/K/V 来源标注）</h3>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Q</mi><mn>1</mn></msub><mo>,</mo><msub><mi>K</mi><mn>1</mn></msub><mo>,</mo><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><msub><mi>V</mi><mn>2</mn></msub>
+      <mo>=</mo><msub><mi>L</mi><mrow><msub><mi>Q</mi><mn>1</mn></msub><mo>,</mo><msub><mi>K</mi><mn>1</mn></msub><mo>,</mo><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo><msub><mi>V</mi><mn>2</mn></msub></mrow></msub>
+      <mo>(</mo><mi>X</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(11)</div>
+  </div>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Q</mi><mn>2</mn></msub><mo>,</mo><msub><mi>K</mi><mn>2</mn></msub>
+      <mo>=</mo><msub><mi>L</mi><mrow><msub><mi>Q</mi><mn>2</mn></msub><mo>,</mo><msub><mi>K</mi><mn>2</mn></msub></mrow></msub>
+      <mo>(</mo><mi>G</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(12)</div>
+  </div>
+  <p>其中 <b>HSI 特征 X</b> 被投影为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Q</mi><mn>1</mn></msub><mo>,</mo><msub><mi>K</mi><mn>1</mn></msub><mo>,</mo><msub><mi>V</mi><mn>1</mn></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mover><mi>C</mi><mo>^</mo></mover><mo>×</mo><mi>N</mi></mrow></msup></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>V</mi><mn>2</mn></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mi>N</mi><mo>×</mo><mover><mi>C</mi><mo>^</mo></mover></mrow></msup></math>；<b>PAN 引导特征 G</b> 被投影为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Q</mi><mn>2</mn></msub><mo>,</mo><msub><mi>K</mi><mn>2</mn></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mi>N</mi><mo>×</mo><mover><mi>C</mi><mo>^</mo></mover></mrow></msup></math>。</p>
+
+  <details class="note fold" data-fold="in2set-07"><summary><span class="fold-lead"><b>💡 一张表看清 Q/K/V 各来自谁（与 MST 的关键区别）</b></span></summary><div class="fold-body">
+    <b>💡 一张表看清 Q/K/V 各来自谁（与 MST 的关键区别）</b>
+    <table style="margin-top:8px;">
+      <tr><th>张量</th><th>来源分支</th><th>形状</th><th>用途</th></tr>
+      <tr><td>Q₁, K₁</td><td><b>CASSI / HSI</b>（X）</td><td>B×Ĉ×N</td><td>MHA-C：算 Ĉ×Ĉ 光谱注意力图（token 轴 = 光谱通道，同 MST）</td></tr>
+      <tr><td>V₁</td><td><b>CASSI / HSI</b>（X）</td><td>B×Ĉ×N</td><td>MHA-C 的值，被光谱注意力加权</td></tr>
+      <tr><td>Q₂, K₂</td><td><b>PAN</b>（G）</td><td>B×N×Ĉ</td><td>MHA-S：算 N×N 空间注意力图（token 轴 = 空间位置）；Q₂ 之后还要被 CRW 复用</td></tr>
+      <tr><td>V₂</td><td><b>CASSI / HSI</b>（X）</td><td>B×N×Ĉ</td><td>MHA-S 的值——<b>注意力权重来自 PAN，被加权的内容来自 HSI</b>，这正是「PAN 相似性作代理」的落点</td></tr>
+    </table>
+    对比 MST：MST 只有 Q₁K₁V₁ 这一条（光谱自注意力），没有 Q₂K₂（它根本没有 PAN 分支），也没有把「空间相似性」显式注入的机制。
+  </div></details>
+
+  <h3>5.3 双分支注意力计算</h3>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mn>1</mn></msub><mo>=</mo>
+      <mi>softmax</mi><mo>(</mo>
+      <mfrac><mrow><msub><mi>Q</mi><mn>1</mn></msub><msubsup><mi>K</mi><mn>1</mn><mi>T</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mrow><mi>h</mi><mn>1</mn></mrow></msub></msqrt></mfrac>
+      <mo>+</mo><msub><mi>P</mi><mn>1</mn></msub>
+      <mo>)</mo><msub><mi>V</mi><mn>1</mn></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(13)</div>
+  </div>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mn>2</mn></msub><mo>=</mo>
+      <mi>softmax</mi><mo>(</mo>
+      <mfrac><mrow><msub><mi>Q</mi><mn>2</mn></msub><msubsup><mi>K</mi><mn>2</mn><mi>T</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mrow><mi>h</mi><mn>2</mn></mrow></msub></msqrt></mfrac>
+      <mo>+</mo><msub><mi>P</mi><mn>2</mn></msub>
+      <mo>)</mo><msub><mi>V</mi><mn>2</mn></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(14)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msqrt><msub><mi>d</mi><mrow><mi>h</mi><mn>1</mn></mrow></msub></msqrt><mo>,</mo><msqrt><msub><mi>d</mi><mrow><mi>h</mi><mn>2</mn></mrow></msub></msqrt></math> 为缩放标量（定义同 DAUHST/MST），<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>P</mi><mn>1</mn></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mover><mi>C</mi><mo>^</mo></mover><mo>×</mo><mover><mi>C</mi><mo>^</mo></mover></mrow></msup></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>P</mi><mn>2</mn></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mi>N</mi><mo>×</mo><mi>N</mi></mrow></msup></math> 为可学习位置编码。</p>
+
+  <details class="note fold" data-fold="in2set-08"><summary><span class="fold-lead"><b>💡 式 (13) vs 式 (14)——看矩阵乘的形状就懂 token 轴</b>：</span></summary><div class="fold-body">
+    <b>💡 式 (13) vs 式 (14)——看矩阵乘的形状就懂 token 轴</b>：
+    <ul>
+      <li>式 (13) <b>MHA-C</b>：Q₁K₁ᵀ 是 (B×Ĉ×N)·(B×N×Ĉ) = <b>B×Ĉ×Ĉ</b> → 注意力图建在<b>光谱通道</b>之间，「哪个波段和哪个波段相似」。Q、K、V 全来自 HSI 特征 X —— 这就是 MST 的光谱自注意力原样搬来（原文明确说 MHA-C is based on the work in MST）。</li>
+      <li>式 (14) <b>MHA-S</b>：Q₂K₂ᵀ 是 (B×N×Ĉ)·(B×Ĉ×N) = <b>B×N×N</b> → 注意力图建在<b>空间位置</b>之间，「哪个像素和哪个像素相似」。关键：Q₂、K₂ 都由 PAN 特征 G 投影得到——<b>空间相似性图完全由干净的 PAN 算出</b>，再乘到 HSI 的 V₂ 上。因为 Q/K 与 V 来自不同分支，所以叫「交叉注意力」（cross-attention）。</li>
+    </ul>
+    为什么这样分工？空间维度上中间重建的 HSI 有伪影、算出的 N×N 相似图不可靠，而 PAN 是全分辨率直拍图、相似图干净；光谱维度上 PAN 只有灰度、根本没有波段概念，只能让 HSI 自己算。两条支路各取两模态之长。
+  </div></details>
+
+  <p>两条支路的输出沿通道维拼接，得到 intra-attention 的输出：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi><mi>r</mi><mi>a</mi></mrow></msub>
+      <mo>=</mo><mi>Concat</mi><mo>(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>X</mi><mn>2</mn></msub><mo>)</mo><mo>.</mo>
+    </math>
+    <div class="formula-label">(15)</div>
+  </div>
+  <details class="note fold" data-fold="in2set-12"><summary><span class="fold-lead"><b>💡 维度检查</b>：X₁ ∈ B×Ĉ×N 经 Reshape 还原为 B×N×Ĉ，与 X₂ ∈ B×N×Ĉ 在最后一维拼接 → B×N×(2Ĉ)=B×N×C，恰好回到与输入 X 相同的通道数，供后续 CRW 与 FFN 使用（对照 Figure 4(d) 中 X₁、X₂ → X_intra 的 Concat 箭头）。</span></summary><div class="fold-body"><b>💡 维度检查</b>：X₁ ∈ B×Ĉ×N 经 Reshape 还原为 B×N×Ĉ，与 X₂ ∈ B×N×Ĉ 在最后一维拼接 → B×N×(2Ĉ)=B×N×C，恰好回到与输入 X 相同的通道数，供后续 CRW 与 FFN 使用（对照 Figure 4(d) 中 X₁、X₂ → X_intra 的 Concat 箭头）。</div></details>
+</section>
+
+<!-- ==================== S6 Inter ==================== -->
+<section id="s6">
+  <h2>6 · 外部相似性（Inter-Similarity）注意力：CRW（Sec. 4.3）</h2>
+  <p>inter-similarity 模块基于一条原则：<b>PAN 图像与对应 HSI 区域的浅层语义特征应当相似</b>——纹理、形状、低层属性（亮度、对比度）都一致；<b>重建区域的可信度与该一致性成正比</b>。它用<b>余弦相似度重加权（CRW, Cosine similarity ReWeighting）</b>来挖掘跨模态相似性。</p>
+
+  <p>先做 intra-similarity，再把其输出 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi><mi>r</mi><mi>a</mi></mrow></msub></math> 投影为 K₃ 与 V₃：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>K</mi><mn>3</mn></msub><mo>,</mo><msub><mi>V</mi><mn>3</mn></msub>
+      <mo>=</mo><msub><mi>L</mi><mrow><msub><mi>K</mi><mn>3</mn></msub><mo>,</mo><msub><mi>V</mi><mn>3</mn></msub></mrow></msub>
+      <mo>(</mo><msub><mi>X</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi><mi>r</mi><mi>a</mi></mrow></msub><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(16)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>K</mi><mn>3</mn></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mi>N</mi><mo>×</mo><mover><mi>C</mi><mo>^</mo></mover></mrow></msup></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>V</mi><mn>3</mn></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>B</mi><mo>×</mo><mi>N</mi><mo>×</mo><mi>C</mi></mrow></msup></math>。CRW 的计算为：</p>
+  <div class="formula-box eqwrap">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mrow><mi>i</mi><mi>n</mi><mi>t</mi><mi>e</mi><mi>r</mi></mrow></msub>
+      <mo>=</mo>
+      <mfrac>
+        <mrow><msub><mi>Q</mi><mn>2</mn></msub><mo>·</mo><msub><mi>K</mi><mn>3</mn></msub></mrow>
+        <mrow><mo>‖</mo><msub><mi>Q</mi><mn>2</mn></msub><mo>‖</mo><mo>‖</mo><msub><mi>K</mi><mn>3</mn></msub><mo>‖</mo></mrow>
+      </mfrac>
+      <mo>⊙</mo><msub><mi>V</mi><mn>3</mn></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(17)</div>
+  </div>
+  <p>余弦相似度沿最后一维（通道维）在 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Q</mi><mn>2</mn></msub></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>K</mi><mn>3</mn></msub></math> 之间计算，量化对应区域的特征对齐程度。相似度越高 → 特征对应越强 → 对 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>V</mi><mn>3</mn></msub></math> 的加权越大 → 该区域重建保真度越高。</p>
+
+  <details class="note fold" data-fold="in2set-09"><summary><span class="fold-lead"><b>💡 式 (17) 逐符号直读 + Q/K/V 来源</b>：</span></summary><div class="fold-body">
+    <b>💡 式 (17) 逐符号直读 + Q/K/V 来源</b>：
+    <ul>
+      <li><b>Q₂ ← PAN 分支</b>（式 (12) 里从 G 投影得到、在 MHA-S 中已用过的同一个 Q₂，此处复用——Figure 4 里标注为 Q_inter 的那条线）；</li>
+      <li><b>K₃, V₃ ← HSI 分支</b>（从 intra 输出 X_intra 投影，式 (16)）；</li>
+      <li><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><msub><mi>Q</mi><mn>2</mn></msub><mo>·</mo><msub><mi>K</mi><mn>3</mn></msub></mrow><mrow><mo>‖</mo><msub><mi>Q</mi><mn>2</mn></msub><mo>‖</mo><mo>‖</mo><msub><mi>K</mi><mn>3</mn></msub><mo>‖</mo></mrow></mfrac></math> 是每个空间位置上 PAN 特征向量与 HSI 特征向量的<b>余弦相似度标量</b>（∈[−1,1]，B×N 个值），充当「打分器」；</li>
+      <li><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>⊙</mo></math> 是逐元素乘：打分高的位置，V₃（HSI 内容）被保留甚至放大；打分低的位置被抑制——相当于网络在说「这个区域的重建我不太信，它跟 PAN 对不上」。</li>
+    </ul>
+    注意它与标准注意力的区别：CRW <b>没有 softmax、没有归一化加权求和</b>，不产生 token 间混合；它是逐位置的可信度门控（gate），计算量极小（消融显示只 +1.32 GFLOPs 却带来 +2.82 dB，性价比最高）。
+  </div></details>
+
+  <div class="card">
+    <h3 style="margin-top:0;">把 In2AB 数据流串起来（对照 Figure 4b）</h3>
+    <ol>
+      <li>HSI 特征 X 与 PAN 特征 G 分别过 Norm/NPL 分块；</li>
+      <li><b>Intra</b>：MHA-C（光谱自注意力，Q₁K₁V₁←X）∥ MHA-S（空间交叉注意力，Q₂K₂←G，V₂←X）→ Concat 得 X_intra（式 11–15）；</li>
+      <li><b>Inter</b>：X_intra 投影得 K₃V₃，与 PAN 的 Q₂ 算余弦相似度，逐位置重加权 V₃ 得 X_inter（式 16–17）；</li>
+      <li>过 FFN + 残差，输出给下一个 In2AB / 上采样；</li>
+      <li>U 形末端 3×3 卷积后与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 相加，得到本 stage 的去噪结果 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math>（式 10）。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ==================== S7 实验 ==================== -->
+<section id="s7">
+  <h2>7 · 实验设置与结果（Sec. 5, 5.1, 5.2）</h2>
+
+  <h3>7.1 数据集与训练设置（翻译）</h3>
+  <ul>
+    <li><b>仿真数据集</b>：CAVE（32 张 512×512 HSI）用于训练；KAIST 含 30 张 2704×3376 HSI，裁出的 10 个场景用于测试，协议与 MST、DAUHST、HDNet、DGSMP、TSA-Net 一致。</li>
+    <li><b>实现</b>：PyTorch；Adam 优化器训练 <b>300 epoch</b>；学习率 <b>4×10⁻⁴</b>，余弦退火调度；<b>损失函数为 L1 loss</b>。</li>
+    <li><b>训练样本</b>：从 3D HSI 立方体随机裁剪 patch——仿真实验 256×256×28，真实实验 350×260×26。</li>
+    <li><b>成像模型</b>：仿真色散步长 d=2、向右色散；真实系统 d=1、向上色散。</li>
+  </ul>
+
+  <h3>7.2 仿真结果（Table 1，翻译要点）</h3>
+  <p>评价指标为 PSNR 与 SSIM。In2SET 在所有测试场景领先，<b>In2SET-9stg 平均 PSNR 43.69 dB / SSIM 0.990</b>，大幅超越 TV-DC、PIDS-DC 等模型优化方法；与深度方法相比：<b>In2SET-3stg 即以 DAUHST-DC-5stg 51.3% 的算力（20.79 vs 40.51 GFLOPs）达到相当性能（41.35 vs 41.27 dB）</b>。</p>
+
+  <figure>
+    <img src="images/tab-1.png" alt="原文 Table 1：In2SET 与 SOTA DCCHI 方法在 10 个仿真场景上的对比">
+    <figcaption>原文 Table 1（论文原图，图内英文标注保持不动）：In2SET 与 SOTA DCCHI 方法在 10 个仿真场景上的对比，含 FLOPS、PSNR（上）与 SSIM（下）；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>方法</th><th>GFLOPs</th><th>平均 PSNR (dB)</th><th>平均 SSIM</th><th>备注</th></tr>
+    <tr><td>TV-DC</td><td>-</td><td>33.47</td><td>0.910</td><td>模型优化</td></tr>
+    <tr><td>PIDS-DC</td><td>-</td><td>37.41</td><td>0.945</td><td>PAN 引导先验</td></tr>
+    <tr><td>BiSRNet-DC</td><td>1.33</td><td>33.67</td><td>0.914</td><td>端到端</td></tr>
+    <tr><td>CST-DC</td><td>25.40</td><td>37.75</td><td>0.978</td><td>Transformer</td></tr>
+    <tr><td>HDNet-DC</td><td>144.31</td><td>38.34</td><td>0.980</td><td>高分辨率双域</td></tr>
+    <tr><td>MST-DC</td><td>25.77</td><td>38.76</td><td>0.974</td><td>光谱自注意力（单相机 MST 改造）</td></tr>
+    <tr><td>MST++-DC</td><td>17.69</td><td>39.03</td><td>0.980</td><td>MST++ 改造</td></tr>
+    <tr><td>DAUHST-DC-9stg</td><td>72.11</td><td>42.62</td><td>0.987</td><td>深度展开最强基线</td></tr>
+    <tr><td><b>In2SET-2stg（本文）</b></td><td><b>14.35</b></td><td>40.84</td><td>0.983</td><td>算力最低档，40.84 dB 已高于 DAUHST-DC-2stg（40.22 dB）</td></tr>
+    <tr><td><b>In2SET-3stg（本文）</b></td><td><b>20.79</b></td><td>41.35</td><td>0.984</td><td>≈ DAUHST-DC-5stg，算力仅 51.3%</td></tr>
+    <tr><td><b>In2SET-5stg（本文）</b></td><td><b>33.66</b></td><td>41.80</td><td>0.985</td><td></td></tr>
+    <tr><td><b>In2SET-9stg（本文）</b></td><td><b>59.40</b></td><td class="ok">43.69</td><td class="ok">0.990</td><td>全面最优，且比 DAUHST-9stg 省 12.7 GFLOPs</td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table 1 裁图的中文表头可检索版（节选主要方法与平均指标），完整逐场景数值与图内一一对应。</p>
+  <details class="note fold" data-fold="in2set-13"><summary><span class="fold-lead"><b>💡 读表要点</b>：「Method-DC」表示把单相机方法改造后用于 DCCHI（灰度 PAN 观测）。</span></summary><div class="fold-body"><b>💡 读表要点</b>：「Method-DC」表示把单相机方法改造后用于 DCCHI（灰度 PAN 观测）。In2SET 在每个 stage 档位上都压过同档 DAUHST-DC：9stg 档 +1.07 dB 且 GFLOPs 更低——收益来自 PAN 相似性注入，而非堆算力。</div></details>
+
+  <h3>7.3 「PAN 相似性可代理 HSI 相似性」的统计验证（Table 2）</h3>
+  <p>作者在 CAVE、KAIST、ICVL 三个公开数据集上计算每个场景的空间相关性图，比较 HSI 的相关性图与对应 PAN 图的相关性图：</p>
+
+  <figure>
+    <img src="images/tab-2.png" alt="原文 Table 2：HSI 与 PAN 图像相关性图的对比">
+    <figcaption>原文 Table 2（论文原图，图内英文标注保持不动）：HSI 与 PAN 图像相关性图的对比，含平均 RMSE、平均相关系数与 PSNR；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>数据集</th><th>平均 RMSE</th><th>平均相关系数</th><th>PSNR (dB)</th></tr>
+    <tr><td>CAVE</td><td>0.034</td><td>0.999</td><td>36.28</td></tr>
+    <tr><td>KAIST</td><td>0.025</td><td>0.996</td><td>35.74</td></tr>
+    <tr><td>ICVL</td><td>0.076</td><td>0.997</td><td>31.10</td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table 2 裁图的中文表头可检索版，数值与图内一一对应。</p>
+
+  <details class="note fold" data-fold="in2set-10"><summary><span class="fold-lead"><b>💡 这张表是 In2SET 的「第一性原理证据」</b>：HSI 内部的空间自相关结构与 PAN 图的空间自相关结构相关系数高达 0.996~0.999——意味着「PAN 里两个像素相似 ⇒ HSI 里对应两个像素也相似」几乎恒成立。</span></summary><div class="fold-body">
+    <b>💡 这张表是 In2SET 的「第一性原理证据」</b>：HSI 内部的空间自相关结构与 PAN 图的空间自相关结构相关系数高达 0.996~0.999——意味着「PAN 里两个像素相似 ⇒ HSI 里对应两个像素也相似」几乎恒成立。MHA-S 用 PAN 的 Q₂K₂ᵀ 当作 HSI 空间注意力图的代理，在统计上是站得住的；这也是 In2SET 与「直接把 PAN 当输入特征拼接」类方法的本质区别——它注入的是<b>相似性结构</b>而非原始像素。
+  </div></details>
+
+  <h3>7.4 真实数据结果（Sec. 5.2）</h3>
+  <p>使用公开真实 DCCHI 测量 Ninja（来自 ANSR 文献 [42]）。Figure 6 给出 481.5 / 544.0 / 594.5 / 614.5 nm 四个波段的重建对比，In2SET 在真实系统上的恢复质量同样优于其他方法，验证了实际应用中的有效性与可靠性。</p>
+
+  <figure>
+    <img src="images/fig-5.png" alt="原文 Fig. 5：KAIST Scene 3 重建结果对比">
+    <figcaption>原文 Fig. 5（论文原图，图内英文标注保持不动）：KAIST 数据集 Scene 3 上不同方法的重建结果对比（476.5、536.5、584.5、625.0 nm）及光谱密度曲线。In2SET-9stg 的光谱相关系数为 0.9994。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/fig-6.png" alt="原文 Fig. 6：真实数据不同波段重建可视化">
+    <figcaption>原文 Fig. 6（论文原图，图内英文标注保持不动）：真实数据上不同波段的重建效果可视化（481.5、544.0、594.5、614.5 nm），对比 TV-DC、PIDS-DC、DAUHST-DC-2 与 In2SET-2。</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== S8 消融 ==================== -->
+<section id="s8">
+  <h2>8 · 消融实验（Sec. 5.3）</h2>
+  <p>所有消融评估均在模拟数据集上进行。</p>
+
+  <h3>8.1 组件拆解消融（Table 3）</h3>
+  <p>以去掉全部待消融组件的 In2SET-2stg 为 baseline（37.23 dB），逐个加回组件：</p>
+
+  <figure>
+    <img src="images/tab-3.png" alt="原文 Table 3：组件拆解消融">
+    <figcaption>原文 Table 3（论文原图，图内英文标注保持不动）：各组件的拆解消融实验；中文表头（含增量解读列）的可检索版见下方表。</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>Baseline</th><th>CRW</th><th>MHA-C</th><th>MHA-S</th><th>PSNR (dB)</th><th>SSIM</th><th>GFLOPs</th><th>增量解读</th></tr>
+    <tr><td>✓</td><td></td><td></td><td></td><td>37.23</td><td>0.944</td><td>9.87</td><td>裸 U-Net 去噪器</td></tr>
+    <tr><td>✓</td><td>✓</td><td></td><td></td><td>40.05</td><td>0.980</td><td>11.19</td><td class="ok">+2.82 dB / +1.32 G —— 跨模态打分性价比最高</td></tr>
+    <tr><td>✓</td><td>✓</td><td>✓</td><td></td><td>40.46</td><td>0.982</td><td>14.06</td><td>+0.41 dB —— 光谱自注意力（MST 件）</td></tr>
+    <tr><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td class="ok">40.84</td><td class="ok">0.983</td><td>14.35</td><td>+0.38 dB —— PAN 空间交叉注意力</td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table 3 裁图的中文表头可检索版（增列"增量解读"），数值与图内一一对应。</p>
+
+  <details class="note fold" data-fold="in2set-11"><summary><span class="fold-lead"><b>💡 消融排序的信息量</b>：CRW（inter-similarity）贡献最大——说明在 DCCHI 里「用 PAN 给重建区域打分、抑制不可信区域」比任何单一注意力都值钱；MHA-C 与 MHA-S（intra-similarity 的两半）贡献相当且互补。</span></summary><div class="fold-body">
+    <b>💡 消融排序的信息量</b>：CRW（inter-similarity）贡献最大——说明在 DCCHI 里「用 PAN 给重建区域打分、抑制不可信区域」比任何单一注意力都值钱；MHA-C 与 MHA-S（intra-similarity 的两半）贡献相当且互补。三件套合计 +3.61 dB，只多花 4.48 GFLOPs。
+  </div></details>
+
+  <h3>8.2 CG 迭代次数消融（Table 4）</h3>
+
+  <figure>
+    <img src="images/tab-4.png" alt="原文 Table 4：CG 迭代次数消融">
+    <figcaption>原文 Table 4（论文原图，图内英文标注保持不动）：数据项共轭梯度下降迭代次数的消融实验；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+
+  <table>
+    <tr><th>设置</th><th>CG-1</th><th>CG-2</th><th>CG-5</th><th>CG-10</th></tr>
+    <tr><td>PSNR (dB)</td><td>40.42</td><td>40.66</td><td class="ok">40.84</td><td>41.05</td></tr>
+    <tr><td>SSIM</td><td>0.982</td><td>0.983</td><td class="ok">0.983</td><td>0.984</td></tr>
+    <tr><td>FPS</td><td>26.45</td><td>22.79</td><td class="ok">19.16</td><td>13.99</td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table 4 裁图的中文表头可检索版，数值与图内一一对应。</p>
+
+  <p>CG-1 退化为普通梯度下降；迭代从 1 增到 10，PSNR 从 40.42 → 41.05 dB，但 FPS 从 26.45 掉到 13.99。<b>CG-5 是效率与性能的最优平衡</b>，被选为 In2SET 的默认配置。（测试平台：TITAN Xp 12GB GPU + Xeon Platinum 8358P CPU。）</p>
+</section>
+
+<!-- ==================== S9 结论 ==================== -->
+<section id="s9">
+  <h2>9 · 结论（Sec. 6，翻译）</h2>
+  <p>本文提出用于 DCCHI 重建的 In2SET，通过两条途径最大化 PAN 图像的效用：</p>
+  <ol>
+    <li><b>用 PAN 图像近似 HSI 的 intra-similarity</b>，解决了直接从中间重建结果计算自相似性的不可靠问题（MHA-S：PAN 出 Q/K，HSI 出 V；MHA-C 沿用 MST 的光谱自注意力）；</li>
+    <li><b>利用 HSI 与 PAN 之间的 inter-similarity</b> 精确重建各区域、为不确定区域提供线索（CRW：PAN 的 Q₂ 与 HSI 的 K₃ 算余弦相似度当可信度权重，重加权 V₃）。</li>
+  </ol>
+  <p>将 In2SET 集成进 PGDU 框架（HQS 展开 + CG 数据项 + PAN 特征金字塔引导），重建图像的空间-光谱保真度与细节显著提升；真实与仿真数据集上的实验表明，本方法在保持更低计算复杂度的同时持续优于 SOTA。</p>
+
+  <div class="card">
+    <h3 style="margin-top:0;">给 MST/DAUHST 读者的最终对照卡</h3>
+    <table>
+      <tr><th>维度</th><th>MST (CVPR'22)</th><th>DAUHST (NeurIPS'22)</th><th>In2SET (CVPR'23)</th></tr>
+      <tr><td>任务</td><td>单相机 CASSI</td><td>单相机 CASSI</td><td><b>双相机 DCCHI</b>（+PAN 分支）</td></tr>
+      <tr><td>框架</td><td>端到端 U 形</td><td>HQS 深度展开</td><td>HQS 深度展开（PGDU）+ PAN 特征金字塔</td></tr>
+      <tr><td>数据项</td><td>—</td><td>闭式解（ΦᵀΦ 对角）</td><td><b>CG 迭代</b>（ΦᵀΦ 仅对角占优），默认 5 次</td></tr>
+      <tr><td>注意力 token 轴</td><td>光谱通道</td><td>光谱通道（半洗牌）</td><td>光谱（MHA-C）<b>+ 空间（MHA-S）</b></td></tr>
+      <tr><td>Q/K/V 来源</td><td>全部 HSI</td><td>全部 HSI</td><td>MHA-C：全 HSI；MHA-S：Q/K←PAN，V←HSI；CRW：Q←PAN，K/V←HSI</td></tr>
+      <tr><td>跨模态机制</td><td>无</td><td>无（退化感知）</td><td><b>CRW 余弦相似度打分器</b>（inter-similarity）</td></tr>
+      <tr><td>训练</td><td colspan="3" style="text-align:center;">Adam / 余弦退火 / L1 loss；CAVE 训练、KAIST 10 场景测试（In2SET：300 epoch，lr 4e-4，patch 256×256×28）</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  In2SET 论文中文学习站 · 原文：Wang et al., CVPR 2023 (pp. 24881–24891) · 本页仅供学习交流 · 插图与表格裁自论文公开版
+</footer>
+
+</div>
+<script>
+(function(){
+  var STORE = 'fold:in2set:';
+  var blocks = Array.prototype.slice.call(document.querySelectorAll('details.fold'));
+  blocks.forEach(function(d){
+    var id = d.getAttribute('data-fold');
+    var s = d.querySelector('summary');
+    if(!id || !s) return;
+    function sync(){ s.setAttribute('aria-expanded', d.open ? 'true' : 'false'); }
+    try{ if(localStorage.getItem(STORE + id) === '1'){ d.open = true; } }catch(e){}
+    sync();
+    d.addEventListener('toggle', function(){
+      sync();
+      try{ localStorage.setItem(STORE + id, d.open ? '1' : '0'); }catch(e){}
+    });
+  });
+  window.addEventListener('beforeprint', function(){
+    blocks.forEach(function(d){
+      d.setAttribute('data-print-closed', d.open ? '0' : '1');
+      d.open = true;
+    });
+  });
+  window.addEventListener('afterprint', function(){
+    blocks.forEach(function(d){
+      if(d.getAttribute('data-print-closed') === '1'){ d.open = false; }
+      d.removeAttribute('data-print-closed');
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADU-CSAP 论文学习站 · 交替方向展开 + 跨光谱注意力先验的双相机压缩高光谱成像</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  /* ===== 可折叠批注 ===== */
+  details.note, details.warnbox{padding:0;}
+  details.note > summary, details.warnbox > summary{
+    cursor:pointer; list-style:none; display:flex; gap:8px; align-items:flex-start;
+    padding:10px 16px; font-size:14.5px; font-weight:600; color:var(--ink); outline:none;
+  }
+  details.note > summary::-webkit-details-marker,
+  details.warnbox > summary::-webkit-details-marker{display:none;}
+  details.note > summary::before,
+  details.warnbox > summary::before{
+    content:"▸"; flex:0 0 auto; color:var(--acc2); font-size:13px; line-height:1.75;
+  }
+  details.warnbox > summary::before{color:var(--warn);}
+  details.note[open] > summary::before,
+  details.warnbox[open] > summary::before{content:"▾";}
+  details.note > summary:focus-visible,
+  details.warnbox > summary:focus-visible{box-shadow:inset 0 0 0 2px rgba(36,86,200,.35); border-radius:6px;}
+  details.note > summary .fold-lead,
+  details.warnbox > summary .fold-lead{
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  }
+  details.note > .fold-body,
+  details.warnbox > .fold-body{padding:0 16px 10px 34px;}
+  details.note > .fold-body > :first-child,
+  details.warnbox > .fold-body > :first-child{margin-top:0;}
+  .tabcap{font-size:13px; color:var(--mut); text-align:center; margin:6px 0 18px;}
+  @media print{
+    details.note > .fold-body,
+    details.warnbox > .fold-body{display:block !important;}
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  .kbd{background:#2b3446; color:#e8ecf5; border-radius:6px; padding:2px 8px; font-family:Consolas,monospace; font-size:13px;}
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .concept-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:14px 0;
+  }
+  .concept-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .concept-card h4{color:var(--acc); font-size:15px; margin-bottom:6px;}
+  .concept-card p{font-size:14px; margin:0;}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+
+  /* ===== XST 交互式解析图 ===== */
+  .xst-map{border:1px solid var(--line); border-radius:14px; background:var(--card); padding:14px 16px 12px; text-align:left;}
+  .xst-subgrid{display:grid; grid-template-columns:1fr 1.25fr 2.1fr; grid-template-areas:"b c d" "b c e"; gap:12px; margin-top:16px; align-items:start;}
+  .xst-panel{margin:0; padding:4px; background:transparent;}
+  .xst-panel svg{width:100%; height:auto; display:block;}
+  .xst-panel.pb{grid-area:b;} .xst-panel.pc{grid-area:c;}
+  .xst-panel.pd{grid-area:d;} .xst-panel.pe{grid-area:e;}
+  .xst-panel .xn text{font-size:11px;}
+  .xst-panel .xlab,.xst-panel .xlt,.xst-panel .xlt-c{font-size:10.5px;}
+  .xst-panel .xshape{font-size:9.5px;}
+  .xst-panel .xcap{font-size:12.5px;}
+  .xst-legend{display:flex; flex-wrap:wrap; gap:6px 18px; margin:10px 2px 0; font-size:12px; color:var(--mut);}
+  .xst-legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; border:1px solid var(--line); vertical-align:-1px;}
+  .xst-legend b{color:var(--ink2); font-weight:600;}
+  .xst-why{margin:12px 2px 0; padding:10px 14px; background:#fafbff; border:1px solid #d4e0f7; border-radius:10px; font-size:12.5px; color:var(--ink2);}
+  .xst-why b{display:block; color:var(--acc); font-size:12.5px; margin-bottom:5px;}
+  .xst-why ul{margin:0 0 0 18px;}
+  .xst-why li{margin:3px 0;}
+  .xst-why li b{display:inline; color:var(--ink); font-size:inherit;}
+  @media(max-width:860px){
+    .xst-subgrid{grid-template-columns:1fr; grid-template-areas:"b" "c" "d" "e";}
+  }
+  .xst-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; margin-bottom:8px;}
+  .xst-head b{font-size:15px; color:var(--ink);}
+  .xst-head .hint{font-size:12.5px; color:var(--mut);}
+  .xlnk{font:inherit; font-size:12px; color:var(--acc2); background:#f2faf7; border:1px dashed #bcd8cf; border-radius:12px; padding:2px 9px; cursor:pointer;}
+  .xlnk:hover{background:#e8f6f1; border-color:var(--acc2);}
+  .xst-canvas{overflow-x:auto;}
+  .xst-canvas svg{width:100%; min-width:720px; height:auto; display:block;}
+  .xst-svg .xn[data-k]{cursor:pointer;}
+  .xst-svg .xn rect,.xst-svg .xn circle{stroke:var(--line); stroke-width:1.2; transition:stroke .15s, fill .15s;}
+  .xst-svg .xn text{font-size:10px; fill:var(--ink2); text-anchor:middle; pointer-events:none;}
+  .xst-svg .xn.s rect{fill:#a8c6e8;}
+  .xst-svg .xn.x rect{fill:#f3bd8e;}
+  .xst-svg .xn.cv rect{fill:#c3e0bd;}
+  .xst-svg .xn.gd rect{fill:#fdf3d7;}
+  .xst-svg .xn.pu rect{fill:#e6d2e6;}
+  .xst-svg .xn.wt rect{fill:#ffffff;}
+  .xst-svg .xcap{font-size:11.5px; font-weight:600; fill:var(--ink); text-anchor:middle;}
+  .xst-svg .xshape{font-size:8.5px; fill:#aeb7c6; text-anchor:middle;}
+  .xst-svg .xlegend{fill:none; stroke:#666; stroke-width:1.1; stroke-dasharray:5 4;}
+  .xst-svg .xn[data-k]:hover rect,.xst-svg .xn[data-k]:hover circle{stroke:var(--acc); stroke-width:1.8;}
+  .xst-svg .xn:focus-visible{outline:none;}
+  .xst-svg .xn:focus-visible rect,.xst-svg .xn:focus-visible circle{stroke:var(--acc); stroke-width:2;}
+  .xst-svg .xlink{fill:none; stroke:#9aa6bb; stroke-width:1.2; stroke-linejoin:round;}
+  .xst-svg .xq{fill:none; stroke:#c08a4a; stroke-width:1.1; stroke-dasharray:4 3; opacity:.9;}
+  .xst-svg .xlab{font-size:10px; fill:var(--mut); text-anchor:middle;}
+  .xst-svg .xlt{font-size:9.5px; fill:var(--mut); text-anchor:start;}
+  .xst-svg .xlt-c{font-size:9.5px; fill:var(--mut); text-anchor:middle;}
+  /* 弹窗内的迷你网络图 */
+  .xst-mini{margin:10px 0 12px; border:1px solid var(--line); border-radius:10px; background:#fbfcfe; padding:6px 8px;}
+  .xst-mini[hidden]{display:none;}
+  .xst-mini svg{width:100%; height:auto; max-height:64vh; display:block;}
+  .xst-mini .xn text{font-size:9.5px;}
+  .xst-mini .xlab,.xst-mini .xlt,.xst-mini .xlt-c{font-size:9.5px;}
+  /* 弹窗 */
+  .xst-modal{position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(18,26,42,.48);}
+  .xst-modal[hidden]{display:none;}
+  .xst-dialog{position:relative; width:min(760px,100%); max-height:86vh; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; box-shadow:0 24px 60px rgba(15,25,45,.3); padding:18px 22px 16px; text-align:left;}
+  .xst-x{position:absolute; top:9px; right:10px; width:30px; height:30px; border:none; border-radius:8px; background:transparent; color:var(--mut); font-size:21px; line-height:1; cursor:pointer;}
+  .xst-x:hover{background:var(--code); color:var(--ink);}
+  .xst-dt{font-weight:600; color:var(--ink); font-size:15px; padding-right:36px;}
+  .xst-dm{font-size:12.5px; color:var(--acc2); margin:2px 0 5px;}
+  .xst-db{font-size:14px; color:var(--ink2);}
+  .xst-db code{background:var(--code); padding:1px 5px; border-radius:4px; font-size:12.5px;}
+  .xst-mback{margin-top:12px; padding-top:10px; border-top:1px dashed var(--line);}
+  .xst-mback[hidden]{display:none;}
+  .xst-mback button{font:inherit; font-size:12.5px; color:var(--acc); background:var(--chain); border:1px solid #d4e0f7; border-radius:12px; padding:4px 12px; cursor:pointer;}
+  .xst-mback button:hover{border-color:var(--acc);}
+  @media (max-width:560px){
+    .xst-modal{padding:10px;}
+    .xst-dialog{padding:14px 14px 12px; max-height:92vh;}
+  }
+  /* ===== Q 与 K/V 对应图 ===== */
+  .qkvfig{max-width:760px; margin:18px auto; padding:14px 16px;}
+  .qkvfig figcaption{font-size:13px; color:var(--mut); margin-bottom:10px; line-height:1.7;}
+  .qkvfig figcaption b{color:var(--ink); font-size:13.5px;}
+  .qkvfig svg{width:100%; height:auto; display:block;}
+  .qkvfig .qkv-node rect{fill:var(--card); stroke:var(--line); stroke-width:1.2;}
+  .qkvfig .qkv-kv rect{fill:#f2faf7; stroke:var(--acc2); stroke-width:1.8; stroke-dasharray:6 5;}
+  .qkvfig .qkv-inner rect{fill:var(--card); stroke:var(--line);}
+  .qkvfig .qkv-t{font-size:13px; font-weight:600; fill:var(--ink);}
+  .qkvfig .qkv-s{font-size:11px; fill:var(--mut);}
+  .qkvfig .qkv-l{font-size:11px; fill:var(--mut);}
+  .qkvfig .qkv-kvlabel{font-size:11.5px; font-weight:600; fill:var(--acc2);}
+  .qkvfig .qkv-flow{fill:none; stroke:var(--mut); stroke-width:1.2; stroke-linecap:round; stroke-linejoin:round;}
+  .qkvfig .qkv-ah{fill:var(--mut);}
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><span class="cur" title="ADU-CSAP：交替方向展开 + 跨光谱注意力">AD-UNF</span><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>ADU-CSAP 学习站</b>
+  <nav class="topnav">
+    <a href="#s0">摘要</a><a href="#s1">引言</a><a href="#s2">相关工作</a>
+    <a href="#s3">观测模型</a><a href="#s4">闭式解算法</a><a href="#s5">总体架构</a>
+    <a href="#s6">ADRNN</a><a href="#s7">XST</a><a href="#s8">复杂度</a>
+    <a href="#s9">实验</a><a href="#s10">结论</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s0">0 摘要</a>
+  <a href="#s1">1 引言</a>
+  <a href="#s2">2 相关工作</a>
+  <a href="#s3">3 观测数学模型</a>
+  <a href="#s4">4A 依赖闭式解的算法</a>
+  <a href="#s5">4B 总体架构</a>
+  <a href="#s6">4C ADRNN 推导</a>
+  <a href="#s7">4D XST 先验网络</a>
+  <a href="#s8">4E 计算复杂度</a>
+  <a href="#s9">5 实验</a>
+  <a href="#s10">6 结论</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ======================= 头部 ======================= -->
+<section id="hdr">
+  <h1>交替方向展开与跨光谱注意力先验：<br>双相机压缩高光谱成像</h1>
+  <p class="lead" style="margin-top:10px;">
+    Alternating Direction Unfolding With a Cross Spectral Attention Prior for Dual-Camera Compressive Hyperspectral Imaging
+  </p>
+  <div class="badges">
+    <span class="badge">IEEE TIP 2025 · Vol. 34 · pp. 5325–5340</span>
+    <span class="badge g">方法简称：ADRNN-XST（交替方向 DUN + 跨光谱 Transformer）</span>
+    <span class="badge o">定位：双相机 DCCHI 版的「DAUHST / DAUF」</span>
+    <span class="badge">代码开源：github.com/ShawnDong98/ADRNN-XST</span>
+  </div>
+  <div class="card">
+    <p><b>论文信息。</b>Yubo Dong, Dahua Gao（通讯作者）, Danhua Liu, Yanli Liu, Guangming Shi。西安电子科技大学人工智能学院 + 北京空间机电研究所。DOI: 10.1109/TIP.2025.3597775。2024-05 投稿，2025-07-30 接收，2025-08-18 出版。</p>
+    <p><b>一句话总览。</b>DCCHI 在 CASSI 之外加了一个全色（PAN）相机补空间细节，但双相机把感知矩阵乘积 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 的对角性破坏了，数据子问题不再有闭式解，DAUHST 那套「HQS 展开 + Woodbury 高效求逆」直接失效。本文把成像模型<b>解耦成 CASSI 子问题 + PAN 子问题</b>（各自恢复对角性、各自有闭式解），外层在两个子问题与联合先验之间交替（ADRNN），联合先验用<b>跨光谱注意力 Transformer（XST）</b>显式建模压缩 HSI 与 PAN 图像的双向相关性。</p>
+    <p><b>阅读前置。</b>本站默认读者熟悉 DAUHST（DAUF 框架：MAP → HQS → 交替求解 → 闭式解 → Woodbury 对角化高效计算），全文推导将与之逐步对照。</p>
+  </div>
+</section>
+
+<!-- ======================= 0 摘要 ======================= -->
+<section id="s0">
+  <h2>0 · 摘要（Abstract）翻译与要点</h2>
+  <div class="card">
+    <p><b>背景。</b>编码孔径快照光谱成像（CASSI）把 3D 高光谱图像（HSI）复用到 2D 传感器上以拍摄动态光谱场景，代价是牺牲空间信息。双相机压缩高光谱成像（DCCHI）在 CASSI 基础上增加一台全色（PAN）相机，补偿 CASSI 的空间信息损失。</p>
+    <p><b>问题。</b>DCCHI 的双相机结构破坏了「感知矩阵与其转置之积」的对角性质，使得数据子问题难以高效、精确地闭式求解，阻碍了依赖闭式解的模型驱动方法与深度展开网络（DUN）的应用。</p>
+    <p><b>方法 1（展开框架）。</b>提出交替方向 DUN——<b>ADRNN</b>，把 DCCHI 成像模型解耦为 CASSI 子问题与 PAN 子问题，交替地解析求解两个子问题的数据项，并共享一个联合先验项。</p>
+    <p><b>方法 2（先验网络）。</b>提出跨光谱 Transformer——<b>XST</b>：用<b>跨光谱注意力（cross spectral attention）</b>挖掘压缩 HSI 与 PAN 图像的相关性（对两者一视同仁、双向互利）；引入 <b>Grouped-Query Attention（GQA）</b>缓解「一视同仁」带来的参数与计算负担。</p>
+    <p><b>数据与结果。</b>搭建了真实 DCCHI 系统并采集大规模室内/室外场景供学术界使用；仿真与真实数据集上均达 SOTA。</p>
+  </div>
+  <details class="note fold" data-fold="adu-01"><summary><span class="fold-lead"><b>直觉：</b>单相机 CASSI 里 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 是对角阵（移位掩膜结构），所以 DAUHST 能用矩阵求逆引理把巨大的线性系统变成逐元素除法。</span></summary><div class="fold-body">
+    <b>直觉：</b>单相机 CASSI 里 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 是对角阵（移位掩膜结构），所以 DAUHST 能用矩阵求逆引理把巨大的线性系统变成逐元素除法。双相机把两台相机的方程联立后，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi></math> 变成上下堆叠的「胖矩阵块」，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 出现非对角块（交叉项 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup></math>），对角性没了。本文的核心思想一句话：<b>不联立，拆开算</b>——每台相机各算各的闭式解，再靠交替与联合先验把两边信息糅合。
+  </div></details>
+</section>
+
+<!-- ======================= 1 引言 ======================= -->
+<section id="s1">
+  <h2>1 · 引言（I. Introduction）</h2>
+
+  <h3>1.1 从 CASSI 到 DCCHI：为什么要加一台 PAN 相机</h3>
+  <div class="card">
+    <p>传统高光谱成像靠多次曝光扫描获得 3D HSI，不适合动态场景。CASSI 把 3D HSI 压缩到一张 2D 测量上，能拍动态场景，但存在两重空间退化：<b>① 编码孔径打乱空间信息；② 棱镜色散 + 探测器复用把不同波长的光混在一起，场景边缘被劣化。</b></p>
+    <p>DCCHI 增加一个 PAN（全色）分支来补偿空间信息，相比其他补偿方案有三个优点：</p>
+    <ul>
+      <li><b>优于 RGB 分支</b>：不需要复杂的 ISP（图像信号处理）流水线；</li>
+      <li><b>优于压缩多光谱分支</b>：PAN 不经过编码、色散、复用，空间纹理细节保留得更好；</li>
+      <li><b>探测器同源</b>：PAN 分支与 CASSI 分支用同一种探测器，光谱响应曲线相近，对重建有潜在好处。</li>
+    </ul>
+    <p>于是 DCCHI 具备利用「压缩 HSI + PAN 图像」协同恢复 3D HSI 的能力，有望走向实时高光谱成像；核心挑战是如何从两者中精确还原高保真 3D HSI。</p>
+  </div>
+
+  <h3>1.2 核心矛盾：双相机破坏了对角性</h3>
+  <p>依赖闭式解的方法（ADMM、GAP、HQS 系，含 DAUHST）都要求「感知矩阵与其转置之积」<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 是对角阵。DCCHI 的双相机结构恰恰破坏了这一点：</p>
+  <figure>
+    <img src="images/fig-1.png" alt="原文 Fig. 1：感知矩阵对角性示意" style="max-width:100%">
+    <figcaption>原文 Fig. 1（论文原图，图内英文标注保持不动）：感知矩阵与其转置乘积的对角性示意——蓝框 CASSI 系统（<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup></math> 对角）、灰框 PAN 系统（<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup></math> 对角）、黑框 DCCHI 系统（<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 出现 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup></math> 等交叉块，不再对角）。</figcaption>
+  </figure>
+  <details class="note fold" data-fold="adu-02"><summary><span class="fold-lead"><b>直觉：</b>把两台相机的测量堆起来 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><mo>=</mo><mo>[</mo><msub><mi>Φ</mi><mi>c</mi></msub><mo>;</mo><msub><mi>Φ</mi><mi>p</mi></msub><mo>]</mo></math>，则 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup><mo>=</mo><mo>[</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>,</mo><mspace width="0.3em"></mspace><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mo>;</mo><mspace width="0.3em"></mspace><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>,</mo><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mo>]</mo></math>。</span></summary><div class="fold-body">
+    <b>直觉：</b>把两台相机的测量堆起来 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><mo>=</mo><mo>[</mo><msub><mi>Φ</mi><mi>c</mi></msub><mo>;</mo><msub><mi>Φ</mi><mi>p</mi></msub><mo>]</mo></math>，则 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup><mo>=</mo><mo>[</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>,</mo><mspace width="0.3em"></mspace><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mo>;</mo><mspace width="0.3em"></mspace><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>,</mo><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mo>]</mo></math>。两个对角块之外多了交叉项——色散错位后的掩膜与 PAN 投影并不正交，交叉块非对角，整个矩阵失去对角结构，Woodbury 那一步「对角阵求逆 = 逐元素除法」就走不通了。
+  </div></details>
+  <div class="card">
+    <p>已有的绕行方案及缺陷：</p>
+    <ul>
+      <li><b>梯度下降法</b>（如 [47], [50]）：避开闭式解，但比闭式解收敛慢、精度低；</li>
+      <li><b>只用 CASSI 成像模型推导闭式解、PAN 仅在先验子问题里当引导</b>：① 成像模型与真实成像过程不匹配；② 数据子问题完全用不上 PAN 的信息。</li>
+    </ul>
+    <p><b>本文方案：</b>ADRNN 把 DCCHI 成像模型解耦成 CASSI 子问题与 PAN 子问题——前者恢复利用对角阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup></math>，后者利用对角阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup></math>，两边交替解析求解数据子问题，PAN 信息由此<b>直接进入数据子问题</b>。</p>
+  </div>
+
+  <h3>1.3 联合先验：压缩 HSI 与 PAN 应当「一视同仁、双向受益」</h3>
+  <div class="card">
+    <p>此前方法多把 PAN 当「老师」单向增强压缩 HSI 的空间信息，却忽视了反向：压缩 HSI 也可以反哺 PAN 的光谱信息。本文提出<b>跨光谱注意力</b>，平等对待两路输入、双向挖掘相关性；为避免双倍分支带来的参数/计算膨胀，引入 LLM 领域的 <b>GQA（分组查询注意力）</b>。此外作者复现了真实 DCCHI 系统（色散 463 nm～684 nm 共 40 个波长通道），采集室内外大规模真实数据并开源。</p>
+  </div>
+
+  <h3>1.4 贡献清单（原文四条）</h3>
+  <ol>
+    <li>提出交替方向展开框架 <b>ADRNN</b>：通过把 DCCHI 成像模型解耦为 CASSI 子问题与 PAN 子问题，解决了 DCCHI 中数据子问题无法闭式求解的难题；</li>
+    <li>提出 <b>XST</b> 求解 ADRNN 的联合先验：跨光谱注意力挖掘压缩 HSI 与 PAN 的相关性，GQA 缓解「一视同仁」带来的参数与计算负担；</li>
+    <li>搭建真实 DCCHI 系统并采集室内外数据集，向学术界开源；</li>
+    <li>ADRNN-XST 在仿真与真实数据集上均取得 SOTA。</li>
+  </ol>
+  <details class="note fold" data-fold="adu-03"><summary><span class="fold-lead"><b>与 DAUHST 的关系预判：</b>DAUHST 解决的是「单相机 CASSI + 退化感知（掩膜误差建模）」；本文解决的是「双相机 DCCHI + 对角性破坏」。</span></summary><div class="fold-body">
+    <b>与 DAUHST 的关系预判：</b>DAUHST 解决的是「单相机 CASSI + 退化感知（掩膜误差建模）」；本文解决的是「双相机 DCCHI + 对角性破坏」。两者的展开骨架（MAP→HQS→交替→闭式解→Woodbury）同构，差异全部来自「双相机」这一结构变化：分裂从「一层 HQS」变成「嵌套 HQS」，先验从「单输入 HST」变成「双输入 XST」。
+  </div></details>
+</section>
+
+<!-- ======================= 2 相关工作 ======================= -->
+<section id="s2">
+  <h2>2 · 相关工作（II. Related Works）</h2>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <h4>A. 深度展开网络（DUN）</h4>
+      <p>模型驱动方法（TV、低秩）可解释但手工先验表达力有限；PnP 用共享的预训练去噪器充当先验；DUN 每级用独立可训练去噪器（本文则跨级共享成 RNN），在 HSI 重建上大获成功。数据子问题的解法是分水岭：<b>梯度下降</b>（慢且不准）vs <b>闭式解</b>（快且准，但依赖 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 对角）。DCCHI 破坏对角性，闭式解路线被卡死——这正是本文的切入点。</p>
+    </div>
+    <div class="concept-card">
+      <h4>B. 交叉注意力机制</h4>
+      <p>交叉注意力源于 NLP Transformer 解码器，后经 LXMERT、UNITER 用于多模态对齐，NAFSSR 用于双目超分的跨视图融合。压缩 HSI 与 PAN 图像可视为同一场景的<b>不同模态/不同视图</b>，天然适合用交叉注意力挖掘相关性——XST 的 X-GQA 即由此而来。</p>
+    </div>
+    <div class="concept-card">
+      <h4>C. 分组查询注意力（GQA）</h4>
+      <p>LLM 推理受显存带宽限制，MQA（多查询注意力，所有 query 头共享一组 K/V）大幅提速；GQA 在 MHA 与 MQA 之间插值：query 头分组，组内共享 K/V，兼顾 MHA 的质量与 MQA 的速度。GQA 在视觉任务中尚未被充分探索，本文用它把「双分支一视同仁」的代价压下来；且 GQA 把 MHA 的知识压缩进有限参数，反而增强表示能力（消融证实 GQA 优于 MHA）。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 3 观测模型 ======================= -->
+<section id="s3">
+  <h2>3 · 观测的数学模型（III. Mathematical Model of Observation）</h2>
+
+  <figure>
+    <img src="images/fig-2.png" alt="原文 Fig. 2：CASSI 与 DCCHI 系统示意" style="max-width:100%">
+    <figcaption>原文 Fig. 2（论文原图，图内英文标注保持不动）：CASSI 系统（红框：编码孔径 → 色散棱镜 → 灰度相机）与 DCCHI 系统（蓝框：分光镜把入射光分作两路，一路进 CASSI，一路进同型号灰度相机得到 PAN 图像）。</figcaption>
+  </figure>
+
+  <h3>3.1 CASSI 支路</h3>
+  <p>设 HSI 信号 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math>，编码孔径 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi></mrow></msup></math>。三步物理过程对应三个公式：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>X</mi><mi>c</mi><mo>′</mo></msubsup><mo>(</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><msub><mi>n</mi><mi>λ</mi></msub><mo>)</mo><mo>=</mo><mi>M</mi><mo>⊙</mo><mi>X</mi><mo>(</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><msub><mi>n</mi><mi>λ</mi></msub><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(1) 空间调制：逐波段与掩膜逐元素相乘</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>X</mi><mi>c</mi><mo>″</mo></msubsup><mo>(</mo><mi>h</mi><mo>,</mo><mi>w</mi><mo>+</mo><msub><mi>d</mi><msub><mi>n</mi><mi>λ</mi></msub></msub><mo>,</mo><msub><mi>n</mi><mi>λ</mi></msub><mo>)</mo><mo>=</mo><msubsup><mi>X</mi><mi>c</mi><mo>′</mo></msubsup><mo>(</mo><mi>h</mi><mo>,</mo><mi>w</mi><mo>,</mo><msub><mi>n</mi><mi>λ</mi></msub><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(2) 光谱色散：第 n<sub>λ</sub> 个波段整体平移 d<sub>nλ</sub> 个像素</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Y</mi><mi>c</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><msub><mi>n</mi><mi>λ</mi></msub><mo>=</mo><mn>1</mn></mrow><msub><mi>N</mi><mi>λ</mi></msub></munderover><msubsup><mi>X</mi><mi>c</mi><mo>″</mo></msubsup><mo>(</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><msub><mi>n</mi><mi>λ</mi></msub><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(3) 二维积分：所有波段叠加成一张 2D 测量</div>
+  </div>
+  <details class="note fold" data-fold="adu-04"><summary><span class="fold-lead"><b>直觉：</b>(1) 打孔的掩膜给每个像素乘 0/1（打乱空间）；(2) 棱镜让不同波长沿水平方向错开（空间维被拉宽到 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mo>+</mo><mi>d</mi><msub><mi>N</mi><mi>λ</mi></msub></math>）；(3) 灰度相机把错位后的所有波段压回一张图（光谱维被压扁）。</span></summary><div class="fold-body">
+    <b>直觉：</b>(1) 打孔的掩膜给每个像素乘 0/1（打乱空间）；(2) 棱镜让不同波长沿水平方向错开（空间维被拉宽到 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mo>+</mo><mi>d</mi><msub><mi>N</mi><mi>λ</mi></msub></math>）；(3) 灰度相机把错位后的所有波段压回一张图（光谱维被压扁）。「空间换光谱」的代价就是边缘与纹理的退化。
+  </div></details>
+  <p>矩阵-向量形式：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>y</mi><mi>c</mi></msub><mo>=</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>,</mo>
+    </math>
+    <div class="formula-label">(4)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mi>W</mi><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math> 为原始 HSI 向量化，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>c</mi></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><msup><mi>W</mi><mo>′</mo></msup></mrow></msup></math> 为压缩 HSI，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><msup><mi>W</mi><mo>′</mo></msup><mo>×</mo><mi>H</mi><mi>W</mi><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math> 为 CASSI 感知矩阵（通常视为移位掩膜）。</p>
+
+  <h3>3.2 PAN 支路与 DCCHI 联合模型</h3>
+  <p>DCCHI 中分光镜把入射光分两路：一路进 CASSI；另一路被同型号灰度相机直接拍摄，等价于把所有波段<strong>原地</strong>（无色散、无编码）叠加：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Y</mi><mi>p</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><msub><mi>n</mi><mi>λ</mi></msub><mo>=</mo><mn>1</mn></mrow><msub><mi>N</mi><mi>λ</mi></msub></munderover><mi>X</mi><mo>(</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><msub><mi>n</mi><mi>λ</mi></msub><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(5)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>y</mi><mi>p</mi></msub><mo>=</mo><msub><mi>Φ</mi><mi>p</mi></msub><mi>x</mi><mo>,</mo>
+    </math>
+    <div class="formula-label">(6)</div>
+  </div>
+  <p><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>p</mi></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mi>W</mi></mrow></msup></math> 为 PAN 图像，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>p</mi></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mi>W</mi><mo>×</mo><mi>H</mi><mi>W</mi><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math> 为 PAN 感知矩阵（全色投影：沿光谱维求和）。</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mo>(</mo><msub><mi>y</mi><mi>c</mi></msub><mo>,</mo><msub><mi>y</mi><mi>p</mi></msub><mo>)</mo><mo>=</mo><mo>(</mo><msub><mi>Φ</mi><mi>c</mi></msub><mo>,</mo><msub><mi>Φ</mi><mi>p</mi></msub><mo>)</mo><mi>x</mi><mo>+</mo><mi>g</mi><mo>,</mo>
+    </math>
+    <div class="formula-label">(7)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>g</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>(</mo><msup><mi>W</mi><mo>′</mo></msup><mo>+</mo><mi>W</mi><mo>)</mo></mrow></msup></math> 为测量噪声。目标：从 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>c</mi></msub></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>p</mi></msub></math> 恢复高质量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>——典型的病态问题。</p>
+  <details class="note fold" data-fold="adu-05"><summary><span class="fold-lead"><b>与 DAUHST 对照：</b>DAUHST 只有一个测量方程 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><mi>Φ</mi><mi>x</mi><mo>+</mo><mi>n</mi></math>（即本文式 (4)）；本文多出式 (6) 这条「干净」的全色投影方程。</span></summary><div class="fold-body">
+    <b>与 DAUHST 对照：</b>DAUHST 只有一个测量方程 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><mi>Φ</mi><mi>x</mi><mo>+</mo><mi>n</mi></math>（即本文式 (4)）；本文多出式 (6) 这条「干净」的全色投影方程。<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>p</mi></msub></math> 不含色散错位，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup></math> 同样是对角阵——这是 PAN 子问题能闭式求解的物理基础。
+  </div></details>
+</section>
+
+<!-- ======================= 4A 依赖闭式解的算法 ======================= -->
+<section id="s4">
+  <h2>4A · 依赖闭式解的算法（IV-A）：HQS 推导链复盘与 DCCHI 之困</h2>
+  <p>本节原文以 HQS 为例，完整走一遍「依赖闭式解」算法的标准推导（与 DAUHST 的 DAUF 完全同构），并指出它在 DCCHI 中断裂的位置。</p>
+
+  <h3>第 1 步：MAP 能量函数</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>^</mo></mover><mo>=</mo><munder><mo>arg</mo><mi>x</mi></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(8)</div>
+  </div>
+  <p>数据保真项 + 图像先验项 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> 平衡两者。</p>
+
+  <h3>第 2 步：引入辅助变量，转为约束优化</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>^</mo></mover><mo>=</mo><munder><mo>arg</mo><mi>x</mi></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>J</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>,</mo><mspace width="0.5em"></mspace><mi>s</mi><mo>.</mo><mi>t</mi><mo>.</mo><mspace width="0.5em"></mspace><mi>z</mi><mo>=</mo><mi>x</mi><mo>.</mo>
+    </math>
+    <div class="formula-label">(9)</div>
+  </div>
+
+  <h3>第 3 步：HQS 二次罚松弛</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>L</mi><mi>μ</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>J</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+    </math>
+    <div class="formula-label">(10)</div>
+  </div>
+  <p><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math> 为罚参数，强迫 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 趋向同一不动点。</p>
+
+  <details class="warnbox fold" data-fold="adu-06"><summary><span class="fold-lead"><b>⚠ 关键辨析（本站反复强调的一点）：本文标题虽叫「交替方向（Alternating Direction）」，但正文的罚函数是纯粹的 HQS 二次罚，不是完整的 ADMM 增广拉格朗日。</b></span></summary><div class="fold-body">
+    <b>⚠ 关键辨析（本站反复强调的一点）：本文标题虽叫「交替方向（Alternating Direction）」，但正文的罚函数是纯粹的 HQS 二次罚，不是完整的 ADMM 增广拉格朗日。</b><br>
+    若是标准 ADMM，式 (10) 应是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>L</mi><mi>μ</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>,</mo><mi>u</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>J</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>−</mo><msup><mi>u</mi><mo>⊤</mo></msup><mo>(</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math>，并伴随对偶上升步 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>u</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>u</mi><mi>k</mi></msup><mo>+</mo><mi>μ</mi><mo>(</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>−</mo><msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>)</mo></math>。<br>
+    本文式 (10)（以及后面的式 (21)(25)(35)）<b>没有</b>对偶变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi></math> 及其线性项 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>−</mo><msup><mi>u</mi><mo>⊤</mo></msup><mo>(</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>)</mo></math>，原文亦明言 "By adopting the HQS algorithm"。因此它与 DAUHST 的 HQS 二次罚逐项同构——「交替方向」指的是<b>外层在 CASSI 子问题与 PAN 子问题之间交替</b>（见 4C 节），而非 ADMM 意义上的乘子交替方向法。
+  </div></details>
+
+  <h3>第 4 步：交替求解两个子问题</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><munder><mo>arg</mo><mi>x</mi></munder><mo>min</mo><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>μ</mi><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msup><mi>z</mi><mi>k</mi></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+    </math>
+    <div class="formula-label">(11a) 数据子问题</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><munder><mo>arg</mo><mi>z</mi></munder><mo>min</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>J</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(11b) 先验子问题</div>
+  </div>
+
+  <h3>第 5 步：数据子问题的闭式解</h3>
+  <p>式 (11a) 是二次正则化最小二乘，直接求导得闭式解：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mo>(</mo><msup><mi>Φ</mi><mo>⊤</mo></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msup><mi>Φ</mi><mo>⊤</mo></msup><mi>y</mi><mo>+</mo><mi>μ</mi><msup><mi>z</mi><mi>k</mi></msup><mo>)</mo><mo>.</mo>
+    </math>
+    <div class="formula-label">(12)</div>
+  </div>
+  <details class="note fold" data-fold="adu-07"><summary><span class="fold-lead"><b>直觉：</b>对 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>μ</mi><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msup><mi>z</mi><mi>k</mi></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math> 求梯度并令其为零，得正规方程 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><msup><mi>Φ</mi><mo>⊤</mo></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo><mi>x</mi><mo>=</mo><msup><mi>Φ</mi><mo>⊤</mo></msup><mi>y</mi><mo>+</mo><mi>μ</mi><msup><mi>z</mi><mi>k</mi></msup></math>。</span></summary><div class="fold-body">
+    <b>直觉：</b>对 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>μ</mi><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msup><mi>z</mi><mi>k</mi></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math> 求梯度并令其为零，得正规方程 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><msup><mi>Φ</mi><mo>⊤</mo></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo><mi>x</mi><mo>=</mo><msup><mi>Φ</mi><mo>⊤</mo></msup><mi>y</mi><mo>+</mo><mi>μ</mi><msup><mi>z</mi><mi>k</mi></msup></math>。问题只剩一个：怎么高效求逆。
+  </div></details>
+
+  <h3>第 6 步：Woodbury（矩阵求逆引理）+ 对角性高效化</h3>
+  <p>CASSI / PAN 各自的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 是对角阵：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup><mo>=</mo><mi>diag</mi><mo>{</mo><msub><mi>φ</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>φ</mi><mi>i</mi></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>φ</mi><mrow><mi>H</mi><msup><mi>W</mi><mo>′</mo></msup></mrow></msub><mo>}</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(13)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mo>(</mo><msup><mi>Φ</mi><mo>⊤</mo></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>I</mi><mo>−</mo><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>Φ</mi><mo>⊤</mo></msup><msup><mo>(</mo><mi>I</mi><mo>+</mo><mi>Φ</mi><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>Φ</mi><mo>⊤</mo></msup><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>Φ</mi><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>.</mo>
+    </math>
+    <div class="formula-label">(14) 矩阵求逆引理（Woodbury）</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mo>(</mo><mi>I</mi><mo>+</mo><mi>Φ</mi><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>Φ</mi><mo>⊤</mo></msup><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mi>diag</mi><mrow><mo>{</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>φ</mi><mn>1</mn></msub></mrow></mfrac><mo>,</mo><mo>…</mo><mo>,</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>φ</mi><mrow><mi>H</mi><msup><mi>W</mi><mo>′</mo></msup></mrow></msub></mrow></mfrac><mo>}</mo></mrow><mo>=</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup><mo>)</mo></mrow></mfrac><mo>,</mo>
+    </math>
+    <div class="formula-label">(15) 对角阵求逆 = 逐元素取倒数（diag<sup>−1</sup>(·) 表示取对角元组成向量）</div>
+  </div>
+  <p>把式 (13)(14)(15) 代回式 (12) 并化简：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>z</mi><mi>k</mi></msup><mo>+</mo><msup><mi>Φ</mi><mo>⊤</mo></msup><mrow><mo>(</mo><mfrac><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><msup><mi>z</mi><mi>k</mi></msup></mrow><mrow><mi>μ</mi><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow><mo>.</mo>
+    </math>
+    <div class="formula-label">(16)</div>
+  </div>
+  <details class="note fold" data-fold="adu-08"><summary><span class="fold-lead"><b>直觉：</b>式 (16) 就是 DAUHST 式中的经典形态：以上一步的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math> 为基底，加上「测量残差 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>−</mo><mi>Φ</mi><msup><mi>z</mi><mi>k</mi></msup></math> 经 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 回投、再逐元素除以一个对角向量」的修正项。</span></summary><div class="fold-body">
+    <b>直觉：</b>式 (16) 就是 DAUHST 式中的经典形态：以上一步的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math> 为基底，加上「测量残差 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>−</mo><mi>Φ</mi><msup><mi>z</mi><mi>k</mi></msup></math> 经 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 回投、再逐元素除以一个对角向量」的修正项。全程只有掩膜移位、逐元素乘除，没有任何大矩阵求逆——这就是 DAUF「高效化」的精髓。
+  </div></details>
+
+  <h3>第 7 步：先验子问题 → 近端算子</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msub><mi>prox</mi><mi>J</mi></msub><mo>(</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>)</mo><mo>.</mo>
+    </math>
+    <div class="formula-label">(17)</div>
+  </div>
+  <p>ADMM 系、GAP 系方法推导类似，<b>在同一个位置遇到同样的障碍</b>：DCCHI 的双相机结构破坏了式 (13) 所需的对角性（见 Fig. 1），式 (16) 不再成立。</p>
+
+  <h3>推导链与 DAUHST 的逐步对照</h3>
+  <table>
+    <tr><th>步骤</th><th>DAUHST（DAUF，单相机 CASSI）</th><th>本文 IV-A 复盘（单测量情形）</th><th>同构？</th></tr>
+    <tr><td>① MAP</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo></math></td><td>式 (8)，完全一致</td><td class="ok">✓ 同构</td></tr>
+    <tr><td>② 变量分裂</td><td>HQS 引入 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math></td><td>式 (9)，完全一致</td><td class="ok">✓ 同构</td></tr>
+    <tr><td>③ 罚函数</td><td>HQS 二次罚 <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math>，无对偶变量</td><td>式 (10)，完全一致（<b>非 ADMM 增广拉格朗日</b>）</td><td class="ok">✓ 同构</td></tr>
+    <tr><td>④ 交替子问题</td><td>x-数据 / z-先验</td><td>式 (11a)(11b)</td><td class="ok">✓ 同构</td></tr>
+    <tr><td>⑤ 闭式解</td><td>存在，正规方程求逆</td><td>式 (12)</td><td class="ok">✓ 同构</td></tr>
+    <tr><td>⑥ Woodbury + 对角化</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 对角 → <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>O</mi><mo>(</mo><mi>n</mi><mo>)</mo></math></td><td>式 (13)–(16)</td><td class="ok">✓ 同构</td></tr>
+    <tr><td>⑦ 先验 prox</td><td>HST 去噪器实现</td><td>式 (17)</td><td class="ok">✓ 同构</td></tr>
+    <tr><td><b>搬到 DCCHI</b></td><td>——</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><mo>=</mo><mo>[</mo><msub><mi>Φ</mi><mi>c</mi></msub><mo>;</mo><msub><mi>Φ</mi><mi>p</mi></msub><mo>]</mo></math> 后 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 非对角，<b>步骤 ⑥ 断裂</b></td><td class="dev">✗ 断裂点</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 4B 总体架构 ======================= -->
+<section id="s5">
+  <h2>4B · 总体架构（IV-B. Overall Architecture）</h2>
+  <figure>
+    <img src="images/fig-3.png" alt="原文 Fig. 3：ADRNN 框架图" style="max-width:100%">
+    <figcaption>原文 Fig. 3（论文原图，图内英文标注保持不动）：ADRNN 框架图——每个 stage 依次求解 CASSI 数据子问题（输入 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>y</mi><mi>c</mi></msub></math> 与上一级 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>x</mi><mi>p</mi><mi>k</mi></msubsup></math>）、PAN 数据子问题（输入 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>p</mi></msub></math> 与上一级 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>x</mi><mi>c</mi><mi>k</mi></msubsup></math>），再把两路结果 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>x</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>,</mo><msubsup><mi>x</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup></math> 送入联合先验子问题 XST 得到 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math>；末级输出 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub></math>。注意图中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><mo>,</mo><msub><mi>Φ</mi><mi>p</mi></msub></math> 在 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi><mo>=</mo><mn>1</mn></math> 时接入、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi><mo>≠</mo><mn>1</mn></math> 时复用——体现跨 stage 参数共享。</figcaption>
+  </figure>
+  <div class="card">
+    <p><b>嵌套优化的观点。</b>ADRNN 把重建组织成一个嵌套优化：<b>外层</b>在「CASSI 子问题 ↔ PAN 子问题」之间交替，两个子问题共享一个联合先验；<b>内层</b>是各子问题自己的 HQS 迭代。为把嵌套结构压平成可展开的流水线，作者把内层迭代数设为 1，于是每个 stage 只做三件事：<b>CASSI 数据子问题 → PAN 数据子问题 → 联合先验子问题</b>。展开成 DUN 后再让各 stage 共享参数，DUN 即退化为 RNN——这就是 ADRNN（Alternating Direction RNN）名字的由来。联合先验子问题由 XST 求解（4D 节）。</p>
+  </div>
+  <details class="note fold" data-fold="adu-09"><summary><span class="fold-lead"><b>直觉：</b>既然联立求解被非对角性卡死，就改用「分治 + 协调」：每个相机各自解自己的正规方程（对角、可闭式），再用一个共享变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>（联合先验的输出）在两个解之间来回传递信息。</span></summary><div class="fold-body">
+    <b>直觉：</b>既然联立求解被非对角性卡死，就改用「分治 + 协调」：每个相机各自解自己的正规方程（对角、可闭式），再用一个共享变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>（联合先验的输出）在两个解之间来回传递信息。这与共识优化（consensus optimization）的精神一致，但工程实现完全是 DAUHST 式 HQS 展开。
+  </div></details>
+</section>
+
+<!-- ======================= 4C ADRNN ======================= -->
+<section id="s6">
+  <h2>4C · ADRNN 推导（IV-C. Alternating Direction Recurrent Neural Network）</h2>
+  <p>前作表明 DUN 可视为 RNN；本文把展开后的网络跨 stage 共享参数，得到 ADRNN。整体上 <b>ADRNN 是一个嵌套 HQS 优化算法</b>，推导链如下。</p>
+
+  <h3>第 1 步：双测量 MAP（外层目标）</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>^</mo></mover><mo>=</mo><munder><mo>arg</mo><mi>x</mi></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>.</mo>
+    </math>
+    <div class="formula-label">(18)</div>
+  </div>
+  <details class="note fold" data-fold="adu-10"><summary><span class="fold-lead"><b>与 DAUHST 对照：</b>把 DAUF 的单数据项换成两个数据项之和——变化仅止于此，但正是这一项之和导致联立正规方程的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 非对角。</span></summary><div class="fold-body">
+    <b>与 DAUHST 对照：</b>把 DAUF 的单数据项换成两个数据项之和——变化仅止于此，但正是这一项之和导致联立正规方程的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 非对角。注意式 (18) 中两条数据项共享<b>同一个</b>先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>，这是后文「联合先验」的来源。
+  </div></details>
+
+  <h3>第 2 步：拆成 f + g，引入辅助变量 z（外层 HQS）</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>^</mo></mover><mo>=</mo><munder><mo>arg</mo><mi>x</mi></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mi>c</mi></msub><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mi>p</mi></msub><mi>J</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munder><mo>arg</mo><mi>x</mi></munder><mo>min</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(19) f 收 CASSI 半，g 收 PAN 半，λ<sub>c</sub>、λ<sub>p</sub> 为平衡参数</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>^</mo></mover><mo>=</mo><munder><mo>arg</mo><mi>x</mi></munder><mo>min</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>g</mi><mo>(</mo><mi>z</mi><mo>)</mo><mspace width="0.5em"></mspace><mi>s</mi><mo>.</mo><mi>t</mi><mo>.</mo><mspace width="0.5em"></mspace><mi>x</mi><mo>=</mo><mi>z</mi><mo>,</mo>
+    </math>
+    <div class="formula-label">(20)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>L</mi><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo><mo>=</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>g</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+    </math>
+    <div class="formula-label">(21) 外层 HQS 二次罚（再次注意：无 −uᵀ(x−z) 对偶项，非 ADMM 增广拉格朗日）</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><munder><mo>arg</mo><mi>x</mi></munder><mo>min</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msup><mi>z</mi><mi>k</mi></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+    </math>
+    <div class="formula-label">(22a) x-子问题 → CASSI 子问题</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><munder><mo>arg</mo><mi>z</mi></munder><mo>min</mo><mi>g</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+    </math>
+    <div class="formula-label">(22b) z-子问题 → PAN 子问题</div>
+  </div>
+  <details class="note fold" data-fold="adu-11"><summary><span class="fold-lead"><b>直觉：</b>外层这一次 HQS 分裂，把「CASSI 半」与「PAN 半」分到两个变量上——这就是「交替方向」的「两个方向」。</span></summary><div class="fold-body">
+    <b>直觉：</b>外层这一次 HQS 分裂，把「CASSI 半」与「PAN 半」分到两个变量上——这就是「交替方向」的「两个方向」。罚项 <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math> 扮演信使：每个子问题在解自己数据项的同时，被拉向另一个子问题上一步的解。
+  </div></details>
+
+  <h3>第 3 步：CASSI 子问题（内层再做一次 HQS）</h3>
+  <p>把式 (22a) 中的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math> 简记为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 记为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>c</mi></msub></math>：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>x</mi><mo>^</mo></mover><mi>c</mi></msub><mo>=</mo><munder><mo>arg</mo><msub><mi>x</mi><mi>c</mi></msub></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><msub><mi>x</mi><mi>c</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mi>c</mi></msub><mi>J</mi><mo>(</mo><msub><mi>x</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>c</mi></msub><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+    </math>
+    <div class="formula-label">(23)</div>
+  </div>
+  <p>引入内层辅助变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>z</mi><mi>c</mi></msub></math>：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>x</mi><mo>^</mo></mover><mi>c</mi></msub><mo>=</mo><munder><mo>arg</mo><msub><mi>x</mi><mi>c</mi></msub></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><msub><mi>x</mi><mi>c</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mi>c</mi></msub><mi>J</mi><mo>(</mo><msub><mi>z</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>c</mi></msub><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mspace width="0.5em"></mspace><mi>s</mi><mo>.</mo><mi>t</mi><mo>.</mo><mspace width="0.5em"></mspace><msub><mi>x</mi><mi>c</mi></msub><mo>=</mo><msub><mi>z</mi><mi>c</mi></msub><mo>.</mo>
+    </math>
+    <div class="formula-label">(24)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>L</mi><mi>c</mi></msub><mo>(</mo><msub><mi>x</mi><mi>c</mi></msub><mo>,</mo><msub><mi>z</mi><mi>c</mi></msub><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><msub><mi>x</mi><mi>c</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mi>c</mi></msub><mi>J</mi><mo>(</mo><msub><mi>z</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>c</mi></msub><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><msub><mi>μ</mi><mi>c</mi></msub><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>c</mi></msub><mo>−</mo><msub><mi>z</mi><mi>c</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+    </math>
+    <div class="formula-label">(25) 内层 HQS：罚参数 μ<sub>c</sub>（仍无对偶变量项）</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>x</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><munder><mo>arg</mo><msub><mi>x</mi><mi>c</mi></msub></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><msub><mi>x</mi><mi>c</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>c</mi></msub><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><msub><mi>μ</mi><mi>c</mi></msub><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>c</mi></msub><mo>−</mo><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+    </math>
+    <div class="formula-label">(26a) CASSI 数据子问题</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>z</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><munder><mo>arg</mo><msub><mi>z</mi><mi>c</mi></msub></munder><mo>min</mo><msub><mi>λ</mi><mi>c</mi></msub><mi>J</mi><mo>(</mo><msub><mi>z</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><mfrac><msub><mi>μ</mi><mi>c</mi></msub><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>z</mi><mi>c</mi></msub><mo>−</mo><msubsup><mi>x</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+    </math>
+    <div class="formula-label">(26b) 先验子问题</div>
+  </div>
+
+  <h3>第 4 步：CASSI 数据子问题的闭式解（存在！）</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>x</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><msup><mo>(</mo><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>Φ</mi><mi>c</mi></msub><mo>+</mo><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mi>I</mi><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mi>y</mi><mo>+</mo><mi>μ</mi><mi>z</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup><mo>)</mo><mo>.</mo>
+    </math>
+    <div class="formula-label">(27) 此处 y 即 y<sub>c</sub>（原文简写）</div>
+  </div>
+  <details class="note fold" data-fold="adu-12"><summary><span class="fold-lead"><b>与 DAUHST 对照：</b>式 (27) 与 DAUF 的闭式解形状相同，只是把 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math> 换成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></math>、把 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math> 换成两个「锚点」的加权和 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mi>z</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup></math>：一个锚点来自外层（PAN 侧的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>），一个来自内层先验（<math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup></math>）。</span></summary><div class="fold-body">
+    <b>与 DAUHST 对照：</b>式 (27) 与 DAUF 的闭式解形状相同，只是把 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math> 换成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></math>、把 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math> 换成两个「锚点」的加权和 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mi>z</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup></math>：一个锚点来自外层（PAN 侧的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>），一个来自内层先验（<math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup></math>）。<b>双相机的全部影响都被收进这两个二次罚锚点里</b>，而求逆对象 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>Φ</mi><mi>c</mi></msub><mo>+</mo><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mi>I</mi></math> 只含 CASSI 自己的感知矩阵——对角性回来了。
+  </div></details>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mo>(</mo><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>Φ</mi><mi>c</mi></msub><mo>+</mo><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mi>I</mi><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>I</mi><mo>−</mo><msup><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><msup><mo>(</mo><mi>I</mi><mo>+</mo><msub><mi>Φ</mi><mi>c</mi></msub><msup><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mi>Φ</mi><mi>c</mi></msub><msup><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>.</mo>
+    </math>
+    <div class="formula-label">(28) 矩阵求逆引理</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>=</mo><mi>diag</mi><mo>{</mo><msubsup><mi>φ</mi><mn>1</mn><mi>c</mi></msubsup><mo>,</mo><mo>…</mo><mo>,</mo><msubsup><mi>φ</mi><mi>i</mi><mi>c</mi></msubsup><mo>,</mo><mo>…</mo><mo>,</mo><msubsup><mi>φ</mi><mrow><mi>H</mi><msup><mi>W</mi><mo>′</mo></msup></mrow><mi>c</mi></msubsup><mo>}</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(29) CASSI 系统中 Φ<sub>c</sub>Φ<sub>c</sub>ᵀ 为对角阵</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mo>(</mo><mi>I</mi><mo>+</mo><msub><mi>Φ</mi><mi>c</mi></msub><msup><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>=</mo><mi>diag</mi><mrow><mo>{</mo><mfrac><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><msubsup><mi>φ</mi><mn>1</mn><mi>c</mi></msubsup></mrow></mfrac><mo>,</mo><mo>…</mo><mo>,</mo><mfrac><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><msubsup><mi>φ</mi><mrow><mi>H</mi><msup><mi>W</mi><mo>′</mo></msup></mrow><mi>c</mi></msubsup></mrow></mfrac><mo>}</mo></mrow><mo>=</mo><mfrac><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>,</mo>
+    </math>
+    <div class="formula-label">(30)</div>
+  </div>
+  <p>把式 (28)(29)(30) 代入式 (27)：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>x</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow></mfrac><mi>z</mi><mo>+</mo><mfrac><msub><mi>μ</mi><mi>c</mi></msub><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow></mfrac><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup><mo>+</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow></mfrac><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mrow><mo>(</mo><mfrac><mrow><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>z</mi></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow><mo>+</mo><mfrac><msub><mi>μ</mi><mi>c</mi></msub><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow></mfrac><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mrow><mo>(</mo><mfrac><mrow><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><msub><mi>z</mi><mi>c</mi></msub></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow><mo>.</mo>
+    </math>
+    <div class="formula-label">(31) 式 (16) 的「双锚点」推广</div>
+  </div>
+  <details class="note fold" data-fold="adu-13"><summary><span class="fold-lead"><b>直觉：</b>式 (31) = 式 (16) 做两遍再加权平均：一遍以 PAN 侧传来的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 为基底（权重 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mo>/</mo><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo></math>），一遍以内层先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup></math> 为基底（权重 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mi>c</mi></msub><mo>/</mo><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo></math>），各自叠加一个「残差回投 + 对角逐元素除」修正项。</span></summary><div class="fold-body">
+    <b>直觉：</b>式 (31) = 式 (16) 做两遍再加权平均：一遍以 PAN 侧传来的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 为基底（权重 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mo>/</mo><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo></math>），一遍以内层先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>z</mi><mi>c</mi><mi>k</mi></msubsup></math> 为基底（权重 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mi>c</mi></msub><mo>/</mo><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo></math>），各自叠加一个「残差回投 + 对角逐元素除」修正项。计算仍然只有移位掩膜与逐元素乘除。
+  </div></details>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>z</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><msub><mi>prox</mi><mi>J</mi></msub><mo>(</mo><msubsup><mi>x</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>)</mo><mo>.</mo>
+    </math>
+    <div class="formula-label">(32)</div>
+  </div>
+
+  <h3>第 5 步：PAN 子问题（完全对称的推导）</h3>
+  <p>把式 (22b) 中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 简记为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 记为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>p</mi></msub></math>：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>x</mi><mo>^</mo></mover><mi>p</mi></msub><mo>=</mo><munder><mo>arg</mo><msub><mi>x</mi><mi>p</mi></msub></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><msub><mi>x</mi><mi>p</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mi>p</mi></msub><mi>J</mi><mo>(</mo><msub><mi>x</mi><mi>p</mi></msub><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+    </math>
+    <div class="formula-label">(33)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>x</mi><mo>^</mo></mover><mi>p</mi></msub><mo>=</mo><munder><mo>arg</mo><msub><mi>x</mi><mi>p</mi></msub></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><msub><mi>x</mi><mi>p</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mi>p</mi></msub><mi>J</mi><mo>(</mo><msub><mi>z</mi><mi>p</mi></msub><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mspace width="0.5em"></mspace><mi>s</mi><mo>.</mo><mi>t</mi><mo>.</mo><mspace width="0.5em"></mspace><msub><mi>x</mi><mi>p</mi></msub><mo>=</mo><msub><mi>z</mi><mi>p</mi></msub><mo>.</mo>
+    </math>
+    <div class="formula-label">(34) 引入内层辅助变量 z<sub>p</sub></div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>x</mi><mo>^</mo></mover><mi>p</mi></msub><mo>=</mo><munder><mo>arg</mo><msub><mi>x</mi><mi>p</mi></msub></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><msub><mi>x</mi><mi>p</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>λ</mi><mi>p</mi></msub><mi>J</mi><mo>(</mo><msub><mi>z</mi><mi>p</mi></msub><mo>)</mo><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><msub><mi>μ</mi><mi>p</mi></msub><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><msub><mi>z</mi><mi>p</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+    </math>
+    <div class="formula-label">(35) 内层 HQS，罚参数 μ<sub>p</sub></div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>x</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><munder><mo>arg</mo><msub><mi>x</mi><mi>p</mi></msub></munder><mo>min</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><msub><mi>x</mi><mi>p</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><mi>μ</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mfrac><msub><mi>μ</mi><mi>p</mi></msub><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>p</mi></msub><mo>−</mo><msubsup><mi>z</mi><mi>p</mi><mi>k</mi></msubsup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+    </math>
+    <div class="formula-label">(36a) PAN 数据子问题</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>z</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><munder><mo>arg</mo><msub><mi>z</mi><mi>p</mi></msub></munder><mo>min</mo><msub><mi>λ</mi><mi>p</mi></msub><mi>J</mi><mo>(</mo><msub><mi>z</mi><mi>p</mi></msub><mo>)</mo><mo>+</mo><mfrac><msub><mi>μ</mi><mi>p</mi></msub><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>z</mi><mi>p</mi></msub><mo>−</mo><msubsup><mi>x</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+    </math>
+    <div class="formula-label">(36b) 先验子问题</div>
+  </div>
+  <p>式 (36a) 同样有闭式解（经同一套 Woodbury + 对角化）：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>x</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub></mrow></mfrac><mi>x</mi><mo>+</mo><mfrac><msub><mi>μ</mi><mi>p</mi></msub><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub></mrow></mfrac><msubsup><mi>z</mi><mi>p</mi><mi>k</mi></msubsup><mo>+</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub></mrow></mfrac><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mrow><mo>(</mo><mfrac><mrow><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><mi>x</mi></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow><mo>+</mo><mfrac><msub><mi>μ</mi><mi>p</mi></msub><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub></mrow></mfrac><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mrow><mo>(</mo><mfrac><mrow><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>z</mi><mi>p</mi><mi>k</mi></msubsup></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow><mo>.</mo>
+    </math>
+    <div class="formula-label">(37)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>z</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><msub><mi>prox</mi><mi>J</mi></msub><mo>(</mo><msubsup><mi>x</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>)</mo><mo>.</mo>
+    </math>
+    <div class="formula-label">(38)</div>
+  </div>
+
+  <h3>第 6 步：压平嵌套 —— ADRNN 的最终更新式</h3>
+  <p>为简洁，令两个子问题的内层迭代数均为 1，并取 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mi>c</mi></msub><mo>=</mo><msub><mi>μ</mi><mi>p</mi></msub></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>λ</mi><mi>c</mi></msub><mo>=</mo><msub><mi>λ</mi><mi>p</mi></msub><mo>=</mo><mn>1</mn></math>。由式 (18) 可见 CASSI 与 PAN 子问题共享一个联合先验；前作已证明近端算子可用 DNN 实现，故用 XST 求解联合先验。最终 ADRNN 每级更新为：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>x</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow></mfrac><msubsup><mi>x</mi><mi>p</mi><mi>k</mi></msubsup><mo>+</mo><mfrac><msub><mi>μ</mi><mi>c</mi></msub><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow></mfrac><msup><mi>z</mi><mi>k</mi></msup><mo>+</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow></mfrac><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mrow><mo>(</mo><mfrac><mrow><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>x</mi><mi>p</mi><mi>k</mi></msubsup></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow><mo>+</mo><mfrac><msub><mi>μ</mi><mi>c</mi></msub><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub></mrow></mfrac><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mrow><mo>(</mo><mfrac><mrow><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><msup><mi>z</mi><mi>k</mi></msup></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>c</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow>
+    </math>
+    <div class="formula-label">(39a) CASSI 数据子问题</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msubsup><mi>x</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub></mrow></mfrac><msubsup><mi>x</mi><mi>c</mi><mi>k</mi></msubsup><mo>+</mo><mfrac><msub><mi>μ</mi><mi>p</mi></msub><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub></mrow></mfrac><msup><mi>z</mi><mi>k</mi></msup><mo>+</mo><mfrac><mi>μ</mi><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub></mrow></mfrac><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mrow><mo>(</mo><mfrac><mrow><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>x</mi><mi>c</mi><mi>k</mi></msubsup></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow><mo>+</mo><mfrac><msub><mi>μ</mi><mi>p</mi></msub><mrow><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub></mrow></mfrac><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mrow><mo>(</mo><mfrac><mrow><msub><mi>y</mi><mi>p</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>p</mi></msub><msup><mi>z</mi><mi>k</mi></msup></mrow><mrow><mo>(</mo><mi>μ</mi><mo>+</mo><msub><mi>μ</mi><mi>p</mi></msub><mo>)</mo><mo>+</mo><msup><mi>diag</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>(</mo><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup><mo>)</mo></mrow></mfrac><mo>)</mo></mrow>
+    </math>
+    <div class="formula-label">(39b) PAN 数据子问题</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><mi>C</mi><mi>r</mi><mi>o</mi><mi>s</mi><mi>s</mi><mi>S</mi><mi>p</mi><mi>e</mi><mi>c</mi><mi>t</mi><mi>r</mi><mi>a</mi><mi>l</mi><mi>T</mi><mi>r</mi><mi>a</mi><mi>n</mi><mi>s</mi><mi>f</mi><mi>o</mi><mi>r</mi><mi>m</mi><mi>e</mi><mi>r</mi><mo>(</mo><msubsup><mi>x</mi><mi>c</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>,</mo><msubsup><mi>x</mi><mi>p</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>)</mo>
+    </math>
+    <div class="formula-label">(39c) 联合先验子问题（XST，双输入！）</div>
+  </div>
+  <details class="note fold" data-fold="adu-14"><summary><span class="fold-lead"><b>读式要领（与 DAUHST 逐步对照）：</b>DAUHST 每级是「<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 闭式更新 → HST 去噪得 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>」两步；本文每级是三步：<b>(39a)</b> CASSI 侧闭式更新，锚点是「另一方向」的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>x</mi><mi>p</mi><mi>k</mi></msubsup></math> 与共享先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math>；<b>(39b)</b> PAN 侧闭式更新，锚点是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>x</mi><mi>c</mi><mi>k</mi></msubsup></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math>；<b>(39c)</b> 双输入 XST 充当联合 prox，输出新的共享 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math>。</span></summary><div class="fold-body">
+    <b>读式要领（与 DAUHST 逐步对照）：</b>DAUHST 每级是「<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 闭式更新 → HST 去噪得 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>」两步；本文每级是三步：<b>(39a)</b> CASSI 侧闭式更新，锚点是「另一方向」的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>x</mi><mi>p</mi><mi>k</mi></msubsup></math> 与共享先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math>；<b>(39b)</b> PAN 侧闭式更新，锚点是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>x</mi><mi>c</mi><mi>k</mi></msubsup></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math>；<b>(39c)</b> 双输入 XST 充当联合 prox，输出新的共享 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math>。内层的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>z</mi><mi>c</mi></msub><mo>,</mo><msub><mi>z</mi><mi>p</mi></msub></math> 因「内层迭代=1 + 联合先验共享」被合并成了单一的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>——这就是嵌套 HQS 压平后的形态。
+  </div></details>
+
+  <h3>Algorithm 1（伪代码）</h3>
+  <pre>
+<b>初始化：</b>
+  (1) 设定感知矩阵 Φc、Φp；μ &gt; 0；μc = μp &gt; 0；λc = λp &gt; 0；k = 1
+  (2) 设定测量 yc、yp
+  (3) 初始化 x_c¹ = x_p¹ = Φcᵀ yc
+<b>While</b> k ≤ K <b>do</b>
+  (1) 按式 (39a) 计算 x_c^{k+1}   ← CASSI 数据子问题（闭式）
+  (2) 按式 (39b) 计算 x_p^{k+1}   ← PAN 数据子问题（闭式）
+  (3) 计算 z^{k+1} = CrossSpectralTransformer(x_c^{k+1}, x_p^{k+1})   ← 联合先验（XST）
+  (4) k = k + 1
+<b>End while</b>
+<b>输出：</b>z^k
+  </pre>
+  <details class="note fold" data-fold="adu-15"><summary><span class="fold-lead"><b>细节：</b>两路都初始化为 CASSI 回投影 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>y</mi><mi>c</mi></msub></math>（PAN 图像没有直接用于初始化，它的信息从第 1 级的式 (39b) 开始注入）。</span></summary><div class="fold-body">
+    <b>细节：</b>两路都初始化为 CASSI 回投影 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup><msub><mi>y</mi><mi>c</mi></msub></math>（PAN 图像没有直接用于初始化，它的信息从第 1 级的式 (39b) 开始注入）。实验中 stage 数 K = 9（记作 9stg）。
+  </div></details>
+
+  <h3>嵌套 HQS 与 DAUHST（DAUF）的总对照</h3>
+  <table>
+    <tr><th>环节</th><th>DAUHST / DAUF</th><th>本文 ADRNN</th><th>差异来源</th></tr>
+    <tr><td>测量方程</td><td>单条 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><mi>Φ</mi><mi>x</mi><mo>+</mo><mi>n</mi></math></td><td>双条 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>c</mi></msub><mo>=</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>p</mi></msub><mo>=</mo><msub><mi>Φ</mi><mi>p</mi></msub><mi>x</mi></math>（式 18）</td><td>双相机</td></tr>
+    <tr><td>分裂层数</td><td>一层 HQS（x / z）</td><td><b>嵌套两层</b>：外层 x(CASSI) / z(PAN)（式 20–22），内层各自 xc/zc、xp/zp（式 24–26、34–36）</td><td>两个数据项需要各自闭式化</td></tr>
+    <tr><td>罚函数形态</td><td>HQS 二次罚，无对偶变量</td><td>同为 HQS 二次罚（式 21、25、35），<b>始终无 −uᵀ(·) 项</b>——「交替方向」指子问题间交替，非 ADMM</td><td>无差异（同构）</td></tr>
+    <tr><td>闭式解</td><td>存在，式 (16) 形态</td><td>存在且为两个：式 (31)（CASSI）、式 (37)（PAN），均为式 (16) 的双锚点推广</td><td>每台相机各解各的</td></tr>
+    <tr><td>高效化</td><td>Woodbury + ΦΦᵀ 对角，O(n)</td><td>Woodbury + ΦcΦcᵀ、ΦpΦpᵀ 各自对角，O(2n)</td><td>解耦后恢复对角</td></tr>
+    <tr><td>先验 prox</td><td>单输入 HST 去噪器</td><td><b>双输入</b> XST：CrossSpectralTransformer(xc, xp)（式 39c）</td><td>PAN 注入先验层</td></tr>
+    <tr><td>参数共享</td><td>stage 间共享（RNN 化）</td><td>同样跨 stage 共享 → ADRNN；内层迭代数固定为 1</td><td>无差异（同构）</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 4D XST ======================= -->
+<section id="s7">
+  <h2>4D · 跨光谱 Transformer（IV-D. Cross Spectral Transformer, XST）</h2>
+
+  <figure>
+  <div class="xst-map" id="xstMap">
+    <div class="xst-head">
+      <b>交互式解析：原文 Fig. 4（XST）</b>
+      <span class="hint">点击图中模块弹出解释；(b)–(e) 子网络按原文排在图下方</span>
+      <button type="button" class="xlnk" data-k="samp">↓↑ 3 次下 / 上采样</button>
+      <button type="button" class="xlnk" data-k="shape">全流程形状变化</button>
+    </div>
+    <div class="xst-canvas">
+      <svg class="xst-svg" viewBox="0 0 1000 520" role="group" aria-label="XST 双分支 U 形结构交互图（按原文 Fig. 4(a) 排版）">
+        <defs>
+          <marker id="xstAh" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#7d8798"></path></marker>
+        </defs>
+
+        <!-- 外层残差：输入绕行整网，送入右侧 ⊕ -->
+        <g class="xn" data-k="resid" tabindex="0" role="button" aria-label="残差直连：输入加到输出">
+          <path class="xlink" d="M58 165 V16 H900 V161"></path>
+          <path class="xlink" d="M58 345 V492 H900 V349"></path>
+          <path d="M58 165 V16 H900 V161" fill="none" stroke="transparent" stroke-width="10"></path>
+          <path d="M58 345 V492 H900 V349" fill="none" stroke="transparent" stroke-width="10"></path>
+        </g>
+
+        <!-- 顶部两条跳连：C 拼接 + Conv 1×1 -->
+        <path class="xlink" d="M240 165 V34 H426" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="skip" tabindex="0" role="button" aria-label="跳连拼接 C">
+          <circle cx="438" cy="34" r="11" fill="#fff"></circle>
+          <text x="438" y="34" dy="3.5" style="font-size:11px">C</text>
+        </g>
+        <path class="xlink" d="M449 34 H460" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="skip" tabindex="0" role="button" aria-label="跳连后 Conv 1×1 通道减半">
+          <rect x="460" y="23" width="56" height="22" rx="4" fill="#dce8f7"></rect>
+          <text x="488" y="37" dy="3" style="font-size:9px">Conv 1×1</text>
+        </g>
+        <path class="xlink" d="M516 34 H710 V113" marker-end="url(#xstAh)"></path>
+
+        <path class="xlink" d="M376 165 V74 H478" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="skip" tabindex="0" role="button" aria-label="跳连拼接 C">
+          <circle cx="490" cy="74" r="11" fill="#fff"></circle>
+          <text x="490" y="74" dy="3.5" style="font-size:11px">C</text>
+        </g>
+        <path class="xlink" d="M501 74 H512" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="skip" tabindex="0" role="button" aria-label="跳连后 Conv 1×1 通道减半">
+          <rect x="512" y="63" width="56" height="22" rx="4" fill="#dce8f7"></rect>
+          <text x="540" y="77" dy="3" style="font-size:9px">Conv 1×1</text>
+        </g>
+        <path class="xlink" d="M568 74 H576 V117" marker-end="url(#xstAh)"></path>
+
+        <!-- 底部两条跳连（与顶部镜像） -->
+        <path class="xlink" d="M240 345 V476 H426" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="skip" tabindex="0" role="button" aria-label="跳连拼接 C">
+          <circle cx="438" cy="476" r="11" fill="#fff"></circle>
+          <text x="438" y="476" dy="3.5" style="font-size:11px">C</text>
+        </g>
+        <path class="xlink" d="M449 476 H460" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="skip" tabindex="0" role="button" aria-label="跳连后 Conv 1×1 通道减半">
+          <rect x="460" y="465" width="56" height="22" rx="4" fill="#dce8f7"></rect>
+          <text x="488" y="479" dy="3" style="font-size:9px">Conv 1×1</text>
+        </g>
+        <path class="xlink" d="M516 476 H710 V397" marker-end="url(#xstAh)"></path>
+
+        <path class="xlink" d="M376 345 V436 H478" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="skip" tabindex="0" role="button" aria-label="跳连拼接 C">
+          <circle cx="490" cy="436" r="11" fill="#fff"></circle>
+          <text x="490" y="436" dy="3.5" style="font-size:11px">C</text>
+        </g>
+        <path class="xlink" d="M501 436 H512" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="skip" tabindex="0" role="button" aria-label="跳连后 Conv 1×1 通道减半">
+          <rect x="512" y="425" width="56" height="22" rx="4" fill="#dce8f7"></rect>
+          <text x="540" y="439" dy="3" style="font-size:9px">Conv 1×1</text>
+        </g>
+        <path class="xlink" d="M568 436 H576 V393" marker-end="url(#xstAh)"></path>
+
+        <!-- 主干横线：CASSI 支路 -->
+        <path class="xlink" d="M50 165 H72" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M108 165 H112"></path>
+        <path class="xlink" d="M142 165 H146" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M184 165 H194" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M232 165 H282" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M320 165 H330" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M368 165 H418" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M456 165 H466" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M504 165 H554" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M592 165 H602" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M640 165 H690" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M728 165 H738" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M776 165 H784" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M816 165 H820" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M856 165 H900 V241" marker-end="url(#xstAh)"></path>
+
+        <!-- 主干横线：PAN 支路 -->
+        <path class="xlink" d="M50 345 H72" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M108 345 H112"></path>
+        <path class="xlink" d="M142 345 H146" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M184 345 H194" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M232 345 H282" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M320 345 H330" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M368 345 H418" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M456 345 H466" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M504 345 H554" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M592 345 H602" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M640 345 H690" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M728 345 H738" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M776 345 H784" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M816 345 H820" marker-end="url(#xstAh)"></path>
+        <path class="xlink" d="M856 345 H900 V269" marker-end="url(#xstAh)"></path>
+
+        <!-- 支路交叉：S 输出斜穿到对方 X-GQAB 的 Query -->
+        <g class="xn" data-k="cross" tabindex="0" role="button" aria-label="支路交叉：S 输出作为对方 X-GQAB 的 Query">
+          <path class="xlink" d="M184 165 L194 345" marker-end="url(#xstAh)"></path>
+          <path class="xlink" d="M184 345 L194 165" marker-end="url(#xstAh)"></path>
+          <path d="M184 165 L194 345" fill="none" stroke="transparent" stroke-width="9"></path>
+          <path d="M184 345 L194 165" fill="none" stroke="transparent" stroke-width="9"></path>
+        </g>
+        <g class="xn" data-k="cross" tabindex="0" role="button" aria-label="支路交叉：S 输出作为对方 X-GQAB 的 Query">
+          <path class="xlink" d="M320 165 L330 345" marker-end="url(#xstAh)"></path>
+          <path class="xlink" d="M320 345 L330 165" marker-end="url(#xstAh)"></path>
+          <path d="M320 165 L330 345" fill="none" stroke="transparent" stroke-width="9"></path>
+          <path d="M320 345 L330 165" fill="none" stroke="transparent" stroke-width="9"></path>
+        </g>
+        <g class="xn" data-k="cross" tabindex="0" role="button" aria-label="支路交叉：S 输出作为对方 X-GQAB 的 Query">
+          <path class="xlink" d="M456 165 L466 345" marker-end="url(#xstAh)"></path>
+          <path class="xlink" d="M456 345 L466 165" marker-end="url(#xstAh)"></path>
+          <path d="M456 165 L466 345" fill="none" stroke="transparent" stroke-width="9"></path>
+          <path d="M456 345 L466 165" fill="none" stroke="transparent" stroke-width="9"></path>
+        </g>
+        <g class="xn" data-k="cross" tabindex="0" role="button" aria-label="支路交叉：S 输出作为对方 X-GQAB 的 Query">
+          <path class="xlink" d="M592 165 L602 345" marker-end="url(#xstAh)"></path>
+          <path class="xlink" d="M592 345 L602 165" marker-end="url(#xstAh)"></path>
+          <path d="M592 165 L602 345" fill="none" stroke="transparent" stroke-width="9"></path>
+          <path d="M592 345 L602 165" fill="none" stroke="transparent" stroke-width="9"></path>
+        </g>
+        <g class="xn" data-k="cross" tabindex="0" role="button" aria-label="支路交叉：S 输出作为对方 X-GQAB 的 Query">
+          <path class="xlink" d="M728 165 L738 345" marker-end="url(#xstAh)"></path>
+          <path class="xlink" d="M728 345 L738 165" marker-end="url(#xstAh)"></path>
+          <path d="M728 165 L738 345" fill="none" stroke="transparent" stroke-width="9"></path>
+          <path d="M728 345 L738 165" fill="none" stroke="transparent" stroke-width="9"></path>
+        </g>
+
+        <!-- 标注：支路名、block 级号、输入维度 -->
+        <g style="pointer-events:none">
+          <text x="12" y="165" transform="rotate(-90 12 165)" style="font-size:9px; fill:#8a94a6; text-anchor:middle; letter-spacing:1.5px">CASSI 支路</text>
+          <text x="12" y="345" transform="rotate(-90 12 345)" style="font-size:9px; fill:#8a94a6; text-anchor:middle; letter-spacing:1.5px">PAN 支路</text>
+          <g style="font-size:8.5px; fill:#aeb7c6; text-anchor:middle">
+            <text x="166" y="104">L1</text><text x="302" y="110">L2</text><text x="438" y="115">L3</text><text x="574" y="110">L4</text><text x="710" y="106">L5</text>
+            <text x="166" y="410">L1</text><text x="302" y="414">L2</text><text x="438" y="418">L3</text><text x="574" y="414">L4</text><text x="710" y="410">L5</text>
+          </g>
+          <text class="xshape" x="35" y="118">H×W×28</text>
+          <text class="xshape" x="35" y="394">H×W×1</text>
+          <text class="xshape" x="956" y="304">H×W×28</text>
+        </g>
+
+        <!-- 输入立方体 -->
+        <g class="xn" data-k="xc" tabindex="0" role="button" aria-label="CASSI 输入 X_C">
+          <rect x="20" y="150" width="30" height="30" rx="2" fill="#dbe5f7"></rect>
+          <rect x="26" y="144" width="30" height="30" rx="2" fill="#e6eefc"></rect>
+          <rect x="32" y="138" width="30" height="30" rx="2" fill="#eef3ff"></rect>
+        </g>
+        <text class="xlab" x="35" y="132">X_C</text>
+        <g class="xn" data-k="xp" tabindex="0" role="button" aria-label="PAN 输入 X_P">
+          <rect x="20" y="330" width="30" height="30" rx="2" fill="#dbe5f7"></rect>
+          <rect x="26" y="324" width="30" height="30" rx="2" fill="#e6eefc"></rect>
+          <rect x="32" y="318" width="30" height="30" rx="2" fill="#eef3ff"></rect>
+        </g>
+        <text class="xlab" x="35" y="382">X_P</text>
+
+        <!-- 浅层 Conv 3×3 -->
+        <g class="xn cv" data-k="stem" tabindex="0" role="button" aria-label="Conv 3×3 提浅层特征">
+          <rect x="74" y="115" width="34" height="100" rx="6"></rect>
+          <text x="91" y="165" dy="3" transform="rotate(-90 91 165)" style="font-size:9.5px">Conv 3×3</text>
+        </g>
+        <g class="xn cv" data-k="stem" tabindex="0" role="button" aria-label="Conv 3×3 提浅层特征">
+          <rect x="74" y="295" width="34" height="100" rx="6"></rect>
+          <text x="91" y="345" dy="3" transform="rotate(-90 91 345)" style="font-size:9.5px">Conv 3×3</text>
+        </g>
+        <g class="xn" data-k="stem" tabindex="0" role="button" aria-label="浅层特征 X_C^s">
+          <rect x="112" y="154" width="22" height="22" rx="2" fill="#e6eefc"></rect>
+          <rect x="116" y="150" width="22" height="22" rx="2" fill="#eef3ff"></rect>
+          <rect x="120" y="146" width="22" height="22" rx="2" fill="#f4f8ff"></rect>
+        </g>
+        <text class="xshape" x="128" y="142">X_C^s</text>
+        <g class="xn" data-k="stem" tabindex="0" role="button" aria-label="浅层特征 X_P^s">
+          <rect x="112" y="334" width="22" height="22" rx="2" fill="#e6eefc"></rect>
+          <rect x="116" y="330" width="22" height="22" rx="2" fill="#eef3ff"></rect>
+          <rect x="120" y="326" width="22" height="22" rx="2" fill="#f4f8ff"></rect>
+        </g>
+        <text class="xshape" x="128" y="322">X_P^s</text>
+
+        <!-- S-GQAB / X-GQAB：CASSI 支路 -->
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="148" y="113" width="36" height="104" rx="5"></rect><text x="166" y="165" dy="3" transform="rotate(-90 166 165)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="196" y="113" width="36" height="104" rx="5"></rect><text x="214" y="165" dy="3" transform="rotate(-90 214 165)">X-GQAB</text></g>
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="284" y="119" width="36" height="92" rx="5"></rect><text x="302" y="165" dy="3" transform="rotate(-90 302 165)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="332" y="119" width="36" height="92" rx="5"></rect><text x="350" y="165" dy="3" transform="rotate(-90 350 165)">X-GQAB</text></g>
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="420" y="124" width="36" height="82" rx="5"></rect><text x="438" y="165" dy="3" transform="rotate(-90 438 165)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="468" y="124" width="36" height="82" rx="5"></rect><text x="486" y="165" dy="3" transform="rotate(-90 486 165)">X-GQAB</text></g>
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="556" y="119" width="36" height="92" rx="5"></rect><text x="574" y="165" dy="3" transform="rotate(-90 574 165)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="604" y="119" width="36" height="92" rx="5"></rect><text x="622" y="165" dy="3" transform="rotate(-90 622 165)">X-GQAB</text></g>
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="692" y="115" width="36" height="100" rx="5"></rect><text x="710" y="165" dy="3" transform="rotate(-90 710 165)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="740" y="115" width="36" height="100" rx="5"></rect><text x="758" y="165" dy="3" transform="rotate(-90 758 165)">X-GQAB</text></g>
+
+        <!-- S-GQAB / X-GQAB：PAN 支路 -->
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="148" y="293" width="36" height="104" rx="5"></rect><text x="166" y="345" dy="3" transform="rotate(-90 166 345)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="196" y="293" width="36" height="104" rx="5"></rect><text x="214" y="345" dy="3" transform="rotate(-90 214 345)">X-GQAB</text></g>
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="284" y="299" width="36" height="92" rx="5"></rect><text x="302" y="345" dy="3" transform="rotate(-90 302 345)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="332" y="299" width="36" height="92" rx="5"></rect><text x="350" y="345" dy="3" transform="rotate(-90 350 345)">X-GQAB</text></g>
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="420" y="304" width="36" height="82" rx="5"></rect><text x="438" y="345" dy="3" transform="rotate(-90 438 345)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="468" y="304" width="36" height="82" rx="5"></rect><text x="486" y="345" dy="3" transform="rotate(-90 486 345)">X-GQAB</text></g>
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="556" y="299" width="36" height="92" rx="5"></rect><text x="574" y="345" dy="3" transform="rotate(-90 574 345)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="604" y="299" width="36" height="92" rx="5"></rect><text x="622" y="345" dy="3" transform="rotate(-90 622 345)">X-GQAB</text></g>
+        <g class="xn s" data-k="sgqab" tabindex="0" role="button" aria-label="S-GQAB"><rect x="692" y="295" width="36" height="100" rx="5"></rect><text x="710" y="345" dy="3" transform="rotate(-90 710 345)">S-GQAB</text></g>
+        <g class="xn x" data-k="xgqab" tabindex="0" role="button" aria-label="X-GQAB"><rect x="740" y="295" width="36" height="100" rx="5"></rect><text x="758" y="345" dy="3" transform="rotate(-90 758 345)">X-GQAB</text></g>
+
+        <!-- 深层小立方体 X_C^d / X_P^d -->
+        <g class="xn" data-k="tail" tabindex="0" role="button" aria-label="深层特征 X_C^d">
+          <rect x="786" y="154" width="22" height="22" rx="2" fill="#e6eefc"></rect>
+          <rect x="790" y="150" width="22" height="22" rx="2" fill="#eef3ff"></rect>
+          <rect x="794" y="146" width="22" height="22" rx="2" fill="#f4f8ff"></rect>
+        </g>
+        <text class="xshape" x="802" y="142">X_C^d</text>
+        <g class="xn" data-k="tail" tabindex="0" role="button" aria-label="深层特征 X_P^d">
+          <rect x="786" y="334" width="22" height="22" rx="2" fill="#e6eefc"></rect>
+          <rect x="790" y="330" width="22" height="22" rx="2" fill="#eef3ff"></rect>
+          <rect x="794" y="326" width="22" height="22" rx="2" fill="#f4f8ff"></rect>
+        </g>
+        <text class="xshape" x="802" y="322">X_P^d</text>
+
+        <!-- 末端 Conv 3×3 生成残差 -->
+        <g class="xn cv" data-k="tail" tabindex="0" role="button" aria-label="末端 Conv 3×3 生成残差">
+          <rect x="822" y="115" width="34" height="100" rx="6"></rect>
+          <text x="839" y="165" dy="3" transform="rotate(-90 839 165)" style="font-size:9.5px">Conv 3×3</text>
+        </g>
+        <g class="xn cv" data-k="tail" tabindex="0" role="button" aria-label="末端 Conv 3×3 生成残差">
+          <rect x="822" y="295" width="34" height="100" rx="6"></rect>
+          <text x="839" y="345" dy="3" transform="rotate(-90 839 345)" style="font-size:9.5px">Conv 3×3</text>
+        </g>
+        <text class="xlab" x="872" y="154">R_C</text>
+        <text class="xlab" x="872" y="358">R_P</text>
+
+        <!-- 融合 ⊕ 与输出 -->
+        <g class="xn" data-k="fusion" tabindex="0" role="button" aria-label="两分支残差相加">
+          <circle cx="900" cy="255" r="14" fill="#fff"></circle>
+          <text x="900" y="255" dy="4.5" style="font-size:15px">+</text>
+        </g>
+        <text class="xlt" x="910" y="196">X̂_C</text>
+        <text class="xlt" x="910" y="312">X̂_P</text>
+        <path class="xlink" d="M914 255 H928" marker-end="url(#xstAh)"></path>
+        <g class="xn" data-k="out" tabindex="0" role="button" aria-label="输出 X_Out">
+          <rect x="930" y="246" width="30" height="30" rx="2" fill="#dbe5f7"></rect>
+          <rect x="936" y="240" width="30" height="30" rx="2" fill="#e6eefc"></rect>
+          <rect x="942" y="234" width="30" height="30" rx="2" fill="#eef3ff"></rect>
+        </g>
+        <text class="xlab" x="956" y="292">X_Out</text>
+
+        <text class="xcap" x="500" y="512">(a) Cross Spectral Transformer (XST)</text>
+      </svg>
+    </div>
+      <div class="xst-subgrid">
+        <figure class="xst-panel pb">
+<svg class="xst-svg" viewBox="0 0 320 520" role="group" aria-label="S-GQAB 内部：LN → S-GQA → ⊕ → LN → GDFN → ⊕">
+      <defs>
+        <marker id="mS" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#7d8798"></path></marker>
+      </defs>
+      <rect x="14" y="10" width="292" height="492" rx="20" fill="#fbfcff" stroke="#8ab0e6" stroke-width="1.6" stroke-dasharray="7 5"></rect>
+      <text class="xcap" x="160" y="486">(b) S-GQAB</text>
+
+      <g class="xn" data-k="fin" tabindex="0" role="button" aria-label="输入 X_In">
+        <rect x="116" y="432" width="88" height="26" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="160" y="450">X_In</text>
+      </g>
+      <path class="xlink" d="M160 428 V414" marker-end="url(#mS)"></path>
+      <g class="xn" data-k="ln" tabindex="0" role="button" aria-label="LN 层归一化">
+        <rect x="85" y="376" width="150" height="38" rx="7" fill="#b9d3ef"></rect>
+        <text x="160" y="399" dy="3">LN</text>
+      </g>
+      <path class="xlink" d="M160 376 V350" marker-end="url(#mS)"></path>
+      <g class="xn s" data-k="sgqa" tabindex="0" role="button" aria-label="S-GQA 分组查询注意力">
+        <rect x="85" y="312" width="150" height="38" rx="7"></rect>
+        <text x="160" y="335" dy="3">S-GQA</text>
+      </g>
+      <path class="xlink" d="M160 312 V285" marker-end="url(#mS)"></path>
+      <g class="xn" data-k="add" tabindex="0" role="button" aria-label="残差相加 ⊕">
+        <circle cx="160" cy="272" r="13" fill="#fff"></circle>
+        <text x="160" y="272" dy="4.5" style="font-size:15px">+</text>
+      </g>
+      <path class="xlink" d="M160 259 V250"></path>
+      <g class="xn" data-k="ln" tabindex="0" role="button" aria-label="LN 层归一化">
+        <rect x="85" y="212" width="150" height="38" rx="7" fill="#b9d3ef"></rect>
+        <text x="160" y="235" dy="3">LN</text>
+      </g>
+      <path class="xlink" d="M160 212 V154" marker-end="url(#mS)"></path>
+      <g class="xn gd" data-k="gdfn" tabindex="0" role="button" aria-label="GDFN 门控前馈">
+        <rect x="85" y="114" width="150" height="38" rx="7"></rect>
+        <text x="160" y="137" dy="3">GDFN</text>
+      </g>
+      <path class="xlink" d="M160 114 V88" marker-end="url(#mS)"></path>
+      <g class="xn" data-k="add" tabindex="0" role="button" aria-label="残差相加 ⊕">
+        <circle cx="160" cy="74" r="13" fill="#fff"></circle>
+        <text x="160" y="74" dy="4.5" style="font-size:15px">+</text>
+      </g>
+      <path class="xlink" d="M160 61 V44" marker-end="url(#mS)"></path>
+      <g class="xn" data-k="fout" tabindex="0" role="button" aria-label="输出 X_Out">
+        <rect x="116" y="18" width="88" height="26" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="160" y="36">X_Out</text>
+      </g>
+
+      <path class="xlink" d="M160 420 H44 V272 H145" marker-end="url(#mS)"></path>
+      <path class="xlink" d="M160 254 H56 V74 H145" marker-end="url(#mS)"></path>
+    </svg>
+        </figure>
+        <figure class="xst-panel pc">
+<svg class="xst-svg" viewBox="0 0 400 520" role="group" aria-label="X-GQAB 内部：Q 来自对方支路 X_Query，K、V 来自本支路">
+      <defs>
+        <marker id="mX" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#7d8798"></path></marker>
+        <marker id="mXq" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#c08a4a"></path></marker>
+      </defs>
+      <rect x="54" y="10" width="332" height="492" rx="20" fill="#fffdf9" stroke="#e0a06a" stroke-width="1.6" stroke-dasharray="7 5"></rect>
+      <text class="xcap" x="220" y="486">(c) X-GQAB</text>
+
+      <g class="xn" data-k="fin" tabindex="0" role="button" aria-label="输入 X_In">
+        <rect x="176" y="432" width="88" height="26" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="220" y="450">X_In</text>
+      </g>
+      <path class="xlink" d="M220 428 V414" marker-end="url(#mX)"></path>
+      <g class="xn" data-k="ln" tabindex="0" role="button" aria-label="LN 层归一化">
+        <rect x="145" y="376" width="150" height="38" rx="7" fill="#b9d3ef"></rect>
+        <text x="220" y="399" dy="3">LN</text>
+      </g>
+      <path class="xlink" d="M220 376 V350" marker-end="url(#mX)"></path>
+      <g class="xn x" data-k="sgqa" tabindex="0" role="button" aria-label="X-GQA 交叉分组查询注意力">
+        <rect x="145" y="312" width="150" height="38" rx="7"></rect>
+        <text x="220" y="335" dy="3">X-GQA</text>
+      </g>
+      <path class="xlink" d="M220 312 V285" marker-end="url(#mX)"></path>
+      <g class="xn" data-k="add" tabindex="0" role="button" aria-label="残差相加 ⊕">
+        <circle cx="220" cy="272" r="13" fill="#fff"></circle>
+        <text x="220" y="272" dy="4.5" style="font-size:15px">+</text>
+      </g>
+      <path class="xlink" d="M220 259 V250"></path>
+      <g class="xn" data-k="ln" tabindex="0" role="button" aria-label="LN 层归一化">
+        <rect x="145" y="212" width="150" height="38" rx="7" fill="#b9d3ef"></rect>
+        <text x="220" y="235" dy="3">LN</text>
+      </g>
+      <path class="xlink" d="M220 212 V154" marker-end="url(#mX)"></path>
+      <g class="xn gd" data-k="gdfn" tabindex="0" role="button" aria-label="GDFN 门控前馈">
+        <rect x="145" y="114" width="150" height="38" rx="7"></rect>
+        <text x="220" y="137" dy="3">GDFN</text>
+      </g>
+      <path class="xlink" d="M220 114 V88" marker-end="url(#mX)"></path>
+      <g class="xn" data-k="add" tabindex="0" role="button" aria-label="残差相加 ⊕">
+        <circle cx="220" cy="74" r="13" fill="#fff"></circle>
+        <text x="220" y="74" dy="4.5" style="font-size:15px">+</text>
+      </g>
+      <path class="xlink" d="M220 61 V44" marker-end="url(#mX)"></path>
+      <g class="xn" data-k="fout" tabindex="0" role="button" aria-label="输出 X_Out">
+        <rect x="176" y="18" width="88" height="26" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="220" y="36">X_Out</text>
+      </g>
+
+      <g class="xn" data-k="fq" tabindex="0" role="button" aria-label="来自对方支路的 X_Query">
+        <rect x="6" y="314" width="86" height="24" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="10" y="331" style="text-anchor:start">X_Query</text>
+      </g>
+      <path class="xq" d="M94 326 H143" marker-end="url(#mXq)"></path>
+
+      <path class="xlink" d="M220 420 H104 V272 H205" marker-end="url(#mX)"></path>
+      <path class="xlink" d="M220 254 H116 V74 H205" marker-end="url(#mX)"></path>
+    </svg>
+        </figure>
+        <figure class="xst-panel pd">
+<svg class="xst-svg" viewBox="0 0 620 250" role="group" aria-label="GDFN 内部：双分支门控结构">
+      <defs>
+        <marker id="mG" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#7d8798"></path></marker>
+      </defs>
+      <rect x="8" y="8" width="604" height="196" rx="16" fill="#fffdf8" stroke="#e0a06a" stroke-width="1.6" stroke-dasharray="7 5"></rect>
+      <text class="xcap" x="310" y="230">(d) Gated-DConv Feedforward Network (GDFN)</text>
+
+      <g class="xn" data-k="fin" tabindex="0" role="button" aria-label="输入 X_In">
+        <rect x="12" y="98" width="52" height="24" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="18" y="114" style="text-anchor:start">X_In</text>
+      </g>
+      <path class="xlink" d="M64 110 H84"></path>
+      <path class="xlink" d="M84 50 V170"></path>
+      <path class="xlink" d="M84 50 H98" marker-end="url(#mG)"></path>
+      <path class="xlink" d="M84 170 H98" marker-end="url(#mG)"></path>
+
+      <g class="xn cv" data-k="conv11" tabindex="0" role="button" aria-label="Conv 1×1">
+        <rect x="100" y="32" width="34" height="60" rx="6"></rect>
+        <text x="117" y="62" dy="3" transform="rotate(-90 117 62)" style="font-size:9px">Conv 1×1</text>
+      </g>
+      <path class="xlink" d="M134 62 H146" marker-end="url(#mG)"></path>
+      <g class="xn cv" data-k="dconv" tabindex="0" role="button" aria-label="DConv 3×3">
+        <rect x="146" y="32" width="34" height="60" rx="6"></rect>
+        <text x="163" y="62" dy="3" transform="rotate(-90 163 62)" style="font-size:9px">DConv 3×3</text>
+      </g>
+      <path class="xlink" d="M180 62 H330 V94" marker-end="url(#mG)"></path>
+
+      <g class="xn cv" data-k="conv11" tabindex="0" role="button" aria-label="Conv 1×1">
+        <rect x="100" y="128" width="34" height="60" rx="6"></rect>
+        <text x="117" y="158" dy="3" transform="rotate(-90 117 158)" style="font-size:9px">Conv 1×1</text>
+      </g>
+      <path class="xlink" d="M134 158 H146" marker-end="url(#mG)"></path>
+      <g class="xn cv" data-k="dconv" tabindex="0" role="button" aria-label="DConv 3×3">
+        <rect x="146" y="128" width="34" height="60" rx="6"></rect>
+        <text x="163" y="158" dy="3" transform="rotate(-90 163 158)" style="font-size:9px">DConv 3×3</text>
+      </g>
+      <path class="xlink" d="M180 158 H192" marker-end="url(#mG)"></path>
+      <g class="xn pu" data-k="gelu" tabindex="0" role="button" aria-label="GELU">
+        <rect x="192" y="128" width="34" height="60" rx="6"></rect>
+        <text x="209" y="158" dy="3" transform="rotate(-90 209 158)" style="font-size:9px">GELU</text>
+      </g>
+      <path class="xlink" d="M226 158 H330 V126" marker-end="url(#mG)"></path>
+
+      <g class="xn" data-k="mul" tabindex="0" role="button" aria-label="逐元素相乘 ⊙">
+        <circle cx="330" cy="110" r="15" fill="#fff"></circle>
+        <circle cx="330" cy="110" r="5" fill="#333" stroke="none"></circle>
+      </g>
+      <path class="xlink" d="M345 110 H366" marker-end="url(#mG)"></path>
+      <g class="xn cv" data-k="conv11" tabindex="0" role="button" aria-label="Conv 1×1">
+        <rect x="366" y="80" width="34" height="60" rx="6"></rect>
+        <text x="383" y="110" dy="3" transform="rotate(-90 383 110)" style="font-size:9px">Conv 1×1</text>
+      </g>
+      <path class="xlink" d="M400 110 H430" marker-end="url(#mG)"></path>
+      <g class="xn" data-k="fout" tabindex="0" role="button" aria-label="输出 X_Out">
+        <rect x="432" y="98" width="60" height="24" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="436" y="114" style="text-anchor:start">X_Out</text>
+      </g>
+
+      <rect class="xlegend" x="470" y="14" width="134" height="64" rx="12"></rect>
+      <circle cx="492" cy="34" r="9" fill="#fff" stroke="#333"></circle>
+      <circle cx="492" cy="34" r="3.2" fill="#333" stroke="none"></circle>
+      <text class="xlt" x="507" y="30" style="font-size:8.5px">Element-wise</text>
+      <text class="xlt" x="507" y="44" style="font-size:8.5px">multiplication</text>
+    </svg>
+        </figure>
+        <figure class="xst-panel pe">
+<svg class="xst-svg" viewBox="0 0 760 380" role="group" aria-label="S/X-GQA 内部：Q、K、V 生成、Split/Repeat 与注意力">
+      <defs>
+        <marker id="mQ" viewBox="0 0 8 8" refX="7.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#7d8798"></path></marker>
+      </defs>
+      <rect x="8" y="8" width="744" height="320" rx="18" fill="#fbfcff" stroke="#5b84c4" stroke-width="1.6" stroke-dasharray="7 5"></rect>
+      <text class="xcap" x="380" y="356">(e) Spectral/Cross Grouped-Query Attention (S/X-GQA)</text>
+
+      <text class="xshape" x="30" y="40">Cross</text>
+      <g class="xn" data-k="fq" tabindex="0" role="button" aria-label="来自对方支路的 X_Query">
+        <rect x="10" y="54" width="62" height="22" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="12" y="70" style="text-anchor:start">X_Query</text>
+      </g>
+      <text class="xshape" x="12" y="88" style="text-anchor:start">H×W×C</text>
+      <path class="xq" d="M70 70 H94" marker-end="url(#mQ)"></path>
+      <g class="xn" data-k="fin" tabindex="0" role="button" aria-label="本支路输入 X_In">
+        <rect x="10" y="150" width="54" height="22" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="12" y="166" style="text-anchor:start">X_In</text>
+      </g>
+      <text class="xshape" x="12" y="184" style="text-anchor:start">H×W×C</text>
+      <path class="xlink" d="M64 160 H94" marker-end="url(#mQ)"></path>
+      <path class="xlink" d="M84 160 V70"></path>
+      <text class="xshape" x="92" y="130">Self</text>
+
+      <!-- Q 支路 -->
+      <g class="xn cv" data-k="qkvproj" tabindex="0" role="button" aria-label="Conv 1×1 生成 Q">
+        <rect x="96" y="42" width="26" height="56" rx="5"></rect>
+        <text x="109" y="70" dy="3" transform="rotate(-90 109 70)" style="font-size:8.5px">Conv 1×1</text>
+      </g>
+      <path class="xlink" d="M122 70 H128" marker-end="url(#mQ)"></path>
+      <g class="xn cv" data-k="qkvproj" tabindex="0" role="button" aria-label="DConv 3×3 生成 Q">
+        <rect x="128" y="42" width="26" height="56" rx="5"></rect>
+        <text x="141" y="70" dy="3" transform="rotate(-90 141 70)" style="font-size:8.5px">DConv 3×3</text>
+      </g>
+      <path class="xlink" d="M154 70 H164" marker-end="url(#mQ)"></path>
+      <g class="xn wt" data-k="qhead" tabindex="0" role="button" aria-label="Split 劈成两头">
+        <rect x="164" y="54" width="62" height="32" rx="5"></rect>
+        <text x="195" y="76" dy="3">Split</text>
+      </g>
+      <path class="xlink" d="M226 70 H236" marker-end="url(#mQ)"></path>
+      <g class="xn" data-k="qhead" tabindex="0" role="button" aria-label="Q₁、Q₂ 两组查询">
+        <rect x="238" y="52" width="100" height="16" fill="#9dbfe8"></rect>
+        <rect x="238" y="72" width="100" height="16" fill="#7aa6dc"></rect>
+        <text class="xshape" x="232" y="60" style="text-anchor:end">Q₁</text>
+        <text class="xshape" x="232" y="84" style="text-anchor:end">Q₂</text>
+      </g>
+      <text class="xshape" x="288" y="43">每组 H×W×C/2</text>
+      <path class="xlink" d="M338 70 H350" marker-end="url(#mQ)"></path>
+      <g class="xn wt" data-k="qhead" tabindex="0" role="button" aria-label="Reshape">
+        <rect x="350" y="42" width="30" height="56" rx="5"></rect>
+        <text x="365" y="70" dy="3" transform="rotate(-90 365 70)" style="font-size:9px">Reshape</text>
+      </g>
+      <path class="xlink" d="M380 70 H404 V143" marker-end="url(#mQ)"></path>
+
+      <!-- K 支路 -->
+      <g class="xn cv" data-k="qkvproj" tabindex="0" role="button" aria-label="Conv 1×1 生成 K">
+        <rect x="96" y="132" width="26" height="56" rx="5"></rect>
+        <text x="109" y="160" dy="3" transform="rotate(-90 109 160)" style="font-size:8.5px">Conv 1×1</text>
+      </g>
+      <path class="xlink" d="M122 160 H128" marker-end="url(#mQ)"></path>
+      <g class="xn cv" data-k="qkvproj" tabindex="0" role="button" aria-label="DConv 3×3 生成 K">
+        <rect x="128" y="132" width="26" height="56" rx="5"></rect>
+        <text x="141" y="160" dy="3" transform="rotate(-90 141 160)" style="font-size:8.5px">DConv 3×3</text>
+      </g>
+      <path class="xlink" d="M154 160 H164" marker-end="url(#mQ)"></path>
+      <g class="xn wt" data-k="kvhead" tabindex="0" role="button" aria-label="Repeat 复制一份给第二个头">
+        <rect x="164" y="144" width="62" height="32" rx="5"></rect>
+        <text x="195" y="166" dy="3">Repeat</text>
+      </g>
+      <path class="xlink" d="M226 160 H236" marker-end="url(#mQ)"></path>
+      <g class="xn" data-k="kvhead" tabindex="0" role="button" aria-label="K 只算 C/2 通道">
+        <rect x="238" y="142" width="100" height="16" fill="#f7d774"></rect>
+        <rect x="238" y="162" width="100" height="16" fill="#efc04f"></rect>
+        <text class="xshape" x="232" y="150" style="text-anchor:end">K</text>
+      </g>
+      <path class="xlink" d="M338 160 H350" marker-end="url(#mQ)"></path>
+      <g class="xn wt" data-k="kvhead" tabindex="0" role="button" aria-label="Reshape">
+        <rect x="350" y="132" width="30" height="56" rx="5"></rect>
+        <text x="365" y="160" dy="3" transform="rotate(-90 365 160)" style="font-size:9px">Reshape</text>
+      </g>
+      <path class="xlink" d="M380 160 H404" marker-end="url(#mQ)"></path>
+
+      <!-- V 支路 -->
+      <text class="xshape" x="238" y="196" style="text-anchor:start">K、V 各 H×W×C/2，两头共享</text>
+      <path class="xlink" d="M84 160 V250 H94" marker-end="url(#mQ)"></path>
+      <g class="xn cv" data-k="qkvproj" tabindex="0" role="button" aria-label="Conv 1×1 生成 V">
+        <rect x="96" y="222" width="26" height="56" rx="5"></rect>
+        <text x="109" y="250" dy="3" transform="rotate(-90 109 250)" style="font-size:8.5px">Conv 1×1</text>
+      </g>
+      <path class="xlink" d="M122 250 H128" marker-end="url(#mQ)"></path>
+      <g class="xn cv" data-k="qkvproj" tabindex="0" role="button" aria-label="DConv 3×3 生成 V">
+        <rect x="128" y="222" width="26" height="56" rx="5"></rect>
+        <text x="141" y="250" dy="3" transform="rotate(-90 141 250)" style="font-size:8.5px">DConv 3×3</text>
+      </g>
+      <path class="xlink" d="M154 250 H164" marker-end="url(#mQ)"></path>
+      <g class="xn wt" data-k="kvhead" tabindex="0" role="button" aria-label="Repeat 复制一份">
+        <rect x="164" y="234" width="62" height="32" rx="5"></rect>
+        <text x="195" y="256" dy="3">Repeat</text>
+      </g>
+      <path class="xlink" d="M226 250 H236" marker-end="url(#mQ)"></path>
+      <g class="xn" data-k="kvhead" tabindex="0" role="button" aria-label="V 只算 C/2 通道">
+        <rect x="238" y="232" width="100" height="16" fill="#f6c6a4"></rect>
+        <rect x="238" y="252" width="100" height="16" fill="#eda06b"></rect>
+        <text class="xshape" x="232" y="240" style="text-anchor:end">V</text>
+      </g>
+      <path class="xlink" d="M338 250 H350" marker-end="url(#mQ)"></path>
+      <g class="xn wt" data-k="kvhead" tabindex="0" role="button" aria-label="Reshape">
+        <rect x="350" y="222" width="30" height="56" rx="5"></rect>
+        <text x="365" y="250" dy="3" transform="rotate(-90 365 250)" style="font-size:9px">Reshape</text>
+      </g>
+      <path class="xlink" d="M380 250 H404" marker-end="url(#mQ)"></path>
+
+      <!-- 注意力：KᵀQ → A，再乘 V -->
+      <g class="xn" data-k="attn" tabindex="0" role="button" aria-label="KᵀQ 矩阵乘法">
+        <circle cx="420" cy="160" r="14" fill="#fff"></circle>
+        <text x="420" y="160" dy="5" style="font-size:15px">⊗</text>
+      </g>
+      <path class="xlink" d="M434 160 H450" marker-end="url(#mQ)"></path>
+      <g class="xn" data-k="attn" tabindex="0" role="button" aria-label="注意力矩阵 A₁、A₂">
+        <rect x="452" y="142" width="40" height="40" fill="#e8ecf2"></rect>
+        <rect x="456" y="146" width="9" height="9" fill="#7f8b9c" stroke="none"></rect>
+        <rect x="469" y="151" width="9" height="9" fill="#b9c2cf" stroke="none"></rect>
+        <rect x="460" y="162" width="9" height="9" fill="#9aa6b6" stroke="none"></rect>
+        <rect x="474" y="168" width="9" height="9" fill="#d3d9e2" stroke="none"></rect>
+        <text class="xshape" x="456" y="136">A₁</text>
+        <text class="xshape" x="478" y="136">A₂</text>
+      </g>
+      <text class="xshape" x="472" y="196">C/2 × C/2</text>
+      <path class="xlink" d="M472 184 V214 H420 V234" marker-end="url(#mQ)"></path>
+      <g class="xn" data-k="attn" tabindex="0" role="button" aria-label="A·V 矩阵乘法">
+        <circle cx="420" cy="250" r="14" fill="#fff"></circle>
+        <text x="420" y="250" dy="5" style="font-size:15px">⊗</text>
+      </g>
+      <path class="xlink" d="M434 250 H440" marker-end="url(#mQ)"></path>
+      <text class="xshape" x="395" y="308" style="text-anchor:start">单头 H×W×C/2</text>
+      <g class="xn" data-k="attn" tabindex="0" role="button" aria-label="拼接 C">
+        <circle cx="452" cy="250" r="11" fill="#fff"></circle>
+        <text x="452" y="250" dy="3.5" style="font-size:11px">C</text>
+      </g>
+      <text class="xshape" x="452" y="288">C/2 + C/2 → C</text>
+      <path class="xlink" d="M463 250 H470" marker-end="url(#mQ)"></path>
+      <g class="xn wt" data-k="attn" tabindex="0" role="button" aria-label="Reshape">
+        <rect x="470" y="222" width="30" height="56" rx="5"></rect>
+        <text x="485" y="250" dy="3" transform="rotate(-90 485 250)" style="font-size:9px">Reshape</text>
+      </g>
+      <path class="xlink" d="M500 250 H516" marker-end="url(#mQ)"></path>
+      <g class="xn cv" data-k="attn" tabindex="0" role="button" aria-label="Conv 1×1 回到 C 通道">
+        <rect x="516" y="222" width="26" height="56" rx="5"></rect>
+        <text x="529" y="250" dy="3" transform="rotate(-90 529 250)" style="font-size:8.5px">Conv 1×1</text>
+      </g>
+      <path class="xlink" d="M542 250 H556" marker-end="url(#mQ)"></path>
+      <g class="xn" data-k="fout" tabindex="0" role="button" aria-label="输出 X_Out">
+        <rect x="558" y="238" width="76" height="24" fill="transparent" style="stroke:none"></rect>
+        <text class="xlab" x="560" y="254" style="text-anchor:start">X_Out</text>
+      </g>
+      <text class="xshape" x="600" y="272">H×W×C</text>
+
+      <rect class="xlegend" x="588" y="14" width="150" height="82" rx="12"></rect>
+      <circle cx="608" cy="36" r="10" fill="#fff" stroke="#333"></circle>
+      <text x="608" y="36" dy="4" style="font-size:11px">⊗</text>
+      <text class="xlt" x="624" y="32" style="font-size:8.5px">Matrix</text>
+      <text class="xlt" x="624" y="44" style="font-size:8.5px">multiplication</text>
+      <circle cx="608" cy="70" r="10" fill="#fff" stroke="#333"></circle>
+      <text x="608" y="70" dy="3.5" style="font-size:10px">C</text>
+      <text class="xlt" x="624" y="74" style="font-size:8.5px">Concatenation</text>
+    </svg>
+        </figure>
+      </div>
+  </div>
+  <div class="xst-legend">
+    <span><i style="background:#a8c6e8"></i>S-GQAB：本支路光谱自注意力</span>
+    <span><i style="background:#f3bd8e"></i>X-GQAB：跨光谱注意力（Q 取自另一支路）</span>
+    <span><i style="background:#c3e0bd"></i>Conv 3×3</span>
+    <span><i style="background:#dce8f7"></i>Conv 1×1：通道压缩</span>
+    <span><b>C</b> 拼接</span>
+    <span><b>⊕</b> 残差相加</span>
+    <span>虚线圈：外层残差直连整网</span>
+    <span>L1–L5：串联的 5 个 block</span>
+    <span>X_C/X_P 先经 Conv 3×3 得浅层 X^s（H×W×C_s），再进 L1</span>
+    <span>跳连拼接后通道 2C_s，Conv 1×1 压回 C_s</span>
+  </div>
+  <div class="xst-why">
+    <b>结构设计解释</b>
+    <ul>
+      <li><b>双支路并行：</b>CASSI 支路 H×W×28 保光谱，PAN 支路 H×W×1 保空间；两路同尺寸、逐级对齐，才能每个 block 交换信息。</li>
+      <li><b>Conv 3×3 起手：</b>28 个波段直接进注意力太贵，先压到 C_s 个特征通道，同时保留局部结构。</li>
+      <li><b>S-GQAB → X-GQAB 交替：</b>先在本支路内做光谱自注意力（补缺失波段、压噪声），再用跨光谱注意力把另一支路的空间细节换进来。</li>
+      <li><b>X-GQAB 的 Q 取自对方：</b>查询由另一支路提供，等于强制问“你那边的空间结构长什么样”；这是双相机融合的关键一步，而不是简单拼接。</li>
+      <li><b>U 形对称跳连：</b>L1→L5、L2→L4，把浅层高分辨率细节补给对称层级，弥补 5 级串联造成的信息衰减；拼接后 2C_s 用 1×1 压回 C_s。</li>
+      <li><b>外层残差：</b>两支路各出残差 R_C、R_P 后相加，网络只学“该补什么”，不改动输入主体，训练更稳定。</li>
+    </ul>
+  </div>
+  <figcaption>按原文 Fig. 4 排版：(a) 双分支 U 形主干在上，(b)(c)(d)(e) 子网络在图下方；点击任意模块弹出解释。<a href="images/fig-4.png" target="_blank">查看原文原图</a></figcaption>
+  </figure>
+
+  <!-- ===== XST 弹窗 ===== -->
+  <div class="xst-modal" id="xstModal" hidden>
+    <div class="xst-dialog" role="dialog" aria-modal="true" aria-labelledby="xstMTitle">
+      <button type="button" class="xst-x" id="xstClose" aria-label="关闭">×</button>
+      <div class="xst-dt" id="xstMTitle"></div>
+      <div class="xst-dm" id="xstMMeta"></div>
+      <div class="xst-mini" id="xstMFig" hidden></div>
+      <div class="xst-db" id="xstMBody"></div>
+      <div class="xst-mback" id="xstMBack" hidden>
+        <button type="button" id="xstMBackBtn">← 返回上一层</button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+
+  <figure class="xst-panel qkvfig">
+    <figcaption><b>Q 与 K/V 的对应：2 个查询头共享 1 份 K/V（S-GQA、X-GQA 通用）</b><br>每个 Q 头都与同一份 K、V 各做一次注意力，得到各自的注意力图与输出；共享的是 K/V 参数，不是计算结果。</figcaption>
+    <svg viewBox="0 0 720 414" role="img" aria-label="Q1、Q2 与共享 K/V 的对应关系">
+      <defs>
+        <marker id="aqkv" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path class="qkv-ah" d="M1 1 L7 4 L1 7 Z"></path>
+        </marker>
+      </defs>
+      <text class="qkv-s" x="48" y="30">来自 Split：C 劈成两半</text>
+      <g class="qkv-node">
+        <rect x="48" y="44" width="124" height="46" rx="8"></rect>
+        <text class="qkv-t" x="62" y="68">Q₁</text>
+        <text class="qkv-s" x="62" y="84">C/2</text>
+      </g>
+      <g class="qkv-node">
+        <rect x="48" y="134" width="124" height="46" rx="8"></rect>
+        <text class="qkv-t" x="62" y="158">Q₂</text>
+        <text class="qkv-s" x="62" y="174">C/2</text>
+      </g>
+      <g class="qkv-kv">
+        <rect x="238" y="44" width="150" height="136" rx="10"></rect>
+      </g>
+      <text class="qkv-kvlabel" x="313" y="64" text-anchor="middle">共享 1 份 K/V</text>
+      <g class="qkv-inner">
+        <rect x="252" y="74" width="122" height="40" rx="6"></rect>
+        <rect x="252" y="120" width="122" height="40" rx="6"></rect>
+      </g>
+      <text class="qkv-t" x="264" y="99">K</text>
+      <text class="qkv-s" x="352" y="99" text-anchor="end">C/2</text>
+      <text class="qkv-t" x="264" y="145">V</text>
+      <text class="qkv-s" x="352" y="145" text-anchor="end">C/2</text>
+      <path class="qkv-flow" d="M172 67 L234 79" marker-end="url(#aqkv)"></path>
+      <path class="qkv-flow" d="M172 157 L234 145" marker-end="url(#aqkv)"></path>
+      <text class="qkv-l" x="176" y="58">Q₁Kᵀ</text>
+      <text class="qkv-l" x="176" y="180">Q₂Kᵀ</text>
+      <g class="qkv-node">
+        <rect x="456" y="44" width="164" height="46" rx="8"></rect>
+        <text class="qkv-t" x="470" y="68">O₁ = A₁V</text>
+        <text class="qkv-s" x="470" y="84">H×W×C/2</text>
+      </g>
+      <g class="qkv-node">
+        <rect x="456" y="134" width="164" height="46" rx="8"></rect>
+        <text class="qkv-t" x="470" y="158">O₂ = A₂V</text>
+        <text class="qkv-s" x="470" y="174">H×W×C/2</text>
+      </g>
+      <path class="qkv-flow" d="M388 82 L452 69" marker-end="url(#aqkv)"></path>
+      <path class="qkv-flow" d="M388 142 L452 155" marker-end="url(#aqkv)"></path>
+      <text class="qkv-l" x="398" y="62">取 K、V</text>
+      <text class="qkv-l" x="398" y="178">取 K、V</text>
+      <path class="qkv-flow" d="M620 67 H652 V234 H624" marker-end="url(#aqkv)"></path>
+      <path class="qkv-flow" d="M576 180 V211" marker-end="url(#aqkv)"></path>
+      <g class="qkv-node">
+        <rect x="320" y="214" width="300" height="40" rx="8"></rect>
+        <text class="qkv-t" x="336" y="239">拼接 [O₁; O₂]：C/2 + C/2 → C</text>
+      </g>
+      <path class="qkv-flow" d="M470 254 V271" marker-end="url(#aqkv)"></path>
+      <g class="qkv-node">
+        <rect x="320" y="274" width="300" height="40" rx="8"></rect>
+        <text class="qkv-t" x="336" y="299">Conv 1×1：融合两个头的输出</text>
+      </g>
+      <path class="qkv-flow" d="M470 314 V331" marker-end="url(#aqkv)"></path>
+      <g class="qkv-node">
+        <rect x="320" y="334" width="300" height="40" rx="8"></rect>
+        <text class="qkv-t" x="336" y="359">X_Out：H×W×C</text>
+      </g>
+    </svg>
+  </figure>
+
+  <h3>4D.0 设计动机与整体数据流</h3>
+  <div class="card">
+    <p><b>动机。</b>以往方法只用 PAN 增强压缩 HSI 的空间信息（单向），忽略了压缩 HSI 反哺 PAN 光谱信息（反向）。XST 对两路<b>一视同仁</b>，用跨光谱注意力双向挖掘相关性，并用 GQA 压住成本。</p>
+    <p><b>数据流（形状怎么变）。</b></p>
+    <ul>
+      <li>输入：CASSI 数据子问题输出 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mi>C</mi></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math> 与 PAN 数据子问题输出 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mi>P</mi></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math>（PAN 子问题的输出也被组织成与 HSI 同形状的张量）；</li>
+      <li>各经 <b>Conv 3×3</b> 提浅层特征：<math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>X</mi><mi>C</mi><mi>s</mi></msubsup><mo>,</mo><msubsup><mi>X</mi><mi>P</mi><mi>s</mi></msubsup><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math>；</li>
+      <li>交替穿过 S-GQAB / X-GQAB，经 <b>3 次下采样 + 3 次上采样</b>（stride-2 的 Conv 3×3），同尺度跳连拼接后接 <b>Conv 1×1 把通道减半</b>，得深层特征 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>X</mi><mi>C</mi><mi>d</mi></msubsup><mo>,</mo><msubsup><mi>X</mi><mi>P</mi><mi>d</mi></msubsup><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math>；</li>
+      <li>各经 <b>Conv 3×3</b> 生成残差 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>R</mi><mi>C</mi></msub><mo>,</mo><msub><mi>R</mi><mi>P</mi></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math>；</li>
+      <li>两分支重建 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>X</mi><mo>^</mo></mover><mi>C</mi></msub><mo>=</mo><msub><mi>X</mi><mi>C</mi></msub><mo>+</mo><msub><mi>R</mi><mi>C</mi></msub></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>X</mi><mo>^</mo></mover><mi>P</mi></msub><mo>=</mo><msub><mi>X</mi><mi>P</mi></msub><mo>+</mo><msub><mi>R</mi><mi>P</mi></msub></math>；最终输出 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>O</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mover><mi>X</mi><mo>^</mo></mover><mi>C</mi></msub><mo>+</mo><msub><mover><mi>X</mi><mo>^</mo></mover><mi>P</mi></msub></math>（两分支结果相加，作为联合先验子问题的解 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math>）。</li>
+    </ul>
+  </div>
+  <details class="note fold" data-fold="adu-16"><summary><span class="fold-lead"><b>PAN 分支的四个注入点（汇总）：</b>① 数据层——PAN 测量 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>p</mi></msub></math> 经式 (39b) 的闭式解提供空间约束；② 先验层输入——<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>p</mi></msub></math> 作为 XST 下支路输入；③ 先验层交互——X-GQAB 中两支路互为对方的 Query 来源，双向交叉；④ 输出层——两支路重建相加得 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>O</mi><mi>u</mi><mi>t</mi></mrow></msub></math>。</span></summary><div class="fold-body">
+    <b>PAN 分支的四个注入点（汇总）：</b>① 数据层——PAN 测量 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>p</mi></msub></math> 经式 (39b) 的闭式解提供空间约束；② 先验层输入——<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>p</mi></msub></math> 作为 XST 下支路输入；③ 先验层交互——X-GQAB 中两支路互为对方的 Query 来源，双向交叉；④ 输出层——两支路重建相加得 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>O</mi><mi>u</mi><mi>t</mi></mrow></msub></math>。这正是相对「把 PAN 当额外通道直接拼接后送进网络」这类早期做法的本质升级。
+  </div></details>
+
+  <h3>4D.1 S-GQAB：光谱分组查询注意力块</h3>
+  <p>S-GQAB = LN → <b>S-GQA</b> → LN → <b>GDFN</b>（GDFN 取自 Restormer [57]）。S-GQA 受 S-MSA（MST/Restormer 的通道维自注意力）启发，引入 GQA：把头分组、组内共享 K 和 V（图示 2 头 1 组）。输入 token <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math>，先生成富含局部上下文的 Q、K、V：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>Q</mi><mo>=</mo><msubsup><mi>W</mi><mi>d</mi><mi>Q</mi></msubsup><msubsup><mi>W</mi><mi>p</mi><mi>Q</mi></msubsup><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>,</mo><mspace width="0.5em"></mspace><mi>K</mi><mo>=</mo><msubsup><mi>W</mi><mi>d</mi><mi>K</mi></msubsup><msubsup><mi>W</mi><mi>p</mi><mi>K</mi></msubsup><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>,</mo><mspace width="0.5em"></mspace><mi>V</mi><mo>=</mo><msubsup><mi>W</mi><mi>d</mi><mi>V</mi></msubsup><msubsup><mi>W</mi><mi>p</mi><mi>V</mi></msubsup><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(40) W<sub>p</sub> 为 Conv 1×1（聚合逐像素跨通道上下文），W<sub>d</sub> 为 DConv 3×3（深度卷积，编码通道维空间上下文）</div>
+  </div>
+  <p>形状：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Q</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi><mo>,</mo><mi>V</mi><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi><mo>/</mo><mn>2</mn></mrow></msup></math>（GQA 的 K/V 减半！）。随后 Q 被劈成两个头 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Q</mi><mn>1</mn></msub><mo>,</mo><msub><mi>Q</mi><mn>2</mn></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi><mo>/</mo><mn>2</mn></mrow></msup></math>，K、V 各<b>重复两次</b>对齐头数；reshape 后按头计算注意力：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mi>s</mi><mi>o</mi><mi>f</mi><mi>t</mi><mi>m</mi><mi>a</mi><mi>x</mi><mo>(</mo><msub><mi>σ</mi><mi>i</mi></msub><msup><mi>K</mi><mo>⊤</mo></msup><msub><mi>Q</mi><mi>i</mi></msub><mo>)</mo><mo>,</mo><mspace width="0.5em"></mspace><msub><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></msub><mo>=</mo><mi>V</mi><msub><mi>A</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.5em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo>
+    </math>
+    <div class="formula-label">(41)</div>
+  </div>
+  <details class="note fold" data-fold="adu-17"><summary><span class="fold-lead"><b>token 轴 = 光谱（通道）轴：</b>与 ViT 的空间 token 不同，S/X-GQA 把<b>每个光谱通道的 H×W 特征图当作一个 token</b>，注意力矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mi>s</mi><mi>o</mi><mi>f</mi><mi>t</mi><mi>m</mi><mi>a</mi><mi>x</mi><mo>(</mo><msub><mi>σ</mi><mi>i</mi></msub><msup><mi>K</mi><mo>⊤</mo></msup><msub><mi>Q</mi><mi>i</mi></msub><mo>)</mo></math> 尺寸约 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>C</mi><mo>/</mo><mn>2</mn><mo>)</mo><mo>×</mo><mo>(</mo><mi>C</mi><mo>/</mo><mn>2</mn><mo>)</mo></math>，沿通道维度量波段间相关——这就是「跨<b>光谱</b>注意力」名字的由来（与 MST 的 S-MSA / Restormer 的 transposed attention 一脉相承）。</span></summary><div class="fold-body">
+    <b>token 轴 = 光谱（通道）轴：</b>与 ViT 的空间 token 不同，S/X-GQA 把<b>每个光谱通道的 H×W 特征图当作一个 token</b>，注意力矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mi>s</mi><mi>o</mi><mi>f</mi><mi>t</mi><mi>m</mi><mi>a</mi><mi>x</mi><mo>(</mo><msub><mi>σ</mi><mi>i</mi></msub><msup><mi>K</mi><mo>⊤</mo></msup><msub><mi>Q</mi><mi>i</mi></msub><mo>)</mo></math> 尺寸约 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>C</mi><mo>/</mo><mn>2</mn><mo>)</mo><mo>×</mo><mo>(</mo><mi>C</mi><mo>/</mo><mn>2</mn><mo>)</mo></math>，沿通道维度量波段间相关——这就是「跨<b>光谱</b>注意力」名字的由来（与 MST 的 S-MSA / Restormer 的 transposed attention 一脉相承）。因光谱密度随波长变化剧烈，点积前乘可学习缩放 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>σ</mi><mi>i</mi></msub></math> 重新加权。
+  </div></details>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mrow><mi>O</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>S</mi><mo>−</mo><mi>G</mi><mi>Q</mi><mi>A</mi><mo>(</mo><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>)</mo><mo>=</mo><msub><mi>W</mi><mi>p</mi></msub><mi>C</mi><mi>o</mi><mi>n</mi><mi>c</mi><mi>a</mi><mi>t</mi><msub><mo>(</mo><msub><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></msub><mo>)</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>.</mo>
+    </math>
+    <div class="formula-label">(42) 各头输出沿光谱维拼接后过线性投影</div>
+  </div>
+
+  <h3>4D.2 X-GQAB：交叉分组查询注意力块（PAN ⇄ HSI 的桥）</h3>
+  <p>X-GQAB = LN → <b>X-GQA</b> → LN → GDFN。X-GQA 与 S-GQA 的唯一区别是 <b>Query 的来源</b>：输入有两个——本分支特征 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math> 与另一分支传来的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>Q</mi><mi>u</mi><mi>e</mi><mi>r</mi><mi>y</mi></mrow></msub><mo>∈</mo><msup><mi>R</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math>：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>Q</mi><mo>=</mo><msubsup><mi>W</mi><mi>d</mi><mi>Q</mi></msubsup><msubsup><mi>W</mi><mi>p</mi><mi>Q</mi></msubsup><msub><mi>X</mi><mrow><mi>Q</mi><mi>u</mi><mi>e</mi><mi>r</mi><mi>y</mi></mrow></msub><mo>,</mo><mspace width="0.5em"></mspace><mi>K</mi><mo>=</mo><msubsup><mi>W</mi><mi>d</mi><mi>K</mi></msubsup><msubsup><mi>W</mi><mi>p</mi><mi>K</mi></msubsup><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>,</mo><mspace width="0.5em"></mspace><mi>V</mi><mo>=</mo><msubsup><mi>W</mi><mi>d</mi><mi>V</mi></msubsup><msubsup><mi>W</mi><mi>p</mi><mi>V</mi></msubsup><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>.</mo>
+    </math>
+    <div class="formula-label">(43)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mi>s</mi><mi>o</mi><mi>f</mi><mi>t</mi><mi>m</mi><mi>a</mi><mi>x</mi><mo>(</mo><msub><mi>σ</mi><mi>i</mi></msub><msup><mi>K</mi><mo>⊤</mo></msup><msub><mi>Q</mi><mi>i</mi></msub><mo>)</mo><mo>,</mo><mspace width="0.5em"></mspace><msub><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></msub><mo>=</mo><mi>V</mi><msub><mi>A</mi><mi>i</mi></msub><mo>,</mo><mspace width="0.5em"></mspace><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo>
+    </math>
+    <div class="formula-label">(44)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mrow><mi>O</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>=</mo><mi>X</mi><mo>−</mo><mi>G</mi><mi>Q</mi><mi>A</mi><mo>(</mo><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub><mo>,</mo><msub><mi>X</mi><mrow><mi>Q</mi><mi>u</mi><mi>e</mi><mi>r</mi><mi>y</mi></mrow></msub><mo>)</mo><mo>=</mo><msub><mi>W</mi><mi>p</mi></msub><mi>C</mi><mi>o</mi><mi>n</mi><mi>c</mi><mi>a</mi><mi>t</mi><msub><mo>(</mo><msub><mi>h</mi><mi>e</mi><mi>a</mi><mi>d</mi></msub><mo>)</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>.</mo>
+    </math>
+    <div class="formula-label">(45)</div>
+  </div>
+
+  <h3>跨光谱注意力的 Q/K/V 来源与 token 轴（速览表）</h3>
+  <table>
+    <tr><th>模块</th><th>Q 来源</th><th>K / V 来源</th><th>token 轴</th><th>语义</th></tr>
+    <tr><td><b>S-GQA</b>（式 40–42）</td><td>本分支 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub></math>（Conv1×1+DConv3×3）</td><td>同 Q，同一 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub></math>（但通道减半，C/2）</td><td>光谱通道轴（每通道 H×W 图 = 1 token）</td><td>分支内波段间自相关</td></tr>
+    <tr><td><b>X-GQA</b>（式 43–45）</td><td><b>另一分支</b> <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>Q</mi><mi>u</mi><mi>e</mi><mi>r</mi><mi>y</mi></mrow></msub></math>（CASSI 支路吃 PAN 的，反之亦然）</td><td>本分支 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>I</mi><mi>n</mi></mrow></msub></math>（C/2，重复对齐头数）</td><td>同上，光谱通道轴</td><td>跨分支光谱相关：「用对方的光谱结构查询自己」</td></tr>
+  </table>
+  <details class="note fold" data-fold="adu-18"><summary><span class="fold-lead"><b>直觉：</b>交叉注意力里 Q 来自「对方」意味着：CASSI 支路用 PAN 特征的光谱（通道）指纹去检索自己各波段该吸收多少信息，反之亦然——双向互利、一视同仁。</span></summary><div class="fold-body">
+    <b>直觉：</b>交叉注意力里 Q 来自「对方」意味着：CASSI 支路用 PAN 特征的光谱（通道）指纹去检索自己各波段该吸收多少信息，反之亦然——双向互利、一视同仁。GQA 让 K/V 通道减半再重复，等于把多头知识压缩进共享 K/V，参数与算力都省，消融显示性能反而高于 MHA（冗余被压缩）。
+  </div></details>
+</section>
+
+<!-- ======================= 4E 复杂度 ======================= -->
+<section id="s8">
+  <h2>4E · 计算复杂度分析（IV-E. Analysis of Computational Complexity）</h2>
+  <h3>1) ADRNN 数据子问题</h3>
+  <div class="card">
+    <p>当 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mo>⊤</mo></msup></math> 非对角时，计算 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mo>(</mo><mi>I</mi><mo>+</mo><mi>Φ</mi><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>Φ</mi><mo>⊤</mo></msup><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 的复杂度为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>O</mi><mo>(</mo><msup><mi>n</mi><mn>3</mn></msup><mo>)</mo></math>（<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi></math> 为 HSI 像素数），且 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi></math> 是大而胖的矩阵，求逆不可行；对角时降为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>O</mi><mo>(</mo><mi>n</mi><mo>)</mo></math>。解耦后 CASSI 侧用 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mo>⊤</mo></msubsup></math>、PAN 侧用 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>p</mi></msub><msubsup><mi>Φ</mi><mi>p</mi><mo>⊤</mo></msubsup></math> 各自的对角结构，总复杂度 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>O</mi><mo>(</mo><mn>2</mn><mi>n</mi><mo>)</mo></math>——用两倍的线性成本换回了闭式解的精确性。</p>
+  </div>
+  <h3>2) S/X-GQA vs S-MSA（双头情形）</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>O</mi><mo>(</mo><mi>S</mi><mo>/</mo><mi>X</mi><mo>−</mo><mi>G</mi><mi>Q</mi><mi>A</mi><mo>)</mo><mo>=</mo><munder><mrow><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup></mrow><mrow><mi>Q</mi></mrow></munder><mo>+</mo><munder><mrow><mi>H</mi><mi>W</mi><mfrac><msup><mi>C</mi><mn>2</mn></msup><mn>2</mn></mfrac></mrow><mrow><mi>K</mi><mspace width="0.2em"></mspace><mi>a</mi><mi>n</mi><mi>d</mi><mspace width="0.2em"></mspace><mi>V</mi></mrow></munder><mo>+</mo><munder><mrow><mi>H</mi><mi>W</mi><mfrac><msup><mi>C</mi><mn>2</mn></msup><mn>2</mn></mfrac></mrow><mrow><mi>A</mi></mrow></munder><mo>+</mo><munder><mrow><mi>H</mi><mi>W</mi><mfrac><msup><mi>C</mi><mn>2</mn></msup><mn>2</mn></mfrac></mrow><mrow><mi>O</mi><mi>u</mi><mi>t</mi></mrow></munder><mo>=</mo><mn>2</mn><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup><mo>+</mo><mi>H</mi><mi>W</mi><mfrac><msup><mi>C</mi><mn>2</mn></msup><mn>2</mn></mfrac>
+    </math>
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>O</mi><mo>(</mo><mi>S</mi><mo>−</mo><mi>M</mi><mi>S</mi><mi>A</mi><mo>)</mo><mo>=</mo><munder><mrow><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup></mrow><mrow><mi>Q</mi></mrow></munder><mo>+</mo><munder><mrow><mn>2</mn><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup></mrow><mrow><mi>K</mi><mspace width="0.2em"></mspace><mi>a</mi><mi>n</mi><mi>d</mi><mspace width="0.2em"></mspace><mi>V</mi></mrow></munder><mo>+</mo><munder><mrow><mi>H</mi><mi>W</mi><mfrac><msup><mi>C</mi><mn>2</mn></msup><mn>2</mn></mfrac></mrow><mrow><mi>A</mi></mrow></munder><mo>+</mo><munder><mrow><mi>H</mi><mi>W</mi><mfrac><msup><mi>C</mi><mn>2</mn></msup><mn>2</mn></mfrac></mrow><mrow><mi>O</mi><mi>u</mi><mi>t</mi></mrow></munder><mo>=</mo><mn>4</mn><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup>
+    </math>
+    <div class="formula-label">(46)</div>
+  </div>
+  <details class="note fold" data-fold="adu-19"><summary><span class="fold-lead"><b>读法：</b>GQA 的节省全在 <b>K、V 投影</b>（从 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>2</mn><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup></math> 降到 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></math>）；注意力本身因 K/V 要 repeat 对齐头数，复杂度不变。</span></summary><div class="fold-body">
+    <b>读法：</b>GQA 的节省全在 <b>K、V 投影</b>（从 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>2</mn><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup></math> 降到 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></math>）；注意力本身因 K/V 要 repeat 对齐头数，复杂度不变。总量约从 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>4</mn><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup></math> 降到 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>2</mn><mo>.</mo><mn>5</mn><mi>H</mi><mi>W</mi><msup><mi>C</mi><mn>2</mn></msup></math>。同时 GQA 把 MSA 的知识压进更少参数，K/V 投影特征更具代表性。
+  </div></details>
+</section>
+
+<!-- ======================= 5 实验 ======================= -->
+<section id="s9">
+  <h2>5 · 实验（V. Experiments）</h2>
+
+  <h3>5.1 仿真设置（V-A）</h3>
+  <div class="card">
+    <p>仿真从 450–650 nm 光谱插值出 <b>28 个波长</b>；数据集 CAVE（训练）+ KAIST（测试，沿用前作取 10 个 256×256 场景）。指标：PSNR、SSIM、SAM（光谱角映射器）：</p>
+    <div class="formula-box">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mi>S</mi><mi>A</mi><mi>M</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>)</mo><mo>=</mo><msup><mi>cos</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mrow><mo>(</mo><mfrac><mrow><mi>a</mi><mo>·</mo><mi>b</mi></mrow><mrow><mo>‖</mo><mi>a</mi><mo>‖</mo><mo>·</mo><mo>‖</mo><mi>b</mi><mo>‖</mo></mrow></mfrac><mo>)</mo></mrow>
+      </math>
+      <div class="formula-label">(47) 重建光谱与真值光谱的夹角，越小越好</div>
+    </div>
+  </div>
+
+  <h3>5.2 真实系统与标定（V-B）</h3>
+  <figure>
+    <img src="images/fig-5.png" alt="原文 Fig. 5：DCCHI 系统设计与实物" style="max-width:100%">
+    <figcaption>原文 Fig. 5（论文原图，图内英文标注保持不动）：DCCHI 系统的设计与实物。(a) 光路设计图；(b) 搭建完成的真实系统。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-6.png" alt="原文 Fig. 6：室内外真实测量对" style="max-width:100%">
+    <figcaption>原文 Fig. 6（论文原图，图内英文标注保持不动）：室内与室外场景的真实测量对（压缩 HSI 与 PAN 图像）；右下角放大了一块区域，可清楚看到光谱色散造成的拖影。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-7.png" alt="原文 Fig. 7：暗电流噪声与逐波长标定掩膜" style="max-width:100%">
+    <figcaption>原文 Fig. 7（论文原图，图内英文标注保持不动）：系统标定所需的暗电流噪声与逐波长编码孔径掩膜。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-8.png" alt="原文 Fig. 8：关键点匹配与配准结果" style="max-width:100%">
+    <figcaption>原文 Fig. 8（论文原图，图内英文标注保持不动）：关键点匹配结果——自动检测关键点的匹配、人工标注关键点的匹配，以及用人工标注关键点求得的配准结果。</figcaption>
+  </figure>
+  <div class="card">
+    <ul>
+      <li><b>系统参数：</b>棱镜水平色散 39 像素，对应 463–684 nm 共 <b>40 个光谱通道</b>；室内外场景空间分辨率 1024×1536；</li>
+      <li><b>暗电流：</b>每支路平均 10 张暗帧并扣除；CASSI 支路暗电流更低（作者推测与探测器差异及编码孔径挡光有关）；</li>
+      <li><b>逐波长掩膜标定：</b>色散像素数决定可重建波段数，各波长整数像素位置决定可重建波长——实拍各波长掩膜即得系统感知矩阵；</li>
+      <li><b>双相机配准：</b>色卡场景手动标 96 对关键点 → 仿射变换对齐 PAN 与压缩 HSI；</li>
+      <li><b>真实实验训练：</b>CAVE + ICVL 训练，训练测量注入 <b>11-bit 散粒噪声</b>模拟真实条件。</li>
+    </ul>
+  </div>
+
+  <h3>5.3 定量结果（V-C，Table I）</h3>
+  <figure>
+    <img src="images/tab-1.png" alt="原文 Table I：10 个仿真场景的 PSNR/SSIM/SAM 对比" style="max-width:100%">
+    <figcaption>原文 Table I（论文原图，图内英文标注保持不动）：ADRNN-XST 与 SOTA 方法在 10 个仿真场景上的对比，每个单元格自上而下依次为 PSNR、SSIM、SAM；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+  <table>
+    <tr><th>方法</th><th>类型</th><th>PSNR↑ (dB)</th><th>SSIM↑</th><th>SAM↓</th></tr>
+    <tr><td>TwIST [4]</td><td>模型驱动</td><td>26.48</td><td>0.702</td><td>17.732</td></tr>
+    <tr><td>GAP-TV [55]</td><td>模型驱动</td><td>27.59</td><td>0.764</td><td>24.854</td></tr>
+    <tr><td>DeSCI [27]</td><td>模型驱动</td><td>28.12</td><td>0.779</td><td>24.626</td></tr>
+    <tr><td>λ-Net [34]</td><td>端到端</td><td>34.63</td><td>0.951</td><td>10.973</td></tr>
+    <tr><td>DGSMP [22]</td><td>DUN</td><td>35.57</td><td>0.962</td><td>9.861</td></tr>
+    <tr><td>PIDS [11]</td><td>模型驱动(DCCHI)</td><td>37.41</td><td>0.945</td><td>10.060</td></tr>
+    <tr><td>MST [6]</td><td>端到端</td><td>38.52</td><td>0.977</td><td>7.756</td></tr>
+    <tr><td>DAUHST 9stg [7]</td><td>DUN</td><td>42.05</td><td>0.985</td><td>6.019</td></tr>
+    <tr><td>RDLUF-MixS² 9stg [17]</td><td>DUN</td><td>43.25</td><td>0.988</td><td>5.321</td></tr>
+    <tr><td>In2SET 9stg [50]</td><td>DUN(DCCHI)</td><td>43.67</td><td>0.988</td><td>6.351</td></tr>
+    <tr><td>DERNN-LNLT 9stg [16]</td><td>DUN</td><td>44.54</td><td>0.990</td><td>4.768</td></tr>
+    <tr><td><b>ADRNN-XST 9stg</b></td><td><b>DUN(DCCHI)</b></td><td><b>45.37</b></td><td><b>0.991</b></td><td><b>4.406</b></td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table I 裁图的中文表头可检索版（列平均指标），逐场景数值与图内一一对应。</p>
+
+  <details class="note fold" data-fold="adu-20"><summary><span class="fold-lead"><b>读表：</b>原文 IV-D 开头指出：此前的双相机工作（PIDS [11]、In2SET [50] 等）只用 PAN 增强 HSI 的空间信息，未反向利用 HSI 增强 PAN；单相机方法（MST [6]、DAUHST [7] 等）只有一路 CASSI，不存在 PAN 融合。本文的 XST 让两支路互相作为对方的 Query，形成双向互补。</span></summary><div class="fold-body">
+    <b>读表：</b>原文 IV-D 开头指出：此前的双相机工作（PIDS [11]、In2SET [50] 等）只用 PAN 增强 HSI 的空间信息，未反向利用 HSI 增强 PAN；单相机方法（MST [6]、DAUHST [7] 等）只有一路 CASSI，不存在 PAN 融合。本文的 XST 让两支路互相作为对方的 Query，形成双向互补。PIDS 凭先验图像语义相似性正则化超过 λ-Net 与 DGSMP。ADRNN-XST 全指标第一，平均 PSNR 比 λ-Net、DGSMP、PIDS、MST、DAUHST、RDLUF-MixS²、In2SET、DERNN-LNLT 分别高 <b>10.74、9.80、7.96、6.85、3.32、2.12、1.70、0.83 dB</b>，SAM 最低（光谱保真最好）。
+  </div></details>
+  <figure>
+    <img src="images/fig-9.png" alt="原文 Fig. 9：仿真场景 7 的光谱曲线对比" style="max-width:100%">
+    <figcaption>原文 Fig. 9（论文原图，图内英文标注保持不动）：仿真场景 7 中多个区域在各方法下的光谱曲线对比——本文重建光谱与真值的相似度最高、偏差最小。</figcaption>
+  </figure>
+
+  <h3>5.4 定性结果（V-D）</h3>
+  <figure>
+    <img src="images/fig-10.png" alt="原文 Fig. 10：仿真场景 10 的误差图与光谱曲线" style="max-width:100%">
+    <figcaption>原文 Fig. 10（论文原图，图内英文标注保持不动）：仿真场景 10 的结果。左上为 CASSI 测量（压缩 HSI）与 PAN 测量（PAN 图像）；左下为两个绿色标记框对应的光谱曲线；右侧为各 SOTA 方法在 476.5、536.5、584.5、625.0 nm 处的误差图对比。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-11.png" alt="原文 Fig. 11：真实色卡场景重建结果" style="max-width:100%">
+    <figcaption>原文 Fig. 11（论文原图，图内英文标注保持不动）：真实色卡场景的重建结果。(a) 真实验证系统；(b) 色卡及用于光谱曲线对比的红、绿色块；(c) 重建 HSI 与参考 HSI 的红、绿色块光谱曲线；(d) 色卡场景 40 个重建波段中 20 个波段的可视化。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-12.png" alt="原文 Fig. 12：室内场景 4 与室外场景 1 的视觉对比" style="max-width:100%">
+    <figcaption>原文 Fig. 12（论文原图，图内英文标注保持不动）：DCCHI 系统采集的室内场景 4 与室外场景 1 在 535、570、582、613 nm 波段下各 SOTA 方法的视觉对比。</figcaption>
+  </figure>
+
+  <h3>5.5 ADRNN 机制分析（V-E，Table II + Fig. 13）</h3>
+  <figure>
+    <img src="images/tab-2.png" alt="原文 Table II：不同 stage 下 x_c、x_p 与 z 的 PSNR" style="max-width:100%">
+    <figcaption>原文 Table II（论文原图，图内英文标注保持不动）：不同 stage 下 CASSI 数据子问题解 x<sub>c</sub>、PAN 数据子问题解 x<sub>p</sub> 与联合先验解 z 的 PSNR；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+  <table>
+    <tr><th>PSNR (dB)</th><th>Stg1</th><th>Stg2</th><th>Stg3</th><th>Stg4</th><th>Stg5</th><th>Stg6</th><th>Stg7</th><th>Stg8</th><th>Stg9</th></tr>
+    <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>c</mi></msub></math>（CASSI 数据）</td><td>19.86</td><td>29.81 (+4.51)</td><td>37.12</td><td>40.99</td><td>42.75 (+0.26)</td><td>43.82</td><td>44.51</td><td>44.91</td><td>45.15</td></tr>
+    <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>（联合先验）</td><td>25.24</td><td>34.56</td><td>39.91</td><td>42.49</td><td>43.75 (+1.00)</td><td>44.45</td><td>44.85</td><td>45.10</td><td><b>45.37</b></td></tr>
+    <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>p</mi></msub></math>（PAN 数据）</td><td>25.66</td><td>32.72 (+7.48)</td><td>38.26</td><td>41.11</td><td>42.75 (+0.26)</td><td>43.79</td><td>44.48</td><td>44.89</td><td>45.13</td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table II 裁图的中文表头可检索版，数值与图内一一对应。</p>
+
+  <details class="note fold" data-fold="adu-21"><summary><span class="fold-lead"><b>两条规律：</b>① Stage 5 之前 PAN 子问题的增益大于 CASSI 子问题（早期高分辨率 PAN 收益大），Stage 5 起 CASSI 反超（空间分辨率足够后，压缩 HSI 隐含的光谱信息更值钱）；② 前几级数据子问题增益巨大（Stage 2 分别 +4.51/+7.48 dB），Stage 4 之后先验子问题（XST）的增益反超数据子问题（Stage 5：+1.00 vs 各 +0.26 dB）。</span></summary><div class="fold-body">
+    <b>两条规律：</b>① Stage 5 之前 PAN 子问题的增益大于 CASSI 子问题（早期高分辨率 PAN 收益大），Stage 5 起 CASSI 反超（空间分辨率足够后，压缩 HSI 隐含的光谱信息更值钱）；② 前几级数据子问题增益巨大（Stage 2 分别 +4.51/+7.48 dB），Stage 4 之后先验子问题（XST）的增益反超数据子问题（Stage 5：+1.00 vs 各 +0.26 dB）。
+  </div></details>
+  <figure>
+    <img src="images/fig-13.png" alt="原文 Fig. 13：各 stage 的 x_c、z、x_p 可视化与 PSNR 曲线" style="max-width:100%">
+    <figcaption>原文 Fig. 13（论文原图，图内英文标注保持不动）：不同 stage 下 CASSI 数据子问题解 x<sub>c</sub>、PAN 数据子问题解 x<sub>p</sub> 与联合先验子问题解 z 的可视化；左下为 x<sub>c</sub> 与 x<sub>p</sub> 的 PSNR-Stage 曲线。</figcaption>
+  </figure>
+
+  <h3>5.6 模型设置与效率（V-F，Table III）</h3>
+  <figure>
+    <img src="images/tab-3.png" alt="原文 Table III：参数量、显存、GFLOPs 与训练/推理时间对比" style="max-width:100%">
+    <figcaption>原文 Table III（论文原图，图内英文标注保持不动）：各方法的参数量、显存占用、GFLOPs 与训练/推理时间对比；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+  <table>
+    <tr><th>方法</th><th>Batch</th><th>LR</th><th>训练时长</th><th>Params</th><th>显存</th><th>GFlops</th><th>推理时间</th></tr>
+    <tr><td>TwIST</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>584s (CPU)</td></tr>
+    <tr><td>GAP-TV</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>874s (CPU)</td></tr>
+    <tr><td>λ-Net</td><td>5</td><td>1.5e-4</td><td>1 天</td><td>32.74M</td><td>84.42G</td><td>2096.8</td><td>38s (CPU)</td></tr>
+    <tr><td>MST</td><td>5</td><td>4e-4</td><td>3 天</td><td>4.04M</td><td>7.62G</td><td>1270.4</td><td>20s</td></tr>
+    <tr><td>DAUHST</td><td>5</td><td>4e-4</td><td>4 天</td><td>67.43M</td><td>17.98G</td><td>5708.6</td><td>17s</td></tr>
+    <tr><td>RDLUF-MixS²</td><td>1</td><td>2e-4</td><td>4 天</td><td>11.52M</td><td>18.26G</td><td>4820.0</td><td>15s</td></tr>
+    <tr><td>DERNN-LNLT</td><td>1</td><td>3e-4</td><td>4 天</td><td>22.11M</td><td>18.36G</td><td>10877.9</td><td>16s</td></tr>
+    <tr><td><b>ADRNN-XST</b></td><td><b>1</b></td><td><b>3e-4</b></td><td><b>2 天</b></td><td><b>2.69M</b></td><td><b>12.85G</b></td><td><b>2724.8</b></td><td><b>12s</b></td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table III 裁图的中文表头可检索版，数值与图内一一对应。</p>
+
+  <details class="note fold" data-fold="adu-22"><summary><span class="fold-lead"><b>训练设置（stage 参数与损失）：</b>stage 数 K=9 且<b>跨 stage 参数共享</b>（RNN 化，这是 2.69M 最小参数量的一大原因；对比 DAUHST 67.43M 很大程度耗在位置编码上）；内层迭代=1；μc=μp、λc=λp=1；batch size 1、lr 3e-4、单张 A100 80G 训 2 天。</span></summary><div class="fold-body">
+    <b>训练设置（stage 参数与损失）：</b>stage 数 K=9 且<b>跨 stage 参数共享</b>（RNN 化，这是 2.69M 最小参数量的一大原因；对比 DAUHST 67.43M 很大程度耗在位置编码上）；内层迭代=1；μc=μp、λc=λp=1；batch size 1、lr 3e-4、单张 A100 80G 训 2 天。<b>损失函数原文正文未显式给出</b>（需参考开源代码 ADRNN-XST）；GFlops 与推理时间不总相关（MST 的掩膜引导注意力循环重、GPU 优化差）。
+  </div></details>
+
+  <h3>5.7 消融实验（V-G，Tables IV–VII）</h3>
+  <figure>
+    <img src="images/tab-4.png" alt="原文 Table IV：数据子问题解法消融" style="max-width:100%">
+    <figcaption>原文 Table IV（论文原图，图内英文标注保持不动）：数据子问题解法（GD / CS / AD）的消融；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+  <table>
+    <tr><th>Table IV：数据子问题解法</th><th>PSNR↑</th><th>SSIM↑</th><th>SAM↓</th></tr>
+    <tr><td>梯度下降 GD</td><td>44.31</td><td>0.990</td><td>5.417</td></tr>
+    <tr><td>闭式解 CS（仅用 CASSI 模型推导）</td><td>44.65</td><td>0.990</td><td>4.821</td></tr>
+    <tr><td><b>交替方向 AD（本文）</b></td><td><b>45.37</b></td><td><b>0.991</b></td><td><b>4.406</b></td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table IV 裁图的中文表头可检索版，数值与图内一一对应。</p>
+
+  <details class="note fold" data-fold="adu-23"><summary><span class="fold-lead">闭式解 &gt; 梯度下降（更准）；交替方向再比闭式解高 <b>0.72 dB</b>——证明「把 PAN 引入数据子问题 + 交替求解」本身有效，不只是工程技巧。</span></summary><div class="fold-body">闭式解 &gt; 梯度下降（更准）；交替方向再比闭式解高 <b>0.72 dB</b>——证明「把 PAN 引入数据子问题 + 交替求解」本身有效，不只是工程技巧。</div></details>
+  <figure>
+    <img src="images/tab-5.png" alt="原文 Table V：注意力类型消融" style="max-width:100%">
+    <figcaption>原文 Table V（论文原图，图内英文标注保持不动）：不同注意力类型（MHA / MQA / GQA）的消融；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+  <table>
+    <tr><th>Table V：注意力类型</th><th>Params</th><th>GFlops</th><th>PSNR↑</th><th>SSIM↑</th><th>SAM↓</th></tr>
+    <tr><td>MHA</td><td>1.36M</td><td>165.19</td><td>45.29</td><td>0.991</td><td>4.406</td></tr>
+    <tr><td>MQA</td><td>1.25M</td><td>158.40</td><td>45.17</td><td>0.991</td><td>4.497</td></tr>
+    <tr><td><b>GQA</b></td><td><b>1.28M</b></td><td><b>159.33</b></td><td><b>45.37</b></td><td><b>0.991</b></td><td><b>4.406</b></td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table V 裁图的中文表头可检索版，数值与图内一一对应。</p>
+
+  <details class="note fold" data-fold="adu-24"><summary><span class="fold-lead">MQA 比 MHA 掉 0.12 dB（共享过度）；<b>GQA 比 MHA 高 0.08 dB、比 MQA 高 0.2 dB，且参数/算力更省</b>——作者解读：MHA 存在参数冗余，共享 K/V 把知识压缩进有限参数反而增强表示力。</span></summary><div class="fold-body">MQA 比 MHA 掉 0.12 dB（共享过度）；<b>GQA 比 MHA 高 0.08 dB、比 MQA 高 0.2 dB，且参数/算力更省</b>——作者解读：MHA 存在参数冗余，共享 K/V 把知识压缩进有限参数反而增强表示力。</div></details>
+  <figure>
+    <img src="images/tab-6.png" alt="原文 Table VI：交叉注意力消融" style="max-width:100%">
+    <figcaption>原文 Table VI（论文原图，图内英文标注保持不动）：交叉注意力（U-Net 拼接 / w/o X-GQA / w X-GQA）的消融；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+  <table>
+    <tr><th>Table VI：交叉注意力</th><th>Params</th><th>GFlops</th><th>PSNR↑</th><th>SSIM↑</th><th>SAM↓</th></tr>
+    <tr><td>U-Net（拼接两路输出）</td><td>31.07M</td><td>453.20</td><td>30.79</td><td>0.845</td><td>12.878</td></tr>
+    <tr><td>w/o X-GQA（全换 S-GQA，无支路通信）</td><td>1.28M</td><td>159.33</td><td>45.03</td><td>0.991</td><td>4.476</td></tr>
+    <tr><td><b>w X-GQA（完整 XST）</b></td><td><b>1.28M</b></td><td><b>159.33</b></td><td><b>45.37</b></td><td><b>0.991</b></td><td><b>4.406</b></td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table VI 裁图的中文表头可检索版，数值与图内一一对应。</p>
+
+  <details class="note fold" data-fold="adu-25"><summary><span class="fold-lead">即便没有支路通信，现代架构也远胜 U-Net；同参数同算力下，加入 X-GQA 再提 <b>0.34 dB</b>——直接证明跨光谱注意力挖掘 PAN⇄HSI 相关性的价值。</span></summary><div class="fold-body">即便没有支路通信，现代架构也远胜 U-Net；同参数同算力下，加入 X-GQA 再提 <b>0.34 dB</b>——直接证明跨光谱注意力挖掘 PAN⇄HSI 相关性的价值。</div></details>
+  <figure>
+    <img src="images/tab-7.png" alt="原文 Table VII：噪声水平消融" style="max-width:100%">
+    <figcaption>原文 Table VII（论文原图，图内英文标注保持不动）：不同噪声水平 σ 的消融；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+  <table>
+    <tr><th>Table VII：噪声水平 σ</th><th>PSNR↑</th><th>SSIM↑</th><th>SAM↓</th></tr>
+    <tr><td>σ = 0（仅泊松噪声）</td><td>45.37</td><td>0.991</td><td>4.406</td></tr>
+    <tr><td>σ = 10</td><td>45.38</td><td>0.991</td><td>4.404</td></tr>
+    <tr><td>σ = 30</td><td>44.31</td><td>0.990</td><td>4.732</td></tr>
+    <tr><td>σ = 50</td><td>42.12</td><td>0.988</td><td>5.845</td></tr>
+    <tr><td>σ = 70</td><td>40.38</td><td>0.983</td><td>6.522</td></tr>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table VII 裁图的中文表头可检索版，数值与图内一一对应。</p>
+
+  <figure>
+    <img src="images/fig-14.png" alt="原文 Fig. 14：真实室内场景 4 的消融实验" style="max-width:100%">
+    <figcaption>原文 Fig. 14（论文原图，图内英文标注保持不动）：真实室内场景 4 的消融实验（GD / CS-SMSA / AD-SMSA / AD-XMSA / AD-XMQA / ADRNN-XST），613 nm 处左眼等细节随组件加入逐步清晰。</figcaption>
+  </figure>
+
+  <details class="note fold" data-fold="adu-26"><summary><span class="fold-lead">低噪声（σ=10）反而微升（类似数据增强）；σ≥30 渐进退化，PSNR/SAM 先陡降后趋缓，模型对高噪声有韧性。</span></summary><div class="fold-body">低噪声（σ=10）反而微升（类似数据增强）；σ≥30 渐进退化，PSNR/SAM 先陡降后趋缓，模型对高噪声有韧性。真实场景消融（Fig. 14）链条：GD/CS-SMSA（模糊）→ AD-SMSA（AD 有效）→ AD-XMSA（交叉有效）→ AD-XMQA → <b>ADRNN-XST（AD-XGQA）最佳</b>，613 nm 左眼等细节最清晰。</div></details>
+</section>
+
+<!-- ======================= 6 结论 ======================= -->
+<section id="s10">
+  <h2>6 · 结论（VI. Conclusion）与全文回顾</h2>
+  <div class="card">
+    <p><b>原文结论。</b>本文提出交替方向 DUN——ADRNN，通过把 DCCHI 成像模型解耦为 CASSI 子问题与 PAN 子问题，解决了 DCCHI 数据子问题无法闭式求解的难题；两个子问题中数据项与联合先验交替求解。联合先验由 XST 挖掘：跨光谱注意力平等利用压缩 HSI 与 PAN 图像的相关性，GQA 缓解参数与计算负担。此外搭建了真实 DCCHI 系统并采集大规模室内外场景。ADRNN-XST 在仿真与真实数据上均达 SOTA。</p>
+  </div>
+  <details class="note fold" data-fold="adu-27"><summary><span class="fold-lead"><b>带回 DAUHST 的一句话总结：</b>DAUF 的公式链（MAP→HQS→交替→闭式解→Woodbury→prox）在双相机下只有「对角性」一环断裂；ADRNN 用「外层再分一次 HQS、两路各自 Woodbury」把这一环补上（复杂度 O(n)→O(2n)），先验端则从单输入 HST 升级为双输入、跨光谱交叉注意力的 XST。</span></summary><div class="fold-body">
+    <b>带回 DAUHST 的一句话总结：</b>DAUF 的公式链（MAP→HQS→交替→闭式解→Woodbury→prox）在双相机下只有「对角性」一环断裂；ADRNN 用「外层再分一次 HQS、两路各自 Woodbury」把这一环补上（复杂度 O(n)→O(2n)），先验端则从单输入 HST 升级为双输入、跨光谱交叉注意力的 XST。罚函数全程是 HQS 二次罚——<b>没有 ADMM 的对偶变量与 −uᵀ(z−x) 项</b>，「交替方向」之名属于子问题级的交替求解，而非乘子法。
+  </div></details>
+</section>
+</div>
+
+<footer>
+  ADU-CSAP（ADRNN-XST）中文学习站 · 原文：Dong et al., IEEE TIP 2025 · 公式编号与原文一致 · 页面图引自原文 PDF
+</footer>
+<script>
+(function(){
+  var STORE = 'fold:adu:';
+  var blocks = Array.prototype.slice.call(document.querySelectorAll('details.fold'));
+  blocks.forEach(function(d){
+    var id = d.getAttribute('data-fold');
+    var s = d.querySelector('summary');
+    if(!id || !s) return;
+    function sync(){ s.setAttribute('aria-expanded', d.open ? 'true' : 'false'); }
+    try{ if(localStorage.getItem(STORE + id) === '1'){ d.open = true; } }catch(e){}
+    sync();
+    d.addEventListener('toggle', function(){
+      sync();
+      try{ localStorage.setItem(STORE + id, d.open ? '1' : '0'); }catch(e){}
+    });
+  });
+  window.addEventListener('beforeprint', function(){
+    blocks.forEach(function(d){
+      d.setAttribute('data-print-closed', d.open ? '0' : '1');
+      d.open = true;
+    });
+  });
+  window.addEventListener('afterprint', function(){
+    blocks.forEach(function(d){
+      if(d.getAttribute('data-print-closed') === '1'){ d.open = false; }
+      d.removeAttribute('data-print-closed');
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var DATA = {
+    xc:{t:'输入 X_C：CASSI 数据子问题的解', m:'H×W×Nλ ｜ 来自式 (39a)', b:'不是 2D 测量，也不是 <code>Φ_cᵀy_c</code> 那种伴随初值，而是上一轮 CASSI 数据子问题算出的<b>完整 HSI 估计</b>。它已经过一次「去噪」，所以 XST 拿到的起点比原始伴随解好得多。'},
+    xp:{t:'输入 X_P：PAN 数据子问题的解', m:'H×W×Nλ ｜ 来自式 (39b)', b:'同样是 3D 立方体，<b>不是 2D 全色图</b>——PAN 子问题的未知量本来就是 HSI，只是数据项由 PAN 测量约束。因此两条支路在形状上完全对等，这是「一视同仁」的第一步。'},
+    stem:{t:'Conv 3×3：提取浅层特征', m:'H×W×28 → H×W×C_s', b:'把 28 个波段映射到 <code>C_s</code> 个特征通道（记号与图中 C_s 一致）。放在最前面而不是用 patch embedding，是因为卷积自带局部性与平移等变性；两条支路各一个，参数独立。'},
+    sgqab:{t:'S-GQAB：光谱自注意力块', m:'H×W×C → H×W×C ｜ 式 (40)–(42)', b:'内部是 pre-norm 残差结构：<code>LN → S-GQA → ⊕ → LN → GDFN → ⊕</code>（弹窗里已画出 (b) 子图）。它管的是「本支路波段之间如何互补」——高光谱相邻波段高度相关，自注意力就是学这套相关结构，用来补缺失波段、压噪声。<br>弹窗里的 <b>S-GQA</b> 和 <b>GDFN</b> 还能继续点，分别展开 (e) 与 (d)。'},
+    xgqab:{t:'X-GQAB：交叉注意力块', m:'H×W×C → H×W×C ｜ 式 (43)–(45)', b:'结构与 S-GQAB 完全相同（弹窗里画出 (c) 子图），唯一差别是 <code>Q</code> 的来源换成了另一条支路的特征（橙色虚线）。于是注意力不再回答「我自己的波段怎么相关」，而是「对方想要的波段结构，能从我这边的哪些波段取到」。这就是 PAN ⇄ HSI 的唯一物理通道。<br>同样可以点进 <b>S-GQA</b> 与 <b>GDFN</b>。'},
+    ln:{t:'LN：层归一化', m:'H×W×C → H×W×C ｜ 形状不变，只改数值分布', b:'在每个空间位置（token）上，对 <code>C</code> 个通道做零均值、单位方差归一化，再乘可学习的 <code>γ</code>、加 <code>β</code>。它把「一个像素的光谱向量」拉回稳定尺度，后面的注意力不会被个别高亮波段带偏。<br>这里用的是 <b>pre-norm</b>：LN 放在注意力和前馈之前，残差直连从旁边绕过它们——深层堆叠时训练更稳、梯度更好传。它不改变 H、W、C，所以图上这一步形状不变。'},
+    fin:{t:'X_In：块输入特征', m:'H×W×C ｜ 来自上一层', b:'块与块之间形状不变，所以这里的 X_In 就是上一个块的 X_Out（第一个块则是 stem 卷积的结果）。两条支路各有自己的 X_In；在 X-GQAB 里它只负责提供 <code>K</code>、<code>V</code>。'},
+    fout:{t:'X_Out：块输出特征', m:'H×W×C → 与输入同形', b:'两次残差相加后的结果，形状与 X_In 完全一致——这正是 S-GQAB / X-GQAB 能任意堆叠、插进 U 形主干任何尺度都不改张量形状的原因。'},
+    add:{t:'⊕：块内残差相加', m:'H×W×C + H×W×C → H×W×C', b:'把「LN + 注意力 / 前馈算出的修正量」加回主干。pre-norm 下残差是<b>恒等直连</b>、不经过 LN，梯度可以原样回传，这是 Transformer 能堆深的关键；它与主干末端把 <code>R</code> 加回 <code>X</code> 的 ⊕ 是同一个运算，只是这里加的是特征。'},
+    fq:{t:'X_Query：来自对方支路', m:'H×W×C', b:'本支路 S-GQAB 输出的副本，斜穿到对方 X-GQAB，<b>只当 Q</b>。它决定「我想问什么」；被检索的内容（K、V）仍来自对方自己的 X_In。'},
+    conv11:{t:'Conv 1×1：逐像素通道混合', m:'H×W×C → H×W×C′', b:'只看同一个像素的 C 个通道做线性组合，<b>不跨空间</b>。在 GQA 里用来生成 Q / K / V；在 GDFN 里用来升维再降维（通常升到 4C 再回 C）。'},
+    dconv:{t:'DConv 3×3：depthwise 空间卷积', m:'H×W×C → H×W×C（逐通道）', b:'每个通道各自做 3×3 卷积、通道间不混合，参数量只有普通 3×3 卷积的 <code>1/C</code>。注意力管全局波段关系，它补<b>邻近像素的局部上下文</b>。'},
+    gelu:{t:'GELU：平滑版 ReLU', m:'逐元素，形状不变', b:'<code>GELU(x)=x·Φ(x)</code>，用正态分布的 CDF 代替 ReLU 的硬截断，负值附近仍有非零梯度。GDFN 里只加在下路（内容支路），上路保持线性当门。'},
+    mul:{t:'⊙：逐元素相乘（门控）', m:'H×W×C ⊙ H×W×C → H×W×C', b:'上路线性结果当<b>门</b>、下路带 GELU 的结果当<b>内容</b>，逐元素相乘 = 用门控逐像素、逐通道地筛选内容，比单次卷积更灵活。'},
+    qkvproj:{t:'W_p / W_d：生成 Q、K、V', m:'H×W×C → Q(H×W×C) + K,V(H×W×C/2)', b:'先 <code>Conv 1×1</code> 做逐像素跨通道混合，再 <code>DConv 3×3</code> 注入空间上下文，最后线性映射出 Q、K、V。<b>Q 保留 C 通道，K、V 只算 C/2</b>——这是 GQA 省参数的第一步。'},
+    qhead:{t:'Q 劈成两头', m:'H×W×C → Q₁、Q₂ ∈ H×W×C/2', b:'把 C 个查询通道对半劈开，两个头各用一半、各自算一套注意力；<b>K、V 则是共享的</b>（见右边）。所以头数像多头注意力，K/V 开销却接近单头——这就是分组查询注意力。'},
+    kvhead:{t:'K、V 只算 C/2 并复制', m:'H×W×C/2 → K₁,V₁ / K₂,V₂', b:'K、V 只投影出 C/2 通道，然后复制一份给第二个头。相比每个头各有一套 C/2 的 K/V（标准多头），投影参数量和显存直接减半——GQA 的全部节省就来自这里。'},
+    attn:{t:'A_i = softmax(σ_i K_iᵀ Q_i)', m:'KᵀQ ∈ (C/2)×(C/2) → A_i → ×V_i → 拼接', b:'注意力矩阵不是 H×W×H×W，而是 <code>(C/2)×(C/2)</code>：<code>KᵀQ</code> 先把空间维 HW 求和消掉，只剩通道×通道的相关性；<code>σ_i</code> 是每个头一个可学习缩放。<code>A_iV_i</code> 再把相关性映射回空间特征，两头拼接后过 1×1 得到 X_Out。<br>因此复杂度 <code>O(HWC²)</code>：与分辨率线性、与通道平方。'},
+    cross:{t:'支路交叉：X-GQAB 的两个输入', m:'本支路特征 → X_In（K、V）｜ 对方特征 → X_Query（Q）', b:'每个 S-GQAB 的输出分两路：一路直行进入本支路 X-GQAB 当 <code>X_In</code>（提供 K、V），另一路斜穿到对方支路的 X-GQAB 当 <code>X_Query</code>（提供 Q）。因此每一层 X-GQAB 都是双向的，不是单向「PAN 帮 HSI」。'},
+    skip:{t:'跳连：拼接 Ⓒ + Conv 1×1', m:'同尺度特征拼接（通道×2）→ 1×1 降回原通道', b:'每条支路 2 条跳连，全图共 4 条；最深层（1/8 分辨率处）没有跳连，属标准 U-Net 做法。作用是让上采样时能直接拿回被下采样丢掉的高频空间细节——高光谱里浅层的空间信息最干净。'},
+    samp:{t:'下采样 / 上采样：stride-2 的 Conv 3×3', m:'3 次下采样 + 3 次上采样，H → H/8 → H', b:'下采样扩大感受野，让注意力能在更大范围上比较波段；上采样恢复分辨率。三次下采样意味着网络在 4 个尺度上工作，每个尺度都有一对 S/X-GQAB（原文未逐级标注各尺度层数）。'},
+    tail:{t:'末端 Conv 3×3：生成残差 R', m:'H×W×C → H×W×Nλ', b:'输出的不是图像本身，而是<b>残差图</b>。这一步把特征通道数换回波段数，与最前面的 Conv 3×3 对称。'},
+    resid:{t:'残差相加 ⊕', m:'X̂ = X + R', b:'网络只需学「修正量」而非整幅图，深层可专注于高频与光谱细节，也避免梯度衰减。相加两项形状必须一致，所以前面的 Conv 3×3 必须把通道还原为 <code>Nλ</code>。'},
+    fusion:{t:'两分支融合 ⊕', m:'X_Out = X̂_C + X̂_P', b:'原文是<b>相加，不是平均</b>（没有除以 2）。两条支路各自都带残差，所以这个和同时包含「输入」与「两路修正」。融合结果作为联合先验 <code>z</code> 回灌下一轮。'},
+    out:{t:'输出 z：联合先验', m:'H×W×Nλ ｜ 式 (39c)', b:'XST 只有<b>一个</b>输出，这点常被忽略。正因为两路共用同一个 z，式 (19) 里被拆成两个 <code>J</code> 的先验才真正是「同一个 J」；若各回各的，就退化成两个独立的单相机 DUN。'},
+    gdfn:{t:'GDFN：门控深度卷积前馈', m:'取自 Restormer [57]', b:'输入分两路：上路 <code>Conv1×1 → DConv3×3</code> 只做线性变换，充当「门」；下路同样两层再多一个 GELU，充当「内容」。两者逐元素相乘后用 Conv1×1 回到原通道。<b>关键是 DConv 3×3</b>：depthwise 让每个通道独立做 3×3，参数量只有普通卷积的 1/C，却补回了注意力完全缺失的局部空间邻接。'},
+    sgqa:{t:'S/X-GQA 内部：Q、K、V 怎么来', m:'Q ∈ H×W×C，K、V ∈ H×W×C/2', b:'先用 Conv1×1（聚合逐像素跨通道上下文）+ DConv3×3（编码通道维空间上下文）生成三组特征。GQA 的分组点在 K/V：Q 算出 C 通道后劈成两头 Q1、Q2（各 C/2），K、V 只算 C/2 通道、<b>复制一份</b>给第二个头。省的是 K/V 投影，注意力的矩阵乘一点没省。reshape 后 <code>KᵀQ</code> 得到 (C/2)×(C/2) 的注意力矩阵——空间维 HW 在矩阵乘中被求和消掉，所以复杂度与分辨率无关。'},
+    shape:{t:'全流程形状变化', m:'H×W×Nλ → H×W×C → … → H×W×Nλ', b:'① 两条输入 H×W×Nλ；② 各自 Conv3×3 → H×W×C；③ 交替过 S/X-GQAB，期间 3 次下采样到 H/8；④ 3 次上采样回 H×W，每次与同尺度跳连拼接后 1×1 降通道；⑤ 末端 Conv3×3 → R ∈ H×W×Nλ；⑥ X̂ = X + R；⑦ X_Out = X̂_C + X̂_P。'}
+  };
+  var root = document.getElementById('xstMap');
+  var modal = document.getElementById('xstModal');
+  if(!root || !modal) return;
+  var dlg = modal.querySelector('.xst-dialog');
+  var tEl = document.getElementById('xstMTitle');
+  var mEl = document.getElementById('xstMMeta');
+  var bEl = document.getElementById('xstMBody');
+  var fEl = document.getElementById('xstMFig');
+  var back = document.getElementById('xstMBack');
+  var backBtn = document.getElementById('xstMBackBtn');
+  var closeBtn = document.getElementById('xstClose');
+  var stack = [];
+  var curKey = '';
+  var lastFocus = null;
+
+  function render(k){
+    var d = DATA[k];
+    if(!d) return;
+    tEl.textContent = d.t;
+    mEl.textContent = d.m;
+    bEl.innerHTML = d.b;
+    fEl.innerHTML = '';
+    fEl.hidden = true;
+    back.hidden = stack.length === 0;
+    dlg.scrollTop = 0;
+  }
+  function open(k, trigger){
+    if(!DATA[k]) return;
+    lastFocus = trigger || document.activeElement;
+    stack = [];
+    curKey = k;
+    render(k);
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function drill(k){
+    if(!DATA[k] || k === curKey) return;
+    stack.push(curKey);
+    curKey = k;
+    render(k);
+    backBtn.focus();
+  }
+  function goBack(){
+    if(!stack.length) return;
+    curKey = stack.pop();
+    render(curKey);
+  }
+  function close(){
+    modal.hidden = true;
+    document.body.style.overflow = '';
+    if(lastFocus && lastFocus.focus){ lastFocus.focus(); }
+  }
+
+  function hit(e){
+    return e.target && e.target.closest ? e.target.closest('[data-k]') : null;
+  }
+
+  root.addEventListener('click', function(e){
+    var n = hit(e);
+    if(!n || !root.contains(n)) return;
+    open(n.getAttribute('data-k'), n);
+  });
+  root.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var n = hit(e);
+    if(!n) return;
+    e.preventDefault();
+    open(n.getAttribute('data-k'), n);
+  });
+
+  modal.addEventListener('click', function(e){
+    if(e.target === modal){ close(); return; }
+    if(e.target.closest('#xstClose')){ close(); return; }
+    if(e.target.closest('#xstMBackBtn')){ goBack(); return; }
+    var n = e.target.closest('.xst-mini [data-k]');
+    if(n){ drill(n.getAttribute('data-k')); }
+  });
+  modal.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    var n = e.target.closest('.xst-mini [data-k]');
+    if(!n) return;
+    e.preventDefault();
+    drill(n.getAttribute('data-k'));
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && !modal.hidden){ close(); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTDU 代码从零学 · 调用链、形状与逐行精读</title>
+<meta name="description" content="DTDU 两份源码 ZKSA.py 与 ZKSI.py 的零基础学习站：调用链、张量形状、色散坐标、闭式更新、先验网络、坑点、源码检索与自测。">
+<link rel="stylesheet" href="code.css">
+</head>
+<body>
+<div class="gnav">
+  <a class="home" href="../../../index.html" target="_blank" rel="noopener">← 总目录</a><span class="sep">|</span>
+  <a href="index.html" target="_blank" rel="noopener">DTDU 论文精读</a><span class="sep">|</span>
+  <span class="cur">代码从零学</span><span class="sep">|</span>
+  <a href="source/ZKSA.py" target="_blank" rel="noopener">ZKSA.py</a><span class="sep">|</span>
+  <a href="source/ZKSI.py" target="_blank" rel="noopener">ZKSI.py</a><span class="sep">|</span>
+  <a href="../../12_DDUT/website/index.html" target="_blank" rel="noopener">DDUT</a><span class="sep">|</span>
+  <a href="../../13_PADUT/website/index.html" target="_blank" rel="noopener">PADUT</a>
+</div>
+<header class="topbar">
+  <b>DTDU / CODE LAB</b>
+  <nav class="topnav" aria-label="代码学习导航">
+    <a href="#route">路线</a><a href="#paper">论文预备</a><a href="#map">调用链</a><a href="#shapes">形状</a>
+    <a href="#stage">阶段</a><a href="#formula-map">公式对照</a><a href="#optics">色散</a><a href="#compare">版本</a>
+    <a href="#experiments">实验</a><a href="#pitfalls">坑点</a><a href="#deep">精读</a><a href="#source">源码</a><a href="#quiz">自测</a>
+  </nav>
+</header>
+<div class="reading-track" aria-hidden="true"><i id="readingBar"></i></div>
+<div class="layout">
+<aside class="side-toc" aria-label="页内目录">
+  <div class="label">LEARNING PATH / 学习路径</div>
+  <a href="#route">01 四层学习路线</a>
+  <a href="#paper">02 论文预备课</a>
+  <a href="#map">03 一条调用链</a>
+  <a href="#shapes">04 张量形状账本</a>
+  <a href="#stage">05 每阶段在做什么</a>
+  <a href="#formula-map">06 公式 ↔ 代码地图</a>
+  <a href="#optics">07 色散坐标实验</a>
+  <a href="#compare">08 ZKSA / ZKSI 差异</a>
+  <a href="#experiments">09 实验与配置</a>
+  <a href="#pitfalls">10 难点与坑点</a>
+  <a href="#deep">11 分段精读</a>
+  <a href="#source">12 完整源码检索</a>
+  <a href="#run">13 运行与排错</a>
+  <a href="#quiz">14 自测与进度</a>
+  <div class="side-progress">
+    <strong id="sidePercent">0%</strong>
+    <p>路线卡片已完成 <span id="sideDone">0</span>/4<br>进度只保存在当前浏览器</p>
+    <div class="side-bar"><i id="sideBar"></i></div>
+    <button class="btn small reset-progress" id="resetProgress" style="margin-top:10px">重置学习记录</button>
+  </div>
+</aside>
+<main>
+<section class="hero" id="top">
+  <div class="kicker">FROM PAPER TO PYTHON / 代码实验手册</div>
+  <h1>先看懂数据怎么流，<br>再读懂公式为什么这样写。
+    <span>DTDU · ZKSA.py / ZKSI.py 零基础代码导读</span>
+  </h1>
+  <p class="lead">这不是把论文注释重复一遍，而是带你回答四个问题：<b>输入是什么、每一步变成什么形状、为什么这样更新、出错时去哪一行。</b>先掌握三个变量和“每阶段三步”的循环，再进入 Transformer 细节。</p>
+  <div class="hero-actions">
+    <a class="btn primary" href="#route">从这里开始 →</a>
+    <a class="btn" href="#map">查看调用链</a>
+    <a class="btn" href="source/ZKSA.py" download>下载 ZKSA.py</a>
+    <a class="btn" href="source/ZKSI.py" download>下载 ZKSI.py</a>
+  </div>
+  <div class="hero-meta">
+    <span><b>ZKSA</b> 674 行 · HST 先验</span>
+    <span><b>ZKSI</b> 723 行 · In2SET 先验</span>
+    <span><b>代码默认</b> K = 3 · 论文主表 9-stage</span>
+    <span><b>默认输入</b> 256×256 · 28 波段</span>
+  </div>
+  <div class="spectrum" aria-hidden="true"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i><i style="--k:10"></i><i style="--k:11"></i><i style="--k:12"></i><i style="--k:13"></i></div>
+</section>
+
+<section id="route">
+  <h2><span class="num">01 / START</span>四层学习路线</h2>
+  <p class="section-intro">不要从第 1 行的截断正态初始化开始读。那是工具函数，不是主线。按下面四层走，第一轮可以先跳过所有注意力公式。</p>
+  <div class="check-grid">
+    <button class="check-card" data-step="0" aria-pressed="false"><span class="tick">✓</span><span class="step">LEVEL 0 · 约 15 分钟</span><strong>认输入与变量</strong><span>分清 y、Φ、RGB、SRF，以及 x / xr / z。</span></button>
+    <button class="check-card" data-step="1" aria-pressed="false"><span class="tick">✓</span><span class="step">LEVEL 1 · 约 25 分钟</span><strong>抓住主调用链</strong><span>从 forward 跟到 initial、D_R、D_C、P。</span></button>
+    <button class="check-card" data-step="2" aria-pressed="false"><span class="tick">✓</span><span class="step">LEVEL 2 · 约 40 分钟</span><strong>读懂两个闭式解</strong><span>只看矩阵形状与残差，不手推完整 Woodbury。</span></button>
+    <button class="check-card" data-step="3" aria-pressed="false"><span class="tick">✓</span><span class="step">LEVEL 3 · 按需深入</span><strong>进入先验网络</strong><span>HST 的半洗牌注意力，或 In2SET 的三路交互。</span></button>
+  </div>
+  <div class="note"><b>第一轮的完成标准：</b>你能说出“每个 stage 先用 RGB 把 x 拉向 xr，再用 CASSI 测量校正得到 x，最后去噪得到 z”，并能在源码中找到这三步。暂时不懂 q/k/v 不影响理解 DTDU 的贡献。</div>
+  <button class="btn small reset-progress" type="button" style="margin:0 0 14px">重置全部学习记录</button>
+  <div class="grid two">
+    <div class="card">
+      <h3 class="mt0">开始前只需要一点 PyTorch</h3>
+      <ul>
+        <li><code>[B,C,H,W]</code>：批次、通道、高、宽；矩阵乘法常把后两维当作矩阵。</li>
+        <li><code>reshape(B,C,H*W)</code>：把每个像素拉成一列，不改变元素顺序。</li>
+        <li>广播：尾部维度为 1 时可自动扩展，例如 <code>[B,1,1,1]</code> 的参数乘到 <code>[B,28,H,W]</code>。</li>
+        <li><code>permute</code> 换轴；<code>contiguous</code> 让内存连续；<code>chunk(2,dim=-1)</code> 沿最后一维切两半。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="mt0">这份代码能做什么、不能做什么</h3>
+      <p>两个文件是<b>模型与算子定义</b>，不是完整训练工程。它们不包含数据集读取、训练循环、损失函数、PSNR 计算、掩膜生成和 checkpoint 加载。</p>
+      <p class="mb0">直接运行 <code>python ZKSA.py</code> 通常只会结束而没有输出；要前向验证，需要自己构造或从原仓库接入 <code>y / input_mask / rgb / srf</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section id="paper">
+  <h2><span class="num">02 / PAPER FIRST</span>论文预备课：代码究竟在解什么问题？</h2>
+  <p class="section-intro">先不需要推导矩阵。你只要把“两台相机拍到什么、要恢复什么、为什么难”弄清楚，后面的每个变量都会有位置。以下论文知识依据项目内 <a href="../paper.pdf" target="_blank" rel="noopener">paper.pdf</a>（H. Zhang et al., <i>Optics &amp; Laser Technology</i> 204, 116543）；“通俗理解”是学习解释，不是论文原句。</p>
+  <div class="source-legend">
+    <span><i class="dot paper"></i>原文模型 / 式号 / 实验</span>
+    <span><i class="dot code"></i>当前源码事实</span>
+    <span><i class="dot intuit"></i>通俗类比与归纳</span>
+    <a href="index.html#s3" target="_blank" rel="noopener">看完整论文推导 ↗</a>
+  </div>
+
+  <h3>2.1 输入不是“一张图”，而是同一情景的两种观测</h3>
+  <div class="grid two">
+    <div class="card">
+      <span class="tag blue">CASSI 支路 · 式 (1)–(4)</span>
+      <h3>编码孔径 + 色散，把 31/28 个波段压成一张灰度图</h3>
+      <p>高光谱立方体先被编码孔径逐波段调制，再经过色散元件横向错开，最后沿光谱维相加，得到二维测量 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>c</mi></msub></math>。它保留了空间与光谱信息，但每个探测器位置混叠了多个波段。</p>
+      <math display="block"><mrow><msub><mi>y</mi><mi>c</mi></msub><mo>=</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>+</mo><msub><mi>n</mi><mi>c</mi></msub></mrow></math>
+      <p class="small">代码中的 <code>y</code> 对应这里的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>c</mi></msub></math>；<code>Phi</code> 是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub></math> 的成像参数表示，<code>A / At</code> 则隐式实现了 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><mo>/</mo><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup></math>，并没有真的构造巨型矩阵。</p>
+    </div>
+    <div class="card">
+      <span class="tag amber">RGB 支路 · 式 (5)</span>
+      <h3>同一情景还有一张三通道彩色图</h3>
+      <p>RGB 相机直接提供较高空间信噪比的三通道观测 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>r</mi></msub></math>。每个像素的 RGB 值，可以看作该像素光谱经过相机光谱响应函数积分后的结果。</p>
+      <math display="block"><mrow><msub><mi>y</mi><mi>r</mi></msub><mo>=</mo><msub><mi>Φ</mi><mi>r</mi></msub><mi>x</mi><mo>+</mo><msub><mi>n</mi><mi>r</mi></msub></mrow></math>
+      <p class="small">代码中的 <code>rgb</code> 对应 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>r</mi></msub></math>，<code>srf</code> 是光谱响应矩阵。论文式 (19) 进一步写成逐像素形式 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Y</mi><mi>r</mi></msub><mo>=</mo><msub><mi>X</mi><mi>r</mi></msub><msub><mi>S</mi><mi>r</mi></msub></math>，避免构造巨大的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub></math>。</p>
+    </div>
+  </div>
+  <figure class="paper-figure">
+    <img src="images/fig-2.png" alt="论文 Fig.2：分束器、CASSI 与 RGB 双相机系统" loading="lazy">
+    <figcaption>原文 Fig. 2：分束器把入射光分给 CASSI 与 RGB 两条支路。图片来自项目内论文精读页，仅用于学习；完整图注见<a href="index.html#s2" target="_blank" rel="noopener">论文站第 2 节</a>。</figcaption>
+  </figure>
+
+  <h3>2.2 目标函数：既要符合两台相机，又要像一张干净的高光谱图</h3>
+  <p>论文从最大后验估计（MAP）出发，把重建写成“测量误差 + 图像先验”（式 7），再引入辅助变量 <code>z</code> 与半二次分裂（HQS），交替求解数据项和先验项（式 8–11）。</p>
+  <div class="formula-strip">
+    <div><span class="eqno">式 (7)</span><math display="block"><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><munder><mo>argmin</mo><mi>x</mi></munder><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math><small>联合数据项 + 先验</small></div>
+    <div><span class="eqno">式 (14)</span><math display="block"><mrow><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>r</mi></msub><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math><small>引入 xr，解耦两个数据项</small></div>
+    <div><span class="eqno">式 (15)</span><math display="block"><mrow><mo>…</mo><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo></mrow></math><small>再引入 z，分离数据与先验</small></div>
+  </div>
+  <div class="tip"><b>通俗理解三个变量：</b><code>x</code> 是 CASSI 支路认可的高光谱估计；<code>xr</code> 是 RGB 支路认可、同时被拉向当前 <code>x</code> 的估计；<code>z</code> 是去噪先验认可的干净估计。<b><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub></math> 管 x 与 xr 的一致，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>2</mn></msub></math> 管 x 与 z 的一致。</b>交替更新就是让三者逐渐靠近，而不是让某一个变量单独满足所有目标。</div>
+
+  <h3>2.3 为什么必须解耦？联合矩阵破坏了 CASSI 的对角优势</h3>
+  <p>对单纯 CASSI，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup></math> 在论文的成像假设下可近似 / 化为对角阵，因此 Woodbury 后的高维求逆可变成逐元素除法（式 13、26）。但双相机联合感知矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><mo>=</mo><mo>[</mo><msub><mi>Φ</mi><mi>c</mi></msub><mo>;</mo><msub><mi>Φ</mi><mi>r</mi></msub><mo>]</mo></math> 使 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mi>T</mi></msup></math> 不再保持同样的对角性；RGB 项虽然只有 3 个观测通道，却引入光谱响应耦合，导致高维逆难以快速计算。</p>
+  <div class="grid three">
+    <div class="mini-flow"><span>① 原式 (17)</span><strong>RGB 高维逆</strong><p><math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>Φ</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi></math> 作用在 HWC 维，不能直接求逆。</p></div>
+    <div class="mini-flow"><span>② 式 (19)–(21)</span><strong>按像素写 RGB</strong><p>共享的 SRF 被单独拿出，先得到 C×C 形式。</p></div>
+    <div class="mini-flow"><span>③ 式 (22)</span><strong>缩到 3×3</strong><p>再用矩阵求逆引理，每个样本只需求一次 3×3 逆，该样本所有像素共用。</p></div>
+  </div>
+  <div class="note"><b>论文的核心贡献不是发明更强的 Transformer：</b>它把联合数据项拆成可快速求解的 <code>D_R</code> 与 <code>D_C</code>，先验网络 <code>P</code> 仍沿用 DAUHST / In2SET。论文在第 6.3 节消融中使用相同先验和相同 stage 数比较数据项解法，Table 3 所列各解法参数量一致，用于在该实验条件下比较求解方式（见<a href="index.html#s4" target="_blank" rel="noopener">论文站第 4 节</a>与<a href="index.html#s6" target="_blank" rel="noopener">实验表</a>）。</div>
+
+  <h3>2.4 符号表：论文记号、代码变量与形状</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>论文符号</th><th>含义</th><th>代码对应</th><th>备注</th></tr></thead>
+      <tbody>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mi>W</mi><mi>C</mi></mrow></msup></math></td><td>待求高光谱立方体的向量</td><td><code>x</code>，四维 <code>[B,C,H,W]</code>；矩阵运算时拉平</td><td>论文 HWC 向量与代码 BCHW 排列不同，只是表示方式</td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>c</mi></msub><mo>/</mo><msub><mi>Φ</mi><mi>c</mi></msub></math></td><td>CASSI 测量 / 感知矩阵</td><td><code>y / Phi</code>，配合 <code>A、At、shift</code></td><td>不实例化巨型 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub></math></td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>r</mi></msub><mo>/</mo><msub><mi>Φ</mi><mi>r</mi></msub></math></td><td>RGB 测量 / 感知矩阵</td><td><code>rgb</code>；<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub></math> 由 <code>srf</code> 隐式表示</td><td>代码 <code>rgb_in</code> 形状 <code>[B,3,HW]</code></td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>C</mi><mo>×</mo><mn>3</mn></mrow></msup></math></td><td>论文光谱响应矩阵</td><td><code>srf_T</code>，由 <code>srf [B,3,C]</code> 转置</td><td>代码 <code>srf</code> 本身是 3×C，方向与论文 S_r 相反</td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub><mo>/</mo><msub><mi>X</mi><mi>r</mi></msub></math></td><td>RGB 子问题的中间估计</td><td><code>xr</code></td><td>先 <code>[B,C,HW]</code>，再 reshape 回四维</td></tr>
+        <tr><td><code>z</code></td><td>先验子问题的辅助变量 / 去噪结果</td><td><code>z</code></td><td>初始化与每阶段 P 的输出</td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub></math></td><td>RGB–CASSI 一致性权重</td><td><code>alpha1 / alpha11</code></td><td><code>alpha11=sum(alpha1,dim=1)</code>，数值不变、少一维</td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>2</mn></msub></math></td><td>x–z 惩罚权重</td><td><code>alpha2</code></td><td>与 alpha1 一起由 PE 输出</td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mo>=</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub></math></td><td>CASSI 更新的总权重</td><td><code>mu</code>；<code>mu1=sum(mu,dim=1)</code></td><td><b>代码 mu1 ≠ 论文 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub></math></b>；代码 mu1 对应论文 μ</td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>β</mi></math>（论文未给矩阵推导）</td><td>去噪网络的噪声水平条件</td><td><code>beta</code>，扩展成 <code>[B,1,H,W]</code></td><td>由 PE 输出，与 x、RGB 拼成 32 通道</td></tr>
+        <tr><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo></math></td><td>图像先验正则项</td><td>没有显式 λR；由学习式去噪器 <code>P</code> 隐式近似</td><td>不是在代码里手写 TV / 稀疏正则</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">论文依据：式 (4)–(6)、(14)–(15)、(19)–(28)。完整公式与逐式解释见 <a href="index.html#s3" target="_blank" rel="noopener">论文站第 3–4 节</a>；本页只保留建立代码直觉所需的部分。</p>
+</section>
+
+<section id="map">
+  <h2><span class="num">03 / CALL CHAIN</span>一条调用链看懂全局</h2>
+  <p class="section-intro">点击节点，查看它的职责、输入输出和源码位置。先沿第一行从左到右走一遍，再进入循环内部。行号对应本页提供的原始文件。</p>
+  <div class="card flat">
+    <div class="seg" id="chainVersion" aria-label="选择源码版本">
+      <button class="on" data-version="ZKSA">ZKSA · HST</button><button data-version="ZKSI">ZKSI · In2SET</button>
+    </div>
+    <div class="chain-map" id="chainMap" aria-label="可点击的函数调用链"></div>
+    <div class="chain-detail" id="chainDetail" aria-live="polite"></div>
+  </div>
+  <div class="warn"><b>最重要的执行顺序：</b>多个 stage 是串行的。上一阶段的 <code>z</code> 与 <code>x</code> 会进入下一阶段；不是把同一段代码并行执行多次。各阶段去噪器在 <code>ModuleList</code> 中且<b>不共享权重</b>；“三个”只适用于 K=3。</div>
+</section>
+
+<section id="shapes">
+  <h2><span class="num">04 / SHAPES</span>先背下这张形状账本</h2>
+  <p class="section-intro">以下按仿真默认配置：<code>B=1, C=28, H=W=256, step=2</code>，色散后的测量宽度 <code>Wc=310</code>。批次维不影响矩阵乘法的理解。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>名字</th><th>代码中的形状</th><th>它到底是什么</th><th>易错点</th></tr></thead>
+      <tbody>
+        <tr><td><code>y</code></td><td class="shape">[B,256,310]</td><td>CASSI 的二维灰度测量</td><td>没有通道维；原始尺度直接进入数据项</td></tr>
+        <tr><td><code>Phi</code></td><td class="shape">[B,28,256,310]</td><td>含编码孔径与色散坐标的掩膜</td><td>由 <code>input_mask</code> 传入，不是模型内部生成</td></tr>
+        <tr><td><code>Phi_s</code></td><td class="shape">[B,256,310]</td><td>各波段掩膜平方和，即 <code>Σ Phi²</code></td><td>也在模型外计算；不是 <code>Phi.sum(1)</code></td></tr>
+        <tr><td><code>rgb</code></td><td class="shape">[B,3,256,256]</td><td>RGB 引导图像</td><td>ZKSI 还会用它提三层特征，不只拼接</td></tr>
+        <tr><td><code>srf</code></td><td class="shape">[B,3,28]</td><td>28 波段到 RGB 三通道的光谱响应</td><td>ZKSI 做了 <code>/srf.max()</code>，ZKSA 没有</td></tr>
+        <tr><td><code>x</code></td><td class="shape">[B,28,256,256]</td><td>CASSI 数据项更新后的高光谱估计</td><td>进入去噪器前会被拉平成 <code>[B,28,65536]</code></td></tr>
+        <tr><td><code>xr</code></td><td class="shape">[B,28,65536] → [B,28,256,256]</td><td>RGB 数据项给出的中间估计</td><td>它是 RGB 支路的解，不是另一个网络输出</td></tr>
+        <tr><td><code>z</code></td><td class="shape">[B,28,256,256]</td><td>先验去噪后的估计；也是下一阶段的旧 z</td><td>初始 z 来自 InitialNet；最终返回最后阶段的 z</td></tr>
+        <tr><td><code>alpha1 / alpha2 / beta</code></td><td class="shape">[B,1,1,1]</td><td>当前阶段的三个参数</td><td><code>alpha11</code> 与 <code>mu1</code> 求和后变成 <code>[B,1,1]</code></td></tr>
+        <tr><td><code>m</code></td><td class="shape">[B,28,256,256]</td><td><code>α1·xr + α2·z</code>，待投影的融合估计</td><td>先融合，再做 A(m)，不是分别拍两次</td></tr>
+        <tr><td><code>beta_repeat</code></td><td class="shape">[B,1,256,256]</td><td>广播成空间图的噪声水平</td><td>与 x、RGB 拼成 32 通道送入去噪器</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid two">
+    <div class="formula-card card">
+      <h3 class="mt0">测量宽度为什么是 310？</h3>
+      <math display="block"><mrow><msub><mi>W</mi><mi>c</mi></msub><mo>=</mo><mi>W</mi><mo>+</mo><mi>d</mi><mo>(</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>256</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>27</mn><mo>=</mo><mn>310</mn></mrow></math>
+      <p class="small">第 <code>i</code> 个光谱波段右移 <code>2i</code> 列，最后一个波段比第 0 波段多占 54 列。这里的 <code>i</code> 从 0 开始。</p>
+    </div>
+    <div class="formula-card card">
+      <h3 class="mt0">RGB 矩阵乘法的形状自检</h3>
+      <math display="block"><mrow><mo>[</mo><mi>B</mi><mo>,</mo><mn>28</mn><mo>,</mo><mn>3</mn><mo>]</mo><mo>·</mo><mo>[</mo><mi>B</mi><mo>,</mo><mn>3</mn><mo>,</mo><mn>65536</mn><mo>]</mo><mo>→</mo><mo>[</mo><mi>B</mi><mo>,</mo><mn>28</mn><mo>,</mo><mn>65536</mn><mo>]</mo></mrow></math>
+      <p class="small">把 <code>srf_T</code> 看作 <code>[28,3]</code>，把 <code>rgb_in</code> 看作 <code>[3,HW]</code>。中间的 <code>3×3</code> 求逆只作用在 RGB 响应空间。</p>
+    </div>
+  </div>
+  <p class="small">实测记录：2026-12-04 在 RTX 3060 上以 batch=1、K=1、随机输入执行前向，两版输出均为 <code>[1,28,256,256]</code> 且全部数值有限。这只是形状与可运行性检查，不是论文精度复现。</p>
+</section>
+<section id="stage">
+  <h2><span class="num">05 / ONE STAGE</span>把一个阶段拆成 8 个动作</h2>
+  <p class="section-intro">播放器按实际执行顺序讲解，不替代完整源码。你可以上一步 / 下一步，也可以点击播放。行号先显示 ZKSA；切换到 ZKSI 后会使用对应文件的行号。</p>
+  <div class="card flat" style="padding-bottom:12px">
+    <div class="seg" id="stageVersion">
+      <button class="on" data-version="ZKSA">ZKSA</button><button data-version="ZKSI">ZKSI</button>
+    </div>
+  </div>
+  <div class="player">
+    <div class="player-head">
+      <strong id="playerTitle">加载中…</strong>
+      <div class="player-controls">
+        <button class="btn small" id="playerPrev" aria-label="上一步">←</button>
+        <span class="player-step" id="playerStep">1 / 8</span>
+        <button class="btn small" id="playerNext" aria-label="下一步">→</button>
+        <button class="btn small" id="playerPlay">自动播放</button>
+      </div>
+    </div>
+    <div class="player-body">
+      <div class="player-code"><pre><code id="playerCode"></code></pre></div>
+      <div class="player-info">
+        <h4 id="playerName"></h4>
+        <p id="playerWhy"></p>
+        <span class="shape" id="playerShape"></span>
+        <p class="small" id="playerLines"></p>
+        <a id="playerLink" href="#deep">在分段精读中查看 →</a>
+      </div>
+    </div>
+    <div class="player-dots" id="playerDots" aria-hidden="true"></div>
+  </div>
+  <div class="note"><b>把一个 stage 压缩成一句话：</b>
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mi>k</mi></msup><mo>=</mo><msub><mi>D</mi><mi>C</mi></msub><mo>(</mo><msub><mi>D</mi><mi>R</mi></msub><mo>(</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>&minus;</mo><mn>1</mn></mrow></msup><mo>)</mo><mo>,</mo><msup><mi>z</mi><mrow><mi>k</mi><mo>&minus;</mo><mn>1</mn></mrow></msup><mo>)</mo></math>，然后
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup><mo>=</mo><mi>P</mi><mo>(</mo><msup><mi>x</mi><mi>k</mi></msup><mo>,</mo><mi>rgb</mi><mo>,</mo><msup><mi>&beta;</mi><mi>k</mi></msup><mo>)</mo></math>。
+    代码中的 <code>xr</code> 是 <code>DR</code> 的产物，<code>m</code> 只是 CASSI 更新里的加权中间量。
+  </div>
+  <div class="grid three">
+    <div class="card"><span class="tag amber">D_R</span><h3>RGB 数据项</h3><p>用 <code>srf</code> 把高光谱压成 RGB，再与真实 RGB 比较。逆矩阵只有 <b>3×3</b>；每个样本各求一次，该样本的所有像素共用，不是每个像素单独求逆。</p></div>
+    <div class="card"><span class="tag blue">D_C</span><h3>CASSI 数据项</h3><p>先把当前估计重新“拍”成二维测量，再计算残差，经 <code>Phi_s</code> 归一化和 <code>At</code> 反投影。</p></div>
+    <div class="card"><span class="tag teal">P</span><h3>先验去噪</h3><p>当前 <code>x</code> 与 RGB、β 拼接后进入去噪器。输出 <code>z</code> 既作为本阶段结果，也作为下一阶段输入。</p></div>
+  </div>
+  <div class="warn"><b>先统一矩阵方向：</b>为贴合代码，令 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>S</mi><mo>=</mo><mi>srf</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>3</mn><mo>×</mo><mn>28</mn></mrow></msup></math>；论文里的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>28</mn><mo>×</mo><mn>3</mn></mrow></msup></math> 与它互为转置。因此代码的 <code>srf_T</code> 对应论文的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub></math>，不要一边看论文一边把两个 S 的方向搞反。</div>
+  <div class="grid two">
+    <div class="card formula-card">
+      <h3 class="mt0">D_R：代码实际计算的展开式</h3>
+      <math display="block"><mrow>
+        <msub><mi>x</mi><mi>r</mi></msub><mo>=</mo><mi>x</mi><mo>+</mo>
+        <mfrac><mrow><msup><mi>S</mi><mi>T</mi></msup><msub><mi>y</mi><mi>r</mi></msub></mrow><msub><mi>α</mi><mn>1</mn></msub></mfrac><mo>−</mo>
+        <mfrac><mrow><msup><mi>S</mi><mi>T</mi></msup><mi>B</mi><mi>S</mi><msup><mi>S</mi><mi>T</mi></msup><msub><mi>y</mi><mi>r</mi></msub></mrow><msubsup><mi>α</mi><mn>1</mn><mn>2</mn></msubsup></mfrac><mo>−</mo>
+        <mfrac><mrow><msup><mi>S</mi><mi>T</mi></msup><mi>B</mi><mi>S</mi><mi>x</mi></mrow><msub><mi>α</mi><mn>1</mn></msub></mfrac>
+      </mrow></math>
+      <math display="block"><mrow><mi>B</mi><mo>=</mo><msup><mrow><mo>(</mo><mi>I</mi><mo>+</mo><mfrac><mrow><mi>S</mi><msup><mi>S</mi><mi>T</mi></msup></mrow><msub><mi>α</mi><mn>1</mn></msub></mfrac><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msup></mrow></math>
+      <p class="small"><code>d2</code> = 第一项 RGB 反投影；<code>b4</code> = 第二项修正；<code>c2</code> = 第三项修正；<code>b2</code> = B。代码中的 <code>rgb_in</code> 是这里的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>r</mi></msub></math>，且已拉成 <code>[B,3,HW]</code>，不要与 CASSI 测量 <code>y</code> 混淆。</p>
+    </div>
+    <div class="card formula-card">
+      <h3 class="mt0">D_C：加权融合 + 一次测量残差修正</h3>
+      <math display="block"><mrow>
+        <mi>x</mi><mo>=</mo><mfrac><msub><mi>α</mi><mn>1</mn></msub><mi>μ</mi></mfrac><msub><mi>x</mi><mi>r</mi></msub><mo>+</mo>
+        <mfrac><msub><mi>α</mi><mn>2</mn></msub><mi>μ</mi></mfrac><mi>z</mi><mo>+</mo>
+        <mfrac><mn>1</mn><mi>μ</mi></mfrac><msup><mi>A</mi><mi>T</mi></msup>
+        <mo>[</mo><mfrac><mrow><mi>μ</mi><mi>y</mi><mo>−</mo><mi>A</mi><mo>(</mo><mi>m</mi><mo>)</mo></mrow><mrow><mi>μ</mi><mo>+</mo><msub><mi>Φ</mi><mi>s</mi></msub></mrow></mfrac><mo>]</mo>
+      </mrow></math>
+      <math display="block"><mrow><mi>m</mi><mo>=</mo><msub><mi>α</mi><mn>1</mn></msub><msub><mi>x</mi><mi>r</mi></msub><mo>+</mo><msub><mi>α</mi><mn>2</mn></msub><mi>z</mi><mo>,</mo><mspace width="8px"></mspace><mi>μ</mi><mo>=</mo><msub><mi>α</mi><mn>1</mn></msub><mo>+</mo><msub><mi>α</mi><mn>2</mn></msub></mrow></math>
+      <p class="small"><code>Phi_z = A(m)</code>，<code>n = μy − Phi_z</code>，<code>Phi1 = Phi/μ</code>；最后的 <code>At(n/(mu1+Phi_s), Phi1)</code> 同时完成除以 μ 和 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>A</mi><mi>T</mi></msup></math> 反投影。这里的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>s</mi></msub></math> 是逐元素分母，不是额外学习的参数。</p>
+    </div>
+  </div>
+</section>
+
+<section id="formula-map">
+  <h2><span class="num">06 / FORMULA MAP</span>论文式号 ↔ 代码行：按求解顺序读</h2>
+  <p class="section-intro">读论文时不必从式 (1) 推到式 (28) 才允许看代码。先掌握下面 8 个关键位置，再回到完整推导。点击“看代码段”会切换到对应版本的精读章节；行号为 ZKSA / ZKSI。</p>
+  <div class="table-wrap">
+    <table class="formula-map-table">
+      <thead><tr><th>论文位置</th><th>数学在做什么</th><th>代码落点（ZKSA / ZKSI）</th><th>怎么核对</th></tr></thead>
+      <tbody>
+        <tr><td><a href="index.html#s2" target="_blank" rel="noopener">式 (1)–(6)</a></td><td>CASSI 与 RGB 的观测模型</td><td><code>initial</code>：533–574 / 618–649；<code>A/At</code>：356–372 / 455–468</td><td>看 y、Phi、rgb、srf 如何进入；不要去找显式 Φ 矩阵</td></tr>
+        <tr><td><a href="index.html#s3" target="_blank" rel="noopener">式 (7)–(13)</a></td><td>MAP、HQS 与“为什么需要 ΦΦᵀ 对角”</td><td>没有一一对应的函数；是 D_R / D_C 的设计依据</td><td>先理解 <code>(ΦᵀΦ+μI)⁻¹</code> 为什么不能硬算</td></tr>
+        <tr><td><a href="index.html#s3" target="_blank" rel="noopener">式 (14)–(15)</a></td><td>引入 xr、z，解耦 RGB 与 CASSI</td><td><code>forward</code>：580–671 / 652–723</td><td>找三个变量 xr、x、z，以及 alpha1、alpha2</td></tr>
+        <tr><td><a href="index.html#s4" target="_blank" rel="noopener">式 (16)–(18)</a></td><td>RGB 子问题与高维求逆困难</td><td>没有直接实现高维版本</td><td>不要在源码中寻找 3HW×3HW 矩阵</td></tr>
+        <tr><td><a href="index.html#s4" target="_blank" rel="noopener">式 (19)–(21)</a></td><td>逐像素 RGB 模型；C×C 形式</td><td><code>srf_T = srf.permute(0,2,1)</code>：593 / 663；矩阵乘法：623–631 / 693–698</td><td>检查 <code>[B,28,3]·[B,3,HW]</code> 与 SRF 方向</td></tr>
+        <tr class="key-row"><td><a href="index.html#s4" target="_blank" rel="noopener">式 (22)–(23)</a></td><td>3×3 Woodbury 闭式 RGB 更新，得到 xr</td><td><a href="#deep" data-open-chapter="dr">620–642 / 690–701</a></td><td><code>b1/b2</code> 是 3×3；<code>b4/c2/d2</code> 对应三项修正；最后 reshape</td></tr>
+        <tr class="key-row"><td><a href="index.html#s4" target="_blank" rel="noopener">式 (24)–(27)</a></td><td>CASSI 三项融合 + 对角分母残差修正，得到 x</td><td><a href="#deep" data-open-chapter="dc">645–658 / 704–714</a></td><td><code>m→Phi_z→n→At</code>；<code>Phi_s</code> 是 Φ² 的波段求和</td></tr>
+        <tr class="key-row"><td><a href="index.html#s4" target="_blank" rel="noopener">式 (28)</a></td><td>用深度网络近似 z 的近端去噪</td><td><a href="#deep" data-open-chapter="prior">662–666 / 716–719</a></td><td>输入 x、RGB、β；ZKSI 另有 rgb_list 第二参数</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid two">
+    <div class="card">
+      <h3 class="mt0">参数从哪里来？论文 Fig. 3 → HyPaNet</h3>
+      <p>论文称 PE 为参数估计模块，由 1×1 卷积、带步长的 3×3 卷积、全局平均池化和三个全连接层组成，为每个 stage 估计 <code>μ₁、μ₂、β</code>。代码对应 <code>HyPaNet</code>，输出通道数为 <code>3K</code>，经 Softplus 与 <code>+1e-6</code> 保证为正。</p>
+      <p class="small">代码位置：<a href="#deep" data-open-chapter="pe">ZKSA 411–431 / ZKSI 486–507</a>。注意 PE 的输入是初始化融合后的 28 通道特征，不是原始二维 y。</p>
+    </div>
+    <div class="card">
+      <h3 class="mt0">初始化不在式 (1)–(28) 的主推导里</h3>
+      <p>论文 Fig. 3 给出 InitialNet：将测量位移、编码掩膜和 RGB 拼接，经卷积得到初始 <code>x⁰、z⁰</code>。代码用 <code>fution</code> 处理 59 通道输入，再反向位移裁剪；同一份融合特征还重复计算了一次 PE 输入。</p>
+      <p class="small">代码位置：<a href="#deep" data-open-chapter="initial">ZKSA 533–574 / ZKSI 618–649</a>。其中局部 <code>y=y/14*2</code> 是代码事实，不能自动当成论文公式。</p>
+    </div>
+  </div>
+</section>
+
+<section id="optics">
+  <h2><span class="num">07 / OPTICS LAB</span>色散位移：看懂列坐标，就看懂了 A 与 At</h2>
+  <p class="section-intro">CASSI 不是把 28 个波段在通道维直接相加。每个波段先在宽度方向错开，再乘掩膜，最后沿波段求和。下面用 <b>4 个波段、宽 8</b> 的玩具网格演示；真实代码是 28 波段、宽 256、步长 2。</p>
+  <div class="lab">
+    <div class="lab-canvas-wrap"><canvas id="shiftCanvas" width="900" height="430" aria-label="色散位移示意图"></canvas></div>
+    <div class="lab-side">
+      <div class="seg" id="shiftMode"><button class="on" data-mode="A">A：前向位移</button><button data-mode="At">At：反向裁剪</button></div>
+      <label for="bandRange">高亮波段 i：<b id="bandValue">2</b></label>
+      <input id="bandRange" type="range" min="0" max="3" value="2" step="1">
+      <label for="stepRange">位移步长 d：<b id="stepValue">2</b></label>
+      <input id="stepRange" type="range" min="1" max="3" value="2" step="1">
+      <div class="lab-readout" id="shiftReadout"></div>
+      <p class="small">不同颜色只用于区分波段；真实掩膜还会逐像素改变数值。图中省略乘 <code>Phi</code> 与求和的数值，只展示列位置。</p>
+    </div>
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card">
+      <h3 class="mt0">A：从高光谱到测量</h3>
+      <ol>
+        <li><code>shift_torch(x,2)</code>：第 <code>i</code> 波段右移 <code>2i</code> 列，宽度 256→310。</li>
+        <li><code>x * Phi</code>：乘同一色散坐标下的编码掩膜。</li>
+        <li><code>sum(temp,dim=1)</code>：28 个波段加成一张 <code>[B,256,310]</code> 测量。</li>
+      </ol>
+      <p class="mb0 small">对应 <a href="#deep" data-open-chapter="operator">A / At 分段精读（ZKSA.py 第 356–372 行；ZKSI.py 第 455–468 行）</a>。</p>
+    </div>
+    <div class="card">
+      <h3 class="mt0">At：从测量回到高光谱</h3>
+      <ol>
+        <li>把一张二维 <code>y</code> 复制成 28 份。</li>
+        <li>逐波段乘 <code>Phi</code>，得到“猜测的各波段贡献”。</li>
+        <li><code>shift_back_torch</code>：第 <code>i</code> 波段从第 <code>2i</code> 列起裁回 256 宽。</li>
+      </ol>
+      <p class="mb0 small"><code>At</code> 是伴随算子，不是严格的物理逆算子；它没有除掉掩膜或求解逆问题。</p>
+    </div>
+  </div>
+  <div class="warn"><b>不要用旧版 <code>torch.roll</code> 理解当前流程。</b>文件里保留了 <code>shift_3d</code> / <code>shift_back_3d</code>，循环移位会把移出边界的像素绕回另一侧；当前 <code>A</code> / <code>At</code> 调用的是 <code>shift_torch</code> / <code>shift_back_torch</code>，超出的部分补零并裁掉。</div>
+</section>
+
+<section id="compare">
+  <h2><span class="num">08 / TWO VERSIONS</span>ZKSA 与 ZKSI：先找相同，再看不同</h2>
+  <p class="section-intro">两个文件不是两种 DTDU 求解算法。它们的初始化、PE、A/At、RGB 与 CASSI 闭式更新基本逐行对应；差别主要在“用什么网络做先验”。</p>
+  <div class="table-wrap">
+    <table class="compare">
+      <thead><tr><th>对比项</th><th>ZKSA.py</th><th>ZKSI.py</th><th>学习时怎么理解</th></tr></thead>
+      <tbody>
+        <tr><td>先验网络</td><td><code>HST</code>：半洗牌窗口 / 非局部注意力，3 尺度 U 形</td><td><code>In2SET</code>：MHA-S、MHA-C、CRW 三路交互，3 尺度 U 形</td><td>DTDU 的贡献在 D_R、D_C；P 是可替换的先验</td></tr>
+        <tr><td>RGB 进入 P 的方式</td><td>3 通道 RGB 与 x、β 直接拼接，共 32 通道</td><td>除拼接 32 通道外，还把 RGB 金字塔的 14 / 28 / 56 通道特征逐级传入</td><td>ZKSI 的 RGB 条件更深，不只是输入层一次拼接</td></tr>
+        <tr><td>RGB 特征提取</td><td>无独立提取器</td><td><code>RGBFeatureExTractor</code>：7×7、3×3、两次池化，只计算一次</td><td>三层特征分别服务编码器、瓶颈和解码器</td></tr>
+        <tr><td>SRF 归一化</td><td><code>srf = srf/srf.max()</code> 被注释，forward 内不归一化</td><td>执行 <code>srf = srf/srf.max()</code></td><td>两版 RGB 数据项的数值尺度不同，结果不能只归因于先验；外部数据管线是否另做缩放需单独检查</td></tr>
+        <tr><td>归一化层</td><td>Transformer 块使用 <code>LayerNorm</code></td><td><code>In2AB</code> 使用 <code>BatchNorm2d</code></td><td>小 batch 训练时 ZKSI 的统计量可能更不稳定</td></tr>
+        <tr><td>去噪器调用</td><td><code>denoisers[i](cat([x,rgb,β]))</code></td><td><code>denoisers[i](cat(...), rgb_list)</code></td><td>第二个位置参数就是 RGB 金字塔</td></tr>
+        <tr><td>返回</td><td><code>z[:,:,:,0:256]</code>，对已是 256 宽的 z 再切片</td><td>直接返回 <code>z</code></td><td>ZKSA 的切片冗余，不改变数值</td></tr>
+        <tr><td>论文参数量</td><td>约 5.45 M（Ours-DAUHST）</td><td>约 9.70 M（Ours-In2SET）</td><td>参数差异主要来自先验侧，不是 3×3 求逆</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tip"><b>建议阅读顺序：</b>先读 ZKSA 的 <code>forward</code>，因为 HST 只接收一个输入，主流程更短；读懂后再读 ZKSI，并重点追 <code>rgb_list</code> 如何在 U 形结构中流动。不要一开始同时对照两份文件的注意力实现。</div>
+</section>
+
+<section id="experiments">
+  <h2><span class="num">09 / EXPERIMENTS</span>论文实验：这些数字和代码有什么关系？</h2>
+  <p class="section-intro">模型代码只定义网络，不负责复现训练。读实验表时，最容易混淆的是“阶段数”和“参数量”。下面把论文设置与当前源码默认值并列；完整逐场景表、真实实验和视觉图见 <a href="index.html#s6" target="_blank" rel="noopener">论文站第 6 节</a>。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>项目</th><th>论文 / 实验设置</th><th>读这份代码时要注意</th></tr></thead>
+      <tbody>
+        <tr><td>仿真数据</td><td>CAVE 的 32 张 512×512 图像，随机裁 256×256；KAIST 的 10 个场景测试</td><td>数据读取、掩膜生成和训练循环不在这两个 .py 中</td></tr>
+        <tr><td>光谱与色散</td><td>450–650 nm 插值为 28 波段；仿真步长 d=2，因此测量宽 310</td><td>真实实验为 26 波段、d=1；不能把本页的 28/310 当成所有实验配置</td></tr>
+        <tr><td>真实数据</td><td>CAVE + KAIST 训练，Ninja 真实场景测试；26 波段；测量中注入 11-bit 散粒噪声</td><td>本页最小示例用随机张量，只验证接口，不代表真实噪声 / 定标</td></tr>
+        <tr><td>优化器与日程</td><td>300 epoch；Adam，β₁=0.9、β₂=0.99；初始 lr=4e-4；前 50 epoch 恒定，之后每 50 epoch 减半</td><td>不是 SGD；这些也不在模型文件里</td></tr>
+        <tr><td>训练硬件</td><td>RTX 4090 + Xeon Platinum 8168</td><td>本页只在 RTX 3060 上做过 K=1 小张量前向冒烟测试，不是论文训练复现</td></tr>
+        <tr><td>评价指标</td><td>PSNR、SSIM、SAM</td><td>PSNR / SSIM 主要看空间与结构保真；SAM 看光谱角度，越低越好。三项需分别按论文协议计算</td></tr>
+        <tr><td>主结果 stage</td><td>Table 1 / 2 的 Ours-DAUHST-9stg、Ours-In2SET-9stg</td><td>构造模型时应显式传 <code>num_iterations=9</code>，不要沿用默认 3 就声称复现主表</td></tr>
+        <tr><td>消融 stage</td><td>Table 3 的数据项解法比较使用 3 stage</td><td>对应 <code>num_iterations=3</code>；此时参数量约 1.85 M / 3.30 M</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>9.1 参数量核对：K=3 与 K=9 都能对上论文</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>模型</th><th>K=3 实测（2026-12-04）</th><th>论文 Table 3</th><th>K=9 实测（2026-12-04）</th><th>论文 Table 2</th></tr></thead>
+      <tbody>
+        <tr><td>ZKSA / Ours-DAUHST</td><td>1,848,685 ≈ 1.849 M</td><td>1.85 M</td><td>5,448,487 ≈ 5.448 M</td><td>5.45 M</td></tr>
+        <tr><td>ZKSI / Ours-In2SET</td><td>3,304,495 ≈ 3.304 M</td><td>3.30 M</td><td>9,701,257 ≈ 9.701 M</td><td>9.70 M</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">统计口径为 <code>sum(p.numel() for p in model.parameters())</code>，包含全部可学习参数；未加载 checkpoint，也未统计激活值、中间张量或 FLOPs。两者按 M 保留两位小数分别为 5.45 M 和 9.70 M，与论文一致。</p>
+
+  <h3>9.2 论文结果应该怎样读</h3>
+  <div class="grid three">
+    <div class="card"><span class="tag teal">主表 · 9 stage</span><h3>46.50 / 46.46 dB</h3><p>Ours-DAUHST / Ours-In2SET 的平均 PSNR；对应基线为 45.53 / 46.02 dB，即 <b>+0.97 / +0.44 dB</b>。</p></div>
+    <div class="card"><span class="tag blue">消融 · 3 stage</span><h3>44.01 / 44.74 dB</h3><p>相同 DAUHST / In2SET 先验下，DTDU 数据项优于 CG、PG、APG；参数量保持一致，说明增益不是靠增加学习参数。</p></div>
+    <div class="card"><span class="tag amber">效率 · 10 图总耗时</span><h3>61.97 / 64.96 GFLOPs</h3><p>相对各自基线约 +0.9%。Table 2 的 Time 是 10 个仿真场景总推理时间，不是单张图；硬件与计时口径都不能直接套到本机。</p></div>
+  </div>
+  <div class="warn"><b>不要把这些数字当成随机输入前向的验证结果。</b>本页只确认了形状、有限数值和参数量。要复现 PSNR / SAM，还需要对应数据、真值、掩膜 / SRF、训练或官方权重，以及论文的评价代码。</div>
+
+  <h3>9.3 原文中仍需保留的疑点</h3>
+  <ul>
+    <li><b>式 (18) 的维度表述：</b>论文把 <code>ΦᵣᵀΦᵣ + μ₁I</code> 的求逆复杂度写成与 <code>HWC×HWC</code> 相关；按符号定义它确实是高维矩阵，但式 (19) 后又利用了空间可分离性。学习时应区分“一般形式”和“利用 RGB 光谱响应结构后的快速形式”。</li>
+    <li><b>式 (22) 的分母与因子顺序：</b>论文站核对记录指出，原文式 (22) 中二次项分母的排版呈现为 μ₁²，按矩阵求逆引理推导应为 μ₁；式 (22)–(23) 的因子顺序在 OCR / 版式中也容易读混。本页代码解释以实际运算和 shape 为准；手推时请同时对照式 (18)、式 (22) 与代码，不要只抄截图。详见<a href="index.html#s7" target="_blank" rel="noopener">论文站第 7 节</a>。</li>
+    <li><b>式 (27) 的记号：</b>分子中的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub><msub><mi>x</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><mi>z</mi></math> 与式 (26) 的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mo>(</mo><msub><mi>μ</mi><mn>1</mn></msub><msub><mi>x</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><mi>z</mi><mo>)</mo></math> 要分清；代码计算的是后者，其中 <code>mu1*y</code> 对应论文的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><msub><mi>y</mi><mi>c</mi></msub></math>，并不是额外多乘了一个系数。</li>
+    <li><b>“zero-copy / 复用缓冲区”注释：</b>代码注释与 Python 实际赋值语义不完全一致，见坑点 09。它不影响前向数学，但不能直接当成显存优化结论。</li>
+  </ul>
+</section>
+
+<section id="pitfalls">
+  <h2><span class="num">10 / PITFALLS</span>难点、易混点与“代码并不等于注释”</h2>
+  <p class="section-intro">按主题筛选。这里既有数学理解卡点，也有真实的工程限制；标注“待核对 / 风险”的地方不要擅自当成论文结论。</p>
+  <div class="filters" id="pitfallFilters">
+    <button class="on" data-filter="all">全部</button><button data-filter="变量">变量与形状</button><button data-filter="数值">数值与尺度</button><button data-filter="工程">工程与运行</button><button data-filter="阅读">阅读方法</button>
+  </div>
+  <div class="card" id="pitfallList">
+    <article class="pitfall" data-cat="变量"><div class="pid">PITFALL 01</div><div><h3><code>alpha11</code>、<code>mu</code>、<code>mu1</code> 不是同一个东西</h3><p><code>alpha11 = sum(alpha1,1)</code>；<code>mu = alpha1 + alpha2</code>；<code>mu1 = sum(mu,1)</code>。由于每阶段都只有一个通道，<code>alpha11=alpha1</code>、<code>mu1=mu</code>，但 <code>mu1 ≠ alpha11</code>。CASSI 残差用 <code>mu1*y</code>，RGB 闭式解用 <code>alpha11</code>。</p><p class="where">ZKSA 602–609；ZKSI 676–682</p></div></article>
+    <article class="pitfall" data-cat="变量"><div class="pid">PITFALL 02</div><div><h3><code>x</code> 被拉平后，<code>xr</code> 又恢复成四维</h3><p>循环开始时 <code>x.reshape(B,nC,H*W)</code> 是为了做逐像素矩阵乘法；RGB 更新得到的 <code>xr</code> 仍是三维，所以要 <code>reshape(B,nC,H,W)</code>。随后 <code>z</code> 是四维，<code>alpha</code> 靠广播参与 <code>alpha1*xr + alpha2*z</code>。</p><p class="where">ZKSA 611–646；ZKSI 684–705</p></div></article>
+    <article class="pitfall" data-cat="数值"><div class="pid">PITFALL 03</div><div><h3><code>initial</code> 里的 <code>y/14</code> 没有传给 <code>forward</code> 的数据项</h3><p><code>initial</code> 中 <code>y = y/nC*2</code> 是局部变量，只影响初始 <code>y_shift</code> 和 PE 输入。<code>forward</code> 后面计算 <code>n = mu1*y - Phi_z</code> 时，用的仍是传进来的原始 <code>y</code>。两处尺度不同，复现和改代码时都要保留这个事实。</p><p class="where">ZKSA 540–542、595、649–650；ZKSI 625–626、666、708–709</p></div></article>
+    <article class="pitfall" data-cat="数值"><div class="pid">PITFALL 04</div><div><h3>两版 SRF 归一化不同，不能把差异全归给网络</h3><p>ZKSA 的 <code># srf = srf/srf.max()</code> 被注释；ZKSI 实际执行归一化。这会改变 <code>srf @ srf_T</code> 与 <code>alpha11</code> 的相对量级。若做消融或对齐实验，应显式记录这一差异。</p><p class="where">ZKSA 589–593；ZKSI 661–664</p></div></article>
+    <article class="pitfall" data-cat="数值"><div class="pid">PITFALL 05</div><div><h3>3×3 求逆虽小，也可能病态</h3><p><code>b1 = I + srf@srf_T/alpha11</code>。<code>alpha1</code> 很小会显著放大 <code>srf@srf_T/alpha11</code> 的数值尺度；若 SRF 又近似共线、秩缺或尺度异常，矩阵更容易病态，<code>torch.inverse</code> 在 fp32 下可能放大误差。不要仅凭“α 小”断定条件数一定大，应直接检查奇异值 / 条件数与结果的有限性，也不要一遇到 NaN 就怀疑注意力。</p><p class="where">ZKSA 620–624；ZKSI 690–694；HyPaNet 的 Softplus + 1e-6</p></div></article>
+    <article class="pitfall" data-cat="变量"><div class="pid">PITFALL 06</div><div><h3><code>Phi_s</code> 必须在模型外正确计算</h3><p>它是 <code>Phi</code> 沿光谱维的平方和，即 <code>(Phi**2).sum(dim=1)</code>，形状为 <code>[B,256,310]</code>。若误传成 <code>Phi.sum(1)</code>，分母就不是 <code>ΦΦᵀ</code> 的对角元；若忘记传入，<code>input_mask</code> 解包会直接失败。</p><p class="where">forward 开头：ZKSA 587；ZKSI 659；CASSI 分母：ZKSA 658；ZKSI 714</p></div></article>
+    <article class="pitfall" data-cat="工程"><div class="pid">PITFALL 07</div><div><h3>当前实现写死 CUDA</h3><p>三个位移 / 初始化分配点直接调用 <code>.cuda()</code>。即使输入在 CPU，也会出现设备不一致。无 GPU 时需要做设备适配；本页提供的是原代码导读，没有偷偷生成一份“已修复版”。</p><p class="where">ZKSA 436、458、489、546；ZKSI 544、577、630</p></div></article>
+    <article class="pitfall" data-cat="工程"><div class="pid">PITFALL 08</div><div><h3>位置编码隐含 256×256 输入假设</h3><p>HST 的 <code>seq_l2</code> 与 In2SET 的非局部位置编码长度由 <code>256//heads</code> 反推。换输入尺寸、窗口或尺度后，即使卷积能跑，也可能在 <code>sim + pos_emb</code> 处出现形状不匹配。先保持 256×256，再做尺寸泛化。</p><p class="where">ZKSA 104–116；ZKSI 140–167</p></div></article>
+    <article class="pitfall" data-cat="工程"><div class="pid">PITFALL 09</div><div><h3>“复用缓冲区”的注释不等于原地零拷贝</h3><p><code>output = output * 0</code> 是逐元素乘法，返回新张量，并非 <code>zero_()</code> 原地清零；调用处也没有把新张量写回外部变量。因此不要仅凭注释认定这里节省了显存。若要优化，应先做显存 profiling，再改成明确的原地操作并验证自动求导是否安全。</p><p class="where">ZKSA 441–472、477–503；ZKSI 532–558、565–591</p></div></article>
+    <article class="pitfall" data-cat="阅读"><div class="pid">PITFALL 10</div><div><h3>初始化里的 59→28 卷积被重复执行</h3><p>同一份 <code>cat([y_shift,Phi,rgb_h])</code> 先算了一次 <code>z</code>，随后又过一次 <code>self.fution</code> 给 PE。第二次不是另一个模块，也不是不同输入，而是同一个卷积的重复计算。首轮学习可以把它当成两个用途，优化时再考虑复用。</p><p class="where">ZKSA 560–573；ZKSI 639–648</p></div></article>
+    <article class="pitfall" data-cat="阅读"><div class="pid">PITFALL 11</div><div><h3>默认参数、实际传参和死代码要分开看</h3><p><code>HyPaNet</code> 默认 <code>in_nc=29</code>，实际传入 28；<code>in_dim=32</code> 是 x(28)+RGB(3)+β(1)。文件里还保留未调用的 <code>shift</code>、<code>shift_3d</code>、注释掉的 <code>checkpoint</code> 和旧版伪逆。读主线时先忽略它们，不要把每个函数都当成当前必经路径。</p><p class="where">ZKSA 411–431、516、524；ZKSI 486–507、600、607</p></div></article>
+    <article class="pitfall" data-cat="工程"><div class="pid">PITFALL 12</div><div><h3>能前向 ≠ 已复现论文结果</h3><p>随机输入只能验证形状、设备和数值稳定性。论文指标还依赖训练数据、SRF、掩膜、噪声注入、优化器、训练轮数和 checkpoint。仓库中的这两个文件不包含完整训练流程；不要用随机权重的重建图判断方法优劣。</p><p class="where">两个文件均只有模型与算子定义；论文站第 8.C 节列出了训练与数据要求</p></div></article>
+  </div>
+</section>
+
+<section id="deep">
+  <h2><span class="num">11 / GUIDED READING</span>分段精读：只在主线卡住时展开</h2>
+  <p class="section-intro">选择一个代码段，左侧保留原始行号，右侧按行解释。高亮行是主线的关键语句；点击右侧行号也可以定位。第一轮建议依次阅读 ZKSA 的 forward、initial、D_R、D_C。</p>
+  <div class="deep-tabs" id="deepVersion"><button class="on" data-version="ZKSA">ZKSA.py</button><button data-version="ZKSI">ZKSI.py</button></div>
+  <div class="deep-layout">
+    <div class="deep-head" style="grid-column:1/-1"><div><h3 id="deepTitle">forward</h3><p id="deepSubtitle"></p></div><div class="seg" id="deepChapters"></div></div>
+    <div class="deep-code"><table class="source-table"><tbody id="deepCodeBody"></tbody></table></div>
+    <div class="deep-notes" id="deepNotes"></div>
+  </div>
+  <p class="code-help">提示：代码区可独立滚动。行号与网站提供的 <a href="source/ZKSA.py" target="_blank" rel="noopener">ZKSA.py</a> / <a href="source/ZKSI.py" target="_blank" rel="noopener">ZKSI.py</a> 完全一致。</p>
+</section>
+<section id="source">
+  <h2><span class="num">12 / SOURCE</span>完整源码：检索、跳转、按函数筛选</h2>
+  <p class="section-intro">这里不是截图，也不是删减后的伪代码。两份源码逐行保留，可以搜索变量名、函数名或报错文本。点击“复制当前文件”可复制全文；下载的 `.py` 与论文实验目录中的文件一致。</p>
+  <div class="code-tabs" id="sourceVersion"><button class="on" data-version="ZKSA">ZKSA.py · 674 行</button><button data-version="ZKSI">ZKSI.py · 723 行</button></div>
+  <div class="code-toolbar">
+    <select id="symbolSelect" aria-label="按函数或类跳转" class="btn small" style="padding-right:8px;max-width:230px"><option value="">跳转到函数 / 类…</option></select>
+    <div class="search-box"><input id="codeSearch" type="search" placeholder="搜索 alpha1、inverse、报错…" aria-label="搜索源码"><span id="searchCount">0</span></div>
+    <button class="btn small" id="clearSearch">清除</button>
+    <span class="spacer"></span>
+    <button class="btn small" id="copySource">复制当前文件</button>
+    <a class="btn small" id="downloadSource" href="source/ZKSA.py" download>下载</a>
+  </div>
+  <div class="code-shell">
+    <div class="code-meta"><span id="sourceFile">ZKSA.py</span><span id="sourceStats">674 lines</span><span>Python · UTF-8 · 原代码未修改</span></div>
+    <div class="code-scroll" id="codeScroll"><table class="source-table"><tbody id="sourceBody"></tbody></table></div>
+  </div>
+  <p class="code-help"><kbd>/</kbd> 聚焦搜索 · <kbd>Esc</kbd> 清除搜索 · 左侧行号保持可见。搜索时只显示命中行及其上下文；清空后恢复全文。</p>
+</section>
+
+<section id="run">
+  <h2><span class="num">13 / RUN &amp; DEBUG</span>第一次跑通：最小输入与排错顺序</h2>
+  <p class="section-intro">下面是用于理解接口的最小前向骨架，不是完整训练脚本。它沿用原模型的 CUDA 假设；请在有 GPU 和对应 PyTorch / einops 的环境运行。</p>
+  <pre class="terminal"><span class="c"># 仅展示输入如何组装；模型定义来自 ZKSA.py / ZKSI.py</span>
+B, C, H, W, step = 1, 28, 256, 256, 2
+Wc = W + step * (C - 1)
+
+y   = torch.rand(B, H, Wc, device=<span class="g">"cuda"</span>)
+Phi = torch.rand(B, C, H, Wc, device=<span class="g">"cuda"</span>)
+Phi_s = (Phi ** 2).sum(dim=1)          <span class="c"># [B,H,Wc]，不是 Phi.sum(dim=1)</span>
+rgb = torch.rand(B, 3, H, W, device=<span class="g">"cuda"</span>)
+srf = torch.rand(B, 3, C, device=<span class="g">"cuda"</span>)
+
+<span class="c"># ZKSA：model = ZKSA(num_iterations=3).cuda().eval()</span>
+<span class="c"># ZKSI：model = ZKSI(num_iterations=3).cuda().eval()</span>
+with torch.no_grad():
+    out = model(y, (Phi, Phi_s), rgb, srf)
+<span class="c"># 预期：out.shape == [B,C,H,W]；训练时不要包 no_grad()</span></pre>
+  <div class="grid two">
+    <div class="card">
+      <h3 class="mt0">报错时按这个顺序查</h3>
+      <ol>
+        <li><b><code>input_mask</code> 解包 / None：</b>是否传入 <code>(Phi, Phi_s)</code>。</li>
+        <li><b>设备不一致：</b>输入、模型是否都在 CUDA；原代码还会自行创建 CUDA 张量。</li>
+        <li><b>尺寸不整除或位置编码不匹配：</b>先用 256×256、窗口 8×8；检查是否改过波段数或 heads。</li>
+        <li><b><code>b1</code> 求逆失败 / NaN：</b>打印 <code>alpha11</code>、<code>srf</code>、<code>srf@srf_T</code>，检查尺度与有限性。</li>
+        <li><b>注意力形状错误：</b>确认进入 HST / In2SET 前是四维 <code>[B,C,H,W]</code>，且通道数为 28 / 56 / 112。</li>
+        <li><b>显存不足：</b>先把 batch 降为 1、K 降为 1；文件中的 checkpoint 调用被注释，并未实际启用。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3 class="mt0">推荐的调试观察点</h3>
+      <ul>
+        <li>每阶段开头：<code>i</code>、<code>alpha1</code>、<code>alpha2</code>、<code>beta</code>。</li>
+        <li>RGB 后：<code>xr.shape</code>、<code>torch.isfinite(xr).all()</code>、<code>xr.abs().mean()</code>。</li>
+        <li>CASSI 后：<code>Phi_z.shape</code>、<code>n.shape</code>、<code>x.shape</code>。</li>
+        <li>去噪后：<code>z.shape</code>、<code>z.abs().mean()</code>，以及与上一阶段 z 的差值。</li>
+      </ul>
+      <p class="small mb0">调试打印尽量加在临时副本中。若要修改设备、缓冲区或尺度，请先做小规模数值等价测试，再用于正式训练。</p>
+    </div>
+  </div>
+  <div class="note"><b>依赖：</b><code>torch</code>、<code>einops</code>；其余 <code>math / warnings</code> 来自 Python 标准库。两个文件没有相对导入彼此，可分别通过 <code>importlib</code> 或放到同一工程后导入。</div>
+</section>
+
+<section id="quiz">
+  <h2><span class="num">14 / CHECK YOURSELF</span>11 道题，检验论文模型与代码主线</h2>
+  <p class="section-intro">答错不会跳转，也不会计分排名；每题都会给出解析。答题记录与路线勾选只保存在本机浏览器，可随时重置。</p>
+  <div class="quiz-progress"><i id="quizBar"></i></div>
+  <div class="quiz-card" id="quizCard">
+    <div class="quiz-q" id="quizQuestion"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+    <div class="quiz-actions">
+      <span class="quiz-score" id="quizScore"></span>
+      <div style="display:flex;gap:8px"><button class="btn small" id="quizRestart">重新开始</button><button class="btn primary small" id="quizNext" disabled>下一题 →</button></div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div>DTDU Code Lab · 源码导读，不替代原论文与官方仓库<br>论文：Data-term-decoupled unfolding for dual-camera compressive hyperspectral imaging</div>
+  <div style="text-align:right"><a href="index.html">← 返回 DTDU 论文精读</a><br><a href="#top">回到顶部 ↑</a></div>
+</footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="code-data.js"></script>
+<script src="code.js"></script>
+</body>
+</html>

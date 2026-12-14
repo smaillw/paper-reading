@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DCCHI-DIP-GF 论文学习站 · 基于深度图像先验与引导滤波的双相机压缩高光谱成像</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:28px; line-height:1.35; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  .kbd{background:#2b3446; color:#e8ecf5; border-radius:6px; padding:2px 8px; font-family:Consolas,monospace; font-size:13px;}
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .concept-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:14px 0;
+  }
+  .concept-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .concept-card h4{color:var(--acc); font-size:15px; margin-bottom:6px;}
+  .concept-card p{font-size:14px; margin:0;}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+  /* ===== 批注折叠控件 ===== */
+  .cbtn{
+    display:block; width:100%; text-align:left; font:inherit; color:inherit;
+    background:none; border:0; margin:0; padding:0; cursor:pointer; font-weight:600;
+  }
+  .cbtn .cmark{display:inline-block; margin-right:7px; font-size:12px; color:var(--acc2); transition:transform .15s ease;}
+  .warnbox .cbtn .cmark{color:var(--warn);}
+  .cbtn[aria-expanded="true"] .cmark{transform:rotate(90deg);}
+  .cbtn:focus-visible{outline:2px solid var(--acc); outline-offset:2px; border-radius:4px;}
+  .cbody{padding-top:7px; margin-top:7px; border-top:1px dashed rgba(0,0,0,.09);}
+  @media print{
+    .cbody[hidden]{display:block !important;}
+    .cbtn{cursor:auto;}
+    .cbtn .cmark{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><span class="cur" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波">DCCHI-GF</span><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>DCCHI-DIP-GF 学习站</b>
+  <nav class="topnav">
+    <a href="#s1">引言</a><a href="#s2">相关工作</a><a href="#s3">双相机系统</a>
+    <a href="#s4">方法总览</a><a href="#s5">DIP</a><a href="#s6">引导滤波</a>
+    <a href="#s7">算法推导</a><a href="#s8">仿真实验</a><a href="#s9">真实数据</a>
+    <a href="#s10">讨论</a><a href="#s11">结论</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s1">1 引言</a>
+  <a href="#s2">2 相关工作</a>
+  <a href="#s3">3 双相机系统</a>
+  <a href="#s4">4 方法：总览</a>
+  <a href="#s5">4.A 深度图像先验</a>
+  <a href="#s6">4.B 引导滤波</a>
+  <a href="#s7">4.C 算法推导</a>
+  <a href="#s8">5 仿真实验</a>
+  <a href="#s9">6 真实数据实验</a>
+  <a href="#s10">7 讨论</a>
+  <a href="#s11">8 结论</a>
+</nav>
+
+<div class="wrap">
+
+<header>
+  <h1>基于深度图像先验与引导滤波的双相机压缩高光谱成像<br>
+  <span style="font-size:17px; color:var(--mut); font-weight:400;">Dual-camera compressive hyperspectral imaging based on deep image prior and a guided filter</span></h1>
+  <div class="badges">
+    <span class="badge">Applied Optics · Vol. 62, No. 14 · 2023</span>
+    <span class="badge g">DIP 深度图像先验</span>
+    <span class="badge g">Guided Filter 引导滤波</span>
+    <span class="badge">DCCHI 双相机</span>
+    <span class="badge o">无训练数据</span>
+  </div>
+  <p style="margin-top:10px;">Haijun Tian, Jufeng Zhao（通讯）, Junjie Zhu, Xuanji Tang, Guangmang Cui, Changlun Hou —— 杭州电子科技大学 电子信息学院 碳中和与新能源研究所；浙江省装备电子重点实验室。DOI: 10.1364/AO.483993。</p>
+  <p class="lead" style="margin-top:10px;"><b>一句话总结：</b>把 PnP-DIP 从单相机 CASSI 扩展到" CASSI + 全色（PAN）相机"双相机系统，用两个保真项让随机初始化的 U-Net 同时拟合两路测量，再用 ADMM 把 DIP 输出与数据保真项交替迭代，最后以 PAN 图为引导图做引导滤波，把 PAN 的空间边缘结构"注入"高光谱重建结果——全程不需要任何训练数据。</p>
+  <div class="note">
+    <b>阅读前提定位：</b>你已熟悉单相机 CASSI 的"编码-色散-积分"模型与 MAP/HQS 深度展开（MST、DAUHST）。本文不是深度展开，而是<b>即插即用式 DIP（PnP-DIP 路线）</b>：没有训练集，网络结构本身就是先验，直接对网络参数 θ 做优化。本站重点关注四件事：① DIP 如何搬到双相机场景；② 引导滤波如何把 PAN 的空间结构注入 HS 重建；③ 优化目标每一项的含义；④ 与单相机 DIP（PnP-DIP）的差异。
+  </div>
+</header>
+
+<!-- ============ 1 引言 ============ -->
+<section id="s1">
+  <h2>1. 引言（Introduction）</h2>
+  <div class="card">
+    <p>高光谱成像（HSI）同时获取目标的三维数据立方（空间 × 光谱），在遥感、食品监测、目标跟踪中应用广泛。基于压缩感知理论的 <b>CASSI</b>（编码孔径快照光谱成像）可用 2D 传感器单次曝光捕获 3D 立方，但单次欠定采样导致重建损失空间信息。为此，<b>DCCHI</b>（双相机压缩高光谱成像）在 CASSI 旁增加一台互补的全色相机或 RGB 相机，专门捕获空间信息。</p>
+    <p>已有重建算法分三类：</p>
+    <ul>
+      <li><b>模型驱动</b>（TV、非局部相似、低秩）：手工先验表达力有限，且需手工调参；</li>
+      <li><b>深度学习</b>（CNN、Transformer）：重建质量高，但依赖训练集与测试集的相似性，泛化差；</li>
+      <li><b>无训练数据方法</b>：<b>DIP</b>（深度图像先验）用手工网络结构替代手工正则项，直接从测量中学先验。Meng 等人的 <b>PnP-DIP</b> 已用于单相机 CASSI 重建，但单相机捕获的场景信息有限，空间细节仍然丢失。</li>
+    </ul>
+    <p>本文的出发点：为补偿 CASSI 重建中丢失的空间细节，<b>增加一条全色（灰度）相机支路</b>。CASSI 支路保证光谱准确性，全色支路增强空间细节；再经引导滤波后处理，得到兼具高空间分辨率与高光谱分辨率的 HSI。</p>
+  </div>
+  <h3>贡献（原文逐条）</h3>
+  <div class="card">
+    <ol>
+      <li>将 PnP-DIP <b>扩展到双相机领域</b>；</li>
+      <li>提出新方法 <b>DCCHI-DIP-GF</b>：用未训练神经网络从 CASSI 测量与全色测量中学习图像先验（无训练数据），迭代优化 HSI 重建，并用引导滤波增强空间细节；</li>
+      <li>在公开 HSI 数据集与真实系统数据上均优于其他先进方法，重建结果兼具高光谱准确度与高空间分辨率。</li>
+    </ol>
+  </div>
+  <div class="note">
+    <b>与 MST / DAUHST 的范式差异：</b>MST、DAUHST 是"在大数据上训练一个展开网络，测试时一次前向出结果"；本文是"对每个待重建场景，从零开始优化一个随机初始化的网络"。前者把先验蒸进权重，后者把先验寄托在"卷积网络结构天然偏好自然图像"这一归纳偏置上。代价是：本文重建一个场景约需 1 小时（GTX 1080Ti）。
+  </div>
+</section>
+
+<!-- ============ 2 相关工作 ============ -->
+<section id="s2">
+  <h2>2. 相关工作（Related Work）</h2>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <h4>A. 高光谱成像系统</h4>
+      <p>扫描式系统无法捕获动态场景 → 快照式系统把 3D HSI 编码为 2D 测量。单相机 CASSI 成像质量有限，DCCHI 应运而生：Yuan 等用空间光调制器替代色散棱镜，并用全色相机捕捉压缩图像、RGB 相机捕捉额外空间信息；Wang 等 [15] 在 CASSI 前加分光镜，让同一场景被另一台全色相机捕获；Wang 等 [16] 进一步换成 RGB 相机，同时拿到更可靠的光谱信息。本文在代表性系统 [15] 上验证。</p>
+    </div>
+    <div class="concept-card">
+      <h4>B. 高光谱重建算法</h4>
+      <p>双相机模型驱动：TV 正则 [15,16]（分片平滑假设丢细节）、联合字典 + 全局-局部收缩先验 [4]、自适应非局部稀疏先验 ANSR [17]、维度判别低秩张量模型 [18]。端到端深度学习：TSA-Net [27]、MST [22]、CST [23] 等——效果好但需大量训练数据，换场景要重训。</p>
+    </div>
+    <div class="concept-card">
+      <h4>C. 深度图像先验 DIP</h4>
+      <p>Ulyanov 等提出 DIP：用随机初始化网络本身作为逆问题的正则先验。Meng 等的 PnP-DIP 把 DIP 用于单相机 HSI 重建。本文引入灰度相机支路，用<b>两个保真项</b>
+      <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mo>‖</mo><msub><mi>g</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math>
+      与
+      <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mo>‖</mo><msub><mi>g</mi><mi>p</mi></msub><mo>−</mo><msub><mi>H</mi><mi>p</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math>
+      替代 PnP-DIP 的单保真项，以改善空间细节。</p>
+    </div>
+  </div>
+  <div class="note">
+    <b>直觉：</b>单相机 DIP 只有一路测量作"监督信号"，网络只能保证"投影回测量域一致"，测量域之外的空间细节全靠网络结构先验脑补；双相机 DIP 多了一路高空间分辨率的全色测量作约束，等于给网络多了一位"只懂空间、不懂光谱"的老师。
+  </div>
+</section>
+
+<!-- ============ 3 双相机系统 ============ -->
+<section id="s3">
+  <h2>3. 双相机系统（Dual-Camera System）</h2>
+  <p>系统如图 1 所示：入射光被<b>分光镜</b>分成两路。上路进入 CASSI（物镜 → 编码孔径 → 450–650 nm 带通滤光片 → 中继镜 → 色散棱镜 → 灰度探测器）；下路直接被一台<b>灰度（全色）相机</b>捕获。</p>
+  <figure>
+    <img src="images/fig-1.png" alt="Fig.1 双相机系统示意图">
+    <figcaption>原文 Fig. 1（论文原图，图内英文标注保持不动）：双相机系统示意图——分光镜把入射光分为 CASSI 支路与全色（灰度）相机支路，二者拍摄同一场景，并同时给出全色测量与 CASSI 测量。</figcaption>
+  </figure>
+
+  <h3>3.1 CASSI 支路前向模型（与你熟悉的单相机模型一致）</h3>
+  <p>设原始三维数据立方
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>F</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi><mo>×</mo><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math>，
+  其中 <i>m</i>, <i>n</i> 为空间尺寸，N<sub>λ</sub> 为光谱通道数。第 <i>l</i> 个波长经物理掩膜调制：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msubsup><mi>F</mi><mi>l</mi><mo>′</mo></msubsup><mo>=</mo><msub><mi>F</mi><mi>l</mi></msub><mo>⊙</mo><mi>C</mi><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(1)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></math> 为物理掩膜，⊙ 为逐元素乘积。经棱镜色散后，每个光谱通道在空间上被剪切平移。取 λ<sub>c</sub> 为参考波长（色散后不移位），第 <i>l</i> 通道的移位可写为：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msup><mi>F</mi><mo>″</mo></msup><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>l</mi><mo>)</mo><mo>=</mo><msup><mi>F</mi><mo>′</mo></msup><mo>(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo>+</mo><mi>d</mi><mo>(</mo><msub><mi>λ</mi><mi>l</mi></msub><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>l</mi><mo>)</mo><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(2)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>F</mi><mo>″</mo></msup><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo>×</mo><mo>(</mo><mi>n</mi><mo>+</mo><msub><mi>N</mi><mi>λ</mi></msub><mo>−</mo><mn>1</mn><mo>)</mo><mo>×</mo><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math> 为倾斜后的立方，(<i>x</i>, <i>y</i>) 为探测器平面坐标，<i>d</i> 为移位步长。</p>
+  <div class="note">
+    <b>原文小勘误：</b>式 (2) 原文等号两侧都印成了 F″，右端应为调制立方 F′（色散是把"已调制的各通道"沿空间方向搬移 d(λ<sub>l</sub>−λ<sub>c</sub>) 个像素）。这与单相机 CASSI 中的 shearing 算子完全一致。
+  </div>
+  <p>压缩光谱维的 2D CASSI 测量即各通道求和；考虑噪声 N<sub>c</sub>：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>G</mi><mi>c</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>l</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>N</mi><mi>λ</mi></msub></munderover><msubsup><mi>F</mi><mi>l</mi><mo>″</mo></msubsup><mo>,</mo><mspace width="2em"/>
+        <msub><mi>G</mi><mi>c</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>l</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>N</mi><mi>λ</mi></msub></munderover><msubsup><mi>F</mi><mi>l</mi><mo>″</mo></msubsup><mo>+</mo><msub><mi>N</mi><mi>c</mi></msub><mo>.</mo>
+      </math>
+    </div>
+    <div class="formula-label">(3) (4)</div>
+  </div>
+  <p>记感知矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>c</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo>(</mo><mi>n</mi><mo>+</mo><msub><mi>N</mi><mi>λ</mi></msub><mo>−</mo><mn>1</mn><mo>)</mo><mo>×</mo><mi>m</mi><mi>n</mi><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math>，g<sub>c</sub>、n<sub>c</sub>、f 分别为 G<sub>c</sub>、N<sub>c</sub>、F 的向量化，则式 (4) 写作矩阵形式：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>g</mi><mi>c</mi></msub><mo>=</mo><msub><mi>H</mi><mi>c</mi></msub><mi>f</mi><mo>+</mo><msub><mi>n</mi><mi>c</mi></msub><mo>.</mo>
+      </math>
+    </div>
+    <div class="formula-label">(5)</div>
+  </div>
+
+  <h3>3.2 全色支路前向模型</h3>
+  <p>灰度相机捕获另一部分入射光，全色测量为：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>G</mi><mi>P</mi></msub><mo>=</mo><mi>A</mi><mi>F</mi><mo>+</mo><msub><mi>N</mi><mi>p</mi></msub><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(6)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>G</mi><mi>p</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup></math> 为全色图像，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>1</mn><mo>×</mo><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math> 为相机光谱响应曲线，N<sub>p</sub> 为测量噪声。向量化后：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>g</mi><mi>p</mi></msub><mo>=</mo><msub><mi>H</mi><mi>p</mi></msub><mi>f</mi><mo>+</mo><msub><mi>n</mi><mi>p</mi></msub><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(7)</div>
+  </div>
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>p</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mi>n</mi><mo>×</mo><mi>m</mi><mi>n</mi><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math> 为全色支路感知矩阵。</p>
+  <div class="note">
+    <b>直觉：</b>式 (6) 本质上是"把 3D 光谱立方沿光谱维用响应曲线 A 加权压扁成一张 2D 灰度图"。它<b>没有</b>掩膜调制、<b>没有</b>色散剪切、<b>没有</b>光谱混叠——所以空间细节完整保留，但光谱信息全部压没。这与 CASSI 恰好互补：CASSI 保光谱、糊空间，PAN 保空间、糊光谱。
+  </div>
+  <h3>3.3 合并为整体前向模型</h3>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mi>g</mi><mo>=</mo><mi>H</mi><mi>f</mi><mo>+</mo><mi>n</mi><mo>,</mo><mspace width="2em"/>
+        <mi>g</mi><mo>=</mo><mrow><mo>[</mo><mtable columnspacing="0.3em"><mtr><mtd><msub><mi>g</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>g</mi><mi>p</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/>
+        <mi>H</mi><mo>=</mo><mrow><mo>[</mo><mtable columnspacing="0.3em"><mtr><mtd><msub><mi>H</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>H</mi><mi>p</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/>
+        <mi>n</mi><mo>=</mo><mrow><mo>[</mo><mtable columnspacing="0.3em"><mtr><mtd><msub><mi>n</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>n</mi><mi>p</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow><mo>.</mo>
+      </math>
+    </div>
+    <div class="formula-label">(8) (9)</div>
+  </div>
+  <div class="note">
+    <b>式 (8)(9) 的意义：</b>把两路测量垂直堆叠成一个"更大的欠定线性系统"。这样后面所有公式（式 (10)、(14)、(16)、(19)）都可以用统一的 g、H 书写；需要区分两支路时再展开回 g<sub>c</sub>/g<sub>p</sub>。注意两支路的行数不同（CASSI 测量宽了 N<sub>λ</sub>−1 列），堆叠只是记号上的合并。
+  </div>
+</section>
+
+<!-- ============ 4 方法总览 ============ -->
+<section id="s4">
+  <h2>4. 方法（Method）—— 从 MAP 到 DIP 的总览</h2>
+  <p>回顾式 (8) 的欠定线性系统：目标是从 H 与 g 恢复 3D 光谱数据。压缩感知的标准做法是求带正则项的稀疏解。记 ρ(f) 为所选正则项，求解：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mover><mi>f</mi><mo>^</mo></mover><mo>=</mo><msub><mi>argmin</mi><mi>f</mi></msub><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><mi>f</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>τ</mi><mi>ρ</mi><mo>(</mo><mi>f</mi><mo>)</mo><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(10)</div>
+  </div>
+  <p>其中 τ 为平衡参数，用于调整优化问题中的稀疏比例，ρ(f) 可取 TV 正则等。</p>
+  <div class="note">
+    <b>式 (10) 是你最熟悉的 MAP 框架：</b>数据保真项 + 手工先验。本文的全部故事就是围绕"<b>用什么替换 ρ(f)</b>"展开——答案是：不手工设计 ρ(f)，而是约束 f 必须落在神经网络 T<sub>θ</sub>(z) 的值域里（式 (14)），让"网络结构"充当隐式先验。这就是 DIP 与 MST/DAUHST 的本质区别：先验不来自训练数据，而来自卷积结构本身。
+  </div>
+</section>
+
+<!-- ============ 4A DIP ============ -->
+<section id="s5">
+  <h2>4.A 深度图像先验（Deep Image Prior）</h2>
+  <p>随机初始化的神经网络作为正则先验，可有效求解去噪、超分等逆问题。首先<b>去掉</b>式 (10) 的正则项 ρ(f)，将 DIP 应用其上：用网络输出 T<sub>θ</sub>(z)（z 为随机向量，θ 为网络参数）充当待求光谱立方 f。与 PnP-DIP 不同，本文引入灰度相机支路，因此 DIP 求解：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>min</mi><mi>θ</mi></msub><mspace width="0.5em"/>
+        <msubsup><mrow><mo>‖</mo><msub><mi>g</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo>
+        <msubsup><mrow><mo>‖</mo><msub><mi>g</mi><mi>p</mi></msub><mo>−</mo><msub><mi>H</mi><mi>p</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(11)</div>
+  </div>
+  <p>并以 T<sub>θ</sub>(z) 作为重建光谱数据 f̂ = T<sub>θ</sub>(z)。</p>
+  <div class="note">
+    <b>式 (11) 逐项拆解（DIP 搬到双相机的关键一步）：</b>
+    <ul style="margin-top:6px;">
+      <li><b>第一项</b> ‖g<sub>c</sub> − H<sub>c</sub>T<sub>θ</sub>(z)‖²₂：CASSI 保真项。约束网络输出经"编码+色散+积分"后必须吻合 CASSI 测量 → 锁定<b>光谱准确性</b>；</li>
+      <li><b>第二项</b> ‖g<sub>p</sub> − H<sub>p</sub>T<sub>θ</sub>(z)‖²₂：全色保真项。约束网络输出沿光谱维压扁后必须吻合 PAN 图 → 锁定<b>空间结构</b>；</li>
+      <li><b>优化变量是 θ 而不是图像</b>：z 固定为随机噪声，反向传播只更新网络权重。网络结构对自然图像的偏好（平滑、局部相关、边缘稀疏）就是隐式正则。</li>
+    </ul>
+  </div>
+  <div class="warnbox">
+    <b>与单相机 DIP（PnP-DIP）的差异一（保真项）：</b>PnP-DIP 只有第一项。单相机测量对空间的约束是"色散混叠后的积分图"，空间细节约束严重不足；加上第二项后，PAN 图的高频边缘直接参与梯度反传，网络被迫长出与 PAN 一致的空间结构。
+  </div>
+  <p>先进神经网络方法依赖大量训练数据；相反，本文的 θ 从<b>具体测量</b> g<sub>c</sub>、g<sub>p</sub> 中学得——这是一个无真实光谱标签的"无监督"过程。得益于网络结构施加的隐式正则与<b>早停</b>（early stopping），可有效避免过拟合。在光谱重建任务中，本文先关注光谱信息的重建，再关注空间细节的恢复。式 (8) 由两部分组成：第一部分（CASSI 支路）约束光谱信息重建，第二部分（全色支路）约束空间细节恢复——在保证高质量光谱重建的同时避免空间细节损失。</p>
+</section>
+
+<!-- ============ 4B 引导滤波 ============ -->
+<section id="s6">
+  <h2>4.B 引导图像滤波（Guided Image Filter）</h2>
+  <p>引导滤波是一种保边非线性空间滤波，它在<b>引导图 I</b> 与<b>滤波输出 O</b> 之间建立<b>局部线性模型</b>：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>O</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mi>k</mi></msub><msub><mi>I</mi><mi>i</mi></msub><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub><mo>,</mo><mspace width="1em"/><mo>∀</mo><mi>i</mi><mo>∈</mo><msub><mi>ω</mi><mi>k</mi></msub><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(12)</div>
+  </div>
+  <p>其中 a<sub>k</sub>、b<sub>k</sub> 为局部窗口 ω<sub>k</sub> 内的常系数，由如下代价函数确定：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mi>E</mi><mo>(</mo><msub><mi>a</mi><mi>k</mi></msub><mo>,</mo><msub><mi>b</mi><mi>k</mi></msub><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>ω</mi><mi>k</mi></msub></mrow></munder><mrow><mo>(</mo><msup><mrow><mo>(</mo><msub><mi>a</mi><mi>k</mi></msub><msub><mi>I</mi><mi>i</mi></msub><mo>+</mo><msub><mi>b</mi><mi>k</mi></msub><mo>−</mo><msub><mi>P</mi><mi>i</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>ε</mi><msubsup><mi>a</mi><mi>k</mi><mn>2</mn></msubsup><mo>)</mo></mrow><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(13)</div>
+  </div>
+  <p>其中 P 为滤波输入（待滤波的图），ε 为正则参数，决定模糊程度。</p>
+  <div class="note">
+    <b>引导思想专门解释（本站最重要的一段直觉）：</b><br>
+    ① <b>为什么输出能继承引导图的边缘？</b> 对式 (12) 两边取梯度得 ∇O ≈ a<sub>k</sub>∇I——输出图的局部梯度与引导图梯度<b>成正比</b>。引导图（PAN）在某处有强边缘，输出就在同一位置被"允许"出现强边缘；引导图平坦处，输出被压平。<br>
+    ② <b>系数怎么定？</b> 式 (13) 在每个窗口内做岭回归：既要线性模型 a<sub>k</sub>I+b<sub>k</sub> 尽量逼近输入图 P（保内容），又用 εa<sub>k</sub>² 惩罚大系数（防过拟合噪声）。窗口内引导图方差大 → a<sub>k</sub>→1（这里是真边缘，保留）；方差小 → a<sub>k</sub>→0（这里是平坦区，输出≈均值 b<sub>k</sub>，强平滑去噪）。<br>
+    ③ <b>在本文里 I、P、O 分别是什么？</b> 引导图 I = 全色测量 g<sub>p</sub>（空间清晰），输入 P = DIP 重建的光谱立方 f̂ 的某个通道（空间偏糊），输出 O = 增强后的该通道。逐通道滤波后，HSI 每个波段都"借来"了 PAN 的边缘结构，而<b>光谱信息不被改变</b>——因为滤波在每个通道内独立进行，不跨通道混合。<br>
+    ④ <b>为什么不直接把 PAN 边缘拷进来？</b> 线性系数 a<sub>k</sub>、b<sub>k</sub> 是按窗口从 P 自身拟合出来的，边缘的"位置"来自 PAN，"幅度与符号"仍由 HS 数据决定，因此不会引入 PAN 特有的纹理假象。
+  </div>
+  <p>本文中，重建结果 f̂ 以灰度相机捕获的 g<sub>p</sub> 为引导图做滤波：在保留光谱信息的同时，增强重建 HSI 的空间纹理细节。</p>
+</section>
+
+<!-- ============ 4C 算法推导 ============ -->
+<section id="s7">
+  <h2>4.C 算法推导（Algorithm Derivation）</h2>
+  <p>本文通过神经网络获得隐式先验，用 DIP 替换 ρ(f)。式 (10) 改写为约束优化：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mo>(</mo><mover><mi>f</mi><mo>^</mo></mover><mo>,</mo><mover><mi>θ</mi><mo>^</mo></mover><mo>)</mo><mo>=</mo><msub><mi>argmin</mi><mrow><mi>f</mi><mo>,</mo><mi>θ</mi></mrow></msub><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><mi>f</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo><mspace width="1em"/><mi>s</mi><mo>.</mo><mi>t</mi><mo>.</mo><mspace width="0.5em"/><mi>f</mi><mo>=</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>.</mo>
+      </math>
+    </div>
+    <div class="formula-label">(14)</div>
+  </div>
+  <div class="note">
+    <b>式 (14) 读法：</b>"在所有能被网络表达的光谱立方中，找数据保真误差最小的那个"。约束 f = T<sub>θ</sub>(z) 就是隐式先验本身——它替代了 ρ(f)。这正是 PnP/HQS 思路中"去噪器即先验"的 DIP 版本：去噪器换成了网络生成器。
+  </div>
+  <p>为便于求解，引入辅助变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>e</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>m</mi><mi>n</mi><msub><mi>N</mi><mi>λ</mi></msub></mrow></msup></math>，转化为：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mo>(</mo><mover><mi>f</mi><mo>^</mo></mover><mo>,</mo><mover><mi>θ</mi><mo>^</mo></mover><mo>,</mo><mover><mi>e</mi><mo>^</mo></mover><mo>)</mo><mo>=</mo><msub><mi>argmin</mi><mrow><mi>f</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mi>e</mi></mrow></msub><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>β</mi><msubsup><mrow><mo>‖</mo><mi>f</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>−</mo><mi>e</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(15)</div>
+  </div>
+  <p>其中 β 为平衡参数。实验中作者发现：<b>只盯着 DIP 的输出 T<sub>θ</sub>(z)</b>（贴近测量 g<sub>c</sub>、g<sub>p</sub>）时光谱重建并不理想，需要<b>保留</b> ‖g − Hf‖²₂ 并继续迭代优化。于是最终目标为：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mo>(</mo><mover><mi>f</mi><mo>^</mo></mover><mo>,</mo><mover><mi>θ</mi><mo>^</mo></mover><mo>,</mo><mover><mi>e</mi><mo>^</mo></mover><mo>)</mo><mo>=</mo><msub><mi>argmin</mi><mrow><mi>f</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mi>e</mi></mrow></msub>
+        <mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><mi>f</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mfrac><mi>α</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mfrac><mi>β</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>f</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>−</mo><mi>e</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(16)</div>
+  </div>
+  <div class="note">
+    <b>式 (16) 三项含义（优化目标分项解读）：</b>
+    <ul style="margin-top:6px;">
+      <li><b>第①项 ½‖g − Hf‖²₂：</b>对"自由变量 f"的数据保真。f 不受网络值域限制，保证解不偏离测量本身——这是把 f 留在优化里的原因；</li>
+      <li><b>第②项 (α/2)‖g − H T<sub>θ</sub>(z)‖²₂：</b>对"网络输出"的数据保真。让 DIP 网络直接拟合两路测量，产出当前先验下的最优候选；</li>
+      <li><b>第③项 (β/2)‖f − T<sub>θ</sub>(z) − e‖²₂：</b>二次惩罚/近端项，把 f 与 T<sub>θ</sub>(z) 拉到一起；e 是累积残差（对偶变量的未缩放形式），负责把两者之间的系统性偏差一代代"记账"，使交替迭代最终收敛到一致解。</li>
+    </ul>
+    整体就是 ADMM 的拆分：θ 步（网络反传）、f 步（二次型闭式解）、e 步（残差更新）。
+  </div>
+  <p>式 (16) 用交替方向乘子法（ADMM）[29] 分解为 θ、f、e 三个子问题交替求解，下面依次给出各子问题。</p>
+
+  <h3>θ 子问题（DIP 网络训练步）</h3>
+  <p>固定 f、e，求解 θ：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mover><mi>θ</mi><mo>^</mo></mover><mo>=</mo><msub><mi>argmin</mi><mi>θ</mi></msub>
+        <mfrac><mi>α</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mfrac><mi>β</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>f</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>−</mo><mi>e</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+      </math>
+    </div>
+    <div class="formula-label">(17)</div>
+  </div>
+  <p>本质上这与 DIP 的反向传播优化非常接近，只是多了一项近端正则，<b>迫使 T<sub>θ</sub>(z) 靠近 f − e</b>，为 DIP 提供额外的稳定作用。在双相机系统中，把 g、H 按两支路展开，式 (17) 进一步分解为：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mover><mi>θ</mi><mo>^</mo></mover><mo>=</mo><msub><mi>argmin</mi><mi>θ</mi></msub>
+        <mfrac><mi>α</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>g</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mfrac><mi>α</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>g</mi><mi>p</mi></msub><mo>−</mo><msub><mi>H</mi><mi>p</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mfrac><mi>β</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>f</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>−</mo><mi>e</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(18)</div>
+  </div>
+  <div class="note">
+    <b>式 (18) 是 DIP 搬到双相机的最终形态：</b>U-Net 的损失函数由三部分组成——CASSI 测量损失、全色测量损失、"去噪 f − e"损失。网络输出 T<sub>θ</sub>(z) 因此有双重作用：一方面对 f − e 起去噪器作用（隐式先验），另一方面同步压小两路测量残差（数据保真）。实现细节：α = 0.01、β = 0.001——两路测量损失的权重刻意小于近端项，使 DIP 收敛更稳。
+  </div>
+
+  <h3>f 子问题（二次型闭式解）</h3>
+  <p>固定 T<sub>θ</sub>(z) 与 e，更新 f：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>min</mi><mi>f</mi></msub><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>g</mi><mo>−</mo><mi>H</mi><mi>f</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mfrac><mi>β</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><mi>f</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>−</mo><mi>e</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+      </math>
+    </div>
+    <div class="formula-label">(19)</div>
+  </div>
+  <p>在双相机系统中拆成两支路：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>min</mi><msub><mi>f</mi><mi>c</mi></msub></msub><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>g</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><msub><mi>f</mi><mi>c</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mfrac><mi>β</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>f</mi><mi>c</mi></msub><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>−</mo><mi>e</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(20)</div>
+  </div>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mi>min</mi><msub><mi>f</mi><mi>p</mi></msub></msub><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>g</mi><mi>p</mi></msub><mo>−</mo><msub><mi>H</mi><mi>p</mi></msub><msub><mi>f</mi><mi>p</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mfrac><mi>β</mi><mn>2</mn></mfrac><msubsup><mrow><mo>‖</mo><msub><mi>f</mi><mi>p</mi></msub><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>−</mo><mi>e</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mo>.</mo>
+      </math>
+    </div>
+    <div class="formula-label">(21)</div>
+  </div>
+  <p>式 (20) 是二次型。由于 H<sub>c</sub>H<sub>c</sub><sup>T</sup> 为对角矩阵，借助矩阵求逆引理（Woodbury 恒等式）：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msup><mrow><mo>(</mo><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>H</mi><mi>c</mi></msub><mo>+</mo><mi>β</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <mo>=</mo><msup><mi>β</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>−</mo><msup><mi>β</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><msup><mrow><mo>(</mo><mi>I</mi><mo>+</mo><mi>β</mi><msub><mi>H</mi><mi>c</mi></msub><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mi>H</mi><mi>c</mi></msub><msup><mi>β</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>,</mo>
+      </math>
+    </div>
+  </div>
+  <p>可得 f̂<sub>c</sub> 的闭式解：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msub><mover><mi>f</mi><mo>^</mo></mover><mi>c</mi></msub><mo>=</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>+</mo><mi>e</mi><mo>+</mo><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><mrow><mo>(</mo><msub><mi>g</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><mo>(</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>+</mo><mi>e</mi><mo>)</mo><mo>)</mo></mrow><mo>/</mo><mrow><mo>(</mo><mi>D</mi><mo>(</mo><msub><mi>H</mi><mi>c</mi></msub><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><mo>)</mo><mo>+</mo><mi>β</mi><mo>)</mo></mrow><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(22)</div>
+  </div>
+  <p>其中 / 表示逐元素除法，D(·) 表示取矩阵对角元素。同理可得全色支路的 f̂<sub>p</sub>，两分支平均合并：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mover><mi>f</mi><mo>^</mo></mover><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mover><mi>f</mi><mo>^</mo></mover><mi>c</mi></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mover><mi>f</mi><mo>^</mo></mover><mi>p</mi></msub><mo>.</mo>
+      </math>
+    </div>
+    <div class="formula-label">(23)</div>
+  </div>
+  <div class="note">
+    <b>式 (22) 直觉：</b>这是 Wiener 滤波式的更新——先取先验候选 T<sub>θ</sub>(z)+e，再把它投影回测量域算残差 g<sub>c</sub> − H<sub>c</sub>(·)，残差经 H<sub>c</sub><sup>T</sup> 反投影回图像域、按对角归一化后加回去。整步无需显式求逆大矩阵，与你熟悉的 CASSI 闭式解法（GAP/ADMM 中的 x 步）完全同源。式 (23) 的 ½+½ 平均则是两支路估计的等权融合。
+  </div>
+
+  <h3>e 子问题（残差累积）与引导滤波后处理</h3>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <msup><mi>e</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo><msup><mi>e</mi><mi>j</mi></msup><mo>−</mo><mrow><mo>(</mo><msup><mi>f</mi><mi>j</mi></msup><mo>−</mo><msub><mi>T</mi><msub><mi>θ</mi><mi>j</mi></msub></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>)</mo></mrow><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(24)</div>
+  </div>
+  <p>其中 j 为迭代轮数。迭代若干轮后得到重建 HSI。为充分利用全色支路的空间信息，对重建结果 f̂ 施加引导滤波（全色图为引导图）：</p>
+  <div class="formula-box">
+    <div class="eqwrap">
+      <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+        <mover><mi>f</mi><mo>^</mo></mover><mo>=</mo><mi>S</mi><mo>(</mo><mover><mi>f</mi><mo>^</mo></mover><mo>,</mo><msub><mi>g</mi><mi>p</mi></msub><mo>)</mo><mo>,</mo>
+      </math>
+    </div>
+    <div class="formula-label">(25)</div>
+  </div>
+  <p>其中 S(·) 表示引导滤波。</p>
+  <div class="note">
+    <b>式 (24)(25) 直觉：</b>式 (24) 是 ADMM 未缩放形式的（负号约定）对偶更新——把"f 与网络输出之间还没对齐的差"累进 e，下一轮 θ 步就会被逼着去拟合这部分残差。式 (25) 是流水线最后一环：迭代收敛后的 f̂ 光谱已准、空间大致正确但偏糊，引导滤波一次性把 PAN 的边缘结构刻上去（见 4.B 的四点解释）。
+  </div>
+
+  <h3>完整算法流程（Algorithm 1）</h3>
+  <pre>输入: H_c, H_p, g_c, g_p          输出: 光谱数据立方 f
+1: 初始化 θ, e, α, β, 窗口 ω_k, ε
+2: while 未收敛 do
+3:     由式 (23) 经双相机系统更新 f       ← f 步：两路闭式解 + 平均
+4:     由式 (18) 经 DIP 三项损失更新 θ    ← θ 步：U-Net 反向传播
+5:     由式 (24) 更新 e                  ← e 步：残差累积
+6: end while
+7: 由式 (25) 引导滤波得到最终 f          ← 后处理：PAN 引导滤波</pre>
+  <div class="warnbox">
+    <b>与单相机 DIP（PnP-DIP）的差异二（算法结构）：</b>PnP-DIP 的 ADMM 只有一路 H<sub>c</sub>，f 步只有式 (20) 一个闭式解；本文 f 步要解两个闭式解再平均（式 20→22 与 21→23），θ 步损失从一项变三项。此外本文在收敛后多了 PnP-DIP 没有的引导滤波后处理（式 25）。
+  </div>
+</section>
+
+<!-- ============ 5 仿真实验 ============ -->
+<section id="s8">
+  <h2>5. 仿真实验（Simulation Results）</h2>
+  <h3>5.A 实现细节</h3>
+  <div class="card">
+    <ul>
+      <li><b>数据集：</b>CAVE 与 ICVL（400–700 nm、31 波段@10 nm）；实验取 450–650 nm 共 21 波段，空间裁剪为 256×256。</li>
+      <li><b>网络：</b>带跳连接的 U-Net；输入 z 随机初始化、尺寸与重建目标 f 相同。每轮 ADMM 内层 DIP 用<b>早停</b>防过拟合；随 ADMM 轮数增加逐渐增多 DIP 内层迭代数。每轮 ADMM 固定 z 并把 θ 置零，避免 DIP 陷入局部极小。</li>
+      <li><b>超参：</b>α = 0.01，β = 0.001（两路测量损失权重小于近端损失 ‖f − T<sub>θ</sub>(z) − e‖²，使 DIP 收敛稳定）；Adam（β₁ = 0.9, β₂ = 0.999），学习率 0.001。</li>
+      <li><b>初始化：</b>T<sub>θ</sub>(z) = ½·s(H<sub>c</sub><sup>T</sup>g<sub>c</sub>) + ½·H<sub>p</sub><sup>T</sup>g<sub>p</sub>，其中 s(·) 为色散棱镜的逆操作；e = 0。</li>
+      <li><b>引导滤波：</b>g<sub>p</sub> 为引导图，窗口大小固定为 2，正则参数 ε = 10⁻⁶。</li>
+      <li><b>算力：</b>PyTorch + GTX 1080Ti；ADMM 外层 60 轮，DIP 内层平均约 900 轮；重建一个场景约 1 小时。</li>
+    </ul>
+  </div>
+  <h3>5.B 方法对比</h3>
+  <p>对比对象：三个双相机方法 DCCHI-TV [15]、ANSR [17]、DCCHI-DeSCI [35]（作者将 DeSCI 适配到双相机系统），以及端到端深度网络 TSA-Net [27]。指标：PSNR、SSIM（评空间质量）与 ERGAS（评光谱保真，越小越好）。</p>
+  <div class="card">
+    <p><b>Table 1（CAVE）：</b>DCCHI-DIP-GF 平均 PSNR <b>35.21 dB</b> / SSIM <b>0.9585</b> / ERGAS <b>11.99</b>，分别比 DCCHI-TV、TSA-Net、ANSR、DCCHI-DeSCI 平均提升 <b>6.23 / 4.09 / 1.80 / 1.52 dB</b>。</p>
+    <p><b>Table 2（ICVL）：</b>平均 PSNR <b>36.89 dB</b> / SSIM <b>0.9696</b> / ERGAS <b>4.23</b>，比四者分别提升 <b>6.13 / 4.67 / 2.06 / 0.52 dB</b>——无训练数据仍大幅领先。</p>
+  </div>
+  <figure>
+    <img src="images/tab-1.png" alt="Table 1 CAVE 数据集定量结果">
+    <figcaption>原文 Table 1（论文原表，图内英文标注保持不动）：CAVE 数据集上各方法在 8 个场景的 PSNR / ERGAS / SSIM；下方为中文表头的可检索版（平均值行）。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版（平均值行），8 个场景的完整数据见上方原文 Table 1 裁图。</caption>
+    <tr><th>方法</th><th>PSNR↑</th><th>ERGAS↓</th><th>SSIM↑</th></tr>
+    <tr><td>DCCHI-TV</td><td>28.98</td><td>26.58</td><td>0.8771</td></tr>
+    <tr><td>TSA-Net</td><td>31.12</td><td>19.86</td><td>0.8813</td></tr>
+    <tr><td>ANSR</td><td>33.41</td><td>14.30</td><td>0.9400</td></tr>
+    <tr><td>DCCHI-DeSCI</td><td>33.69</td><td>15.14</td><td>0.9372</td></tr>
+    <tr><td><b>DCCHI-DIP-GF</b></td><td class="ok">35.21</td><td class="ok">11.99</td><td class="ok">0.9585</td></tr>
+  </table>
+  <figure>
+    <img src="images/tab-2.png" alt="Table 2 ICVL 数据集定量结果">
+    <figcaption>原文 Table 2（论文原表，图内英文标注保持不动）：ICVL 数据集上各方法在 8 个场景的 PSNR / ERGAS / SSIM；下方为中文表头的可检索版（平均值行）。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版（平均值行），8 个场景的完整数据见上方原文 Table 2 裁图。</caption>
+    <tr><th>方法</th><th>PSNR↑</th><th>ERGAS↓</th><th>SSIM↑</th></tr>
+    <tr><td>DCCHI-TV</td><td>30.76</td><td>8.48</td><td>0.9140</td></tr>
+    <tr><td>TSA-Net</td><td>32.22</td><td>7.67</td><td>0.9348</td></tr>
+    <tr><td>ANSR</td><td>34.83</td><td>5.37</td><td>0.9527</td></tr>
+    <tr><td>DCCHI-DeSCI</td><td>36.37</td><td>4.53</td><td>0.9684</td></tr>
+    <tr><td><b>DCCHI-DIP-GF</b></td><td class="ok">36.89</td><td class="ok">4.23</td><td class="ok">0.9696</td></tr>
+  </table>
+  <figure>
+    <img src="images/fig-2.png" alt="Fig.2 空间对比">
+    <figcaption>原文 Fig. 2（论文原图，图内英文标注保持不动）：CAVE-flowers 与 ICVL-eve1633 的空间对比，RGB 由 640/540/450 nm 合成——(a) 真值；(b) DCCHI-TV；(c) TSA-Net；(d) ANSR；(e) DCCHI-DeSCI；(f) DCCHI-DIP-GF；黄框放大区域显示本文方法边缘细节最贴近真值。</figcaption>
+  </figure>
+  <p>定性结论：DCCHI-TV 结果模糊；TSA-Net 较清晰、ANSR 进一步改善；DCCHI-DeSCI 丢边缘细节；<b>DCCHI-DIP-GF 与真值最相似</b>。</p>
+  <figure>
+    <img src="images/fig-3.png" alt="Fig.3 光谱准确度评估">
+    <figcaption>原文 Fig. 3（论文原图，图内英文标注保持不动）：光谱准确度评估——(a) CAVE-glass 图及选取的 Point A、Point B；(b)(c) 各方法在两点重建的光谱曲线，本文方法最贴近原始光谱。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/tab-3.png" alt="Table 3 两点光谱 RMSE 对比">
+    <figcaption>原文 Table 3（论文原表，图内英文标注保持不动）：不同方法在 Point A、Point B 重建光谱的 RMSE；下方为中文表头的可检索版。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 3 裁图。</caption>
+    <tr><th>方法</th><th>点 A RMSE↓</th><th>点 B RMSE↓</th></tr>
+    <tr><td>DCCHI-TV</td><td>0.0289</td><td>0.0276</td></tr>
+    <tr><td>TSA-Net</td><td>0.0367</td><td>0.0196</td></tr>
+    <tr><td>ANSR</td><td>0.0269</td><td>0.0384</td></tr>
+    <tr><td>DCCHI-DeSCI</td><td>0.0228</td><td>0.0304</td></tr>
+    <tr><td><b>DCCHI-DIP-GF</b></td><td class="ok">0.0126</td><td class="ok">0.0144</td></tr>
+  </table>
+  <p style="font-size:13px; color:var(--mut);">（原文 Table 3）两个测试点的光谱 RMSE 均为本文方法最低，与 Fig. 3 的光谱曲线一致。</p>
+</section>
+
+<!-- ============ 6 真实数据 ============ -->
+<section id="s9">
+  <h2>6. 真实数据实验（Real Data Results）</h2>
+  <p>作者搭建了图 4 所示的双相机系统：分光镜分两路，光学滤光片 450–650 nm，可重建 30 个波段；CASSI 测量与全色测量的空间尺寸分别为 256×285 与 256×256。文中展示 543 nm、579 nm 与 638 nm 三个波段的重建结果。</p>
+  <figure>
+    <img src="images/fig-4.png" alt="Fig.4 搭建的双相机实物系统">
+    <figcaption>原文 Fig. 4（论文原图，图内英文标注保持不动）：搭建的双相机实物系统——主板上依次可见物镜、编码孔径、450–650 nm 带通滤光片、中继镜、阿米西棱镜与灰度相机；左下为分束镜与另一台灰度相机支路。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-5.png" alt="Fig.5 真实场景重建">
+    <figcaption>原文 Fig. 5（论文原图，图内英文标注保持不动）：真实场景 1、2 的重建——左列为 CASSI 测量、全色测量与参考 RGB 图；(a) 参考；(b) DCCHI-TV；(c) ANSR；(d) DCCHI-DeSCI；(e) 本文方法；本文纹理细节更多、噪声更低。</figcaption>
+  </figure>
+</section>
+
+<!-- ============ 7 讨论 ============ -->
+<section id="s10">
+  <h2>7. 讨论（Discussion）</h2>
+  <h3>7.A 单相机 vs 双相机</h3>
+  <p>单相机 CASSI 重建缺空间细节。加入灰度相机支路后（DCCHI-DIP，即<b>不加</b>引导滤波的本方法），与单相机 PnP-DIP 对比（ICVL-gavyam0945）：纹理明显更锐利。</p>
+  <figure>
+    <img src="images/fig-6.png" alt="Fig.6 单相机与双相机重建对比">
+    <figcaption>原文 Fig. 6（论文原图，图内英文标注保持不动）：ICVL-gavyam0945 上单相机与双相机重建对比——(a) 单相机 PnP-DIP；(b) 双相机 DCCHI-DIP；(c) 双相机 DCCHI-DIP-GF；双相机纹理明显更锐利。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/tab-4.png" alt="Table 4 单相机与双相机定量对比">
+    <figcaption>原文 Table 4（论文原表，图内英文标注保持不动）：单相机方法与双相机方法在 CAVE、ICVL 上的重建结果；下方为中文表头的可检索版。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 4 裁图。</caption>
+    <tr><th>方法</th><th>CAVE PSNR↑</th><th>CAVE ERGAS↓</th><th>CAVE SSIM↑</th><th>ICVL PSNR↑</th><th>ICVL ERGAS↓</th><th>ICVL SSIM↑</th></tr>
+    <tr><td>PnP-DIP（单相机）</td><td>29.89</td><td>23.10</td><td>0.8532</td><td>31.69</td><td>7.55</td><td>0.8838</td></tr>
+    <tr><td><b>DCCHI-DIP（双相机）</b></td><td class="ok">33.42</td><td class="ok">14.84</td><td class="ok">0.9324</td><td class="ok">35.04</td><td class="ok">5.16</td><td class="ok">0.9424</td></tr>
+  </table>
+  <p style="font-size:13px; color:var(--mut);">（原文 Table 4）双相机相对单相机：CAVE +3.53 dB、ICVL +3.35 dB——仅加一条 PAN 支路就带来巨大收益，证明"多一路空间约束"是本文性能的第一来源。</p>
+
+  <h3>7.B 引导滤波参数影响</h3>
+  <p>引导滤波的两个关键参数：窗口大小与正则参数 ε。以全色测量为引导图，滤波后重建图既保留引导图边缘细节又消除噪声：</p>
+  <ul>
+    <li><b>窗口大小</b>（ε 固定 10⁻⁶）：窗口越大 PSNR/SSIM 越低 → 固定为 <b>2</b>；</li>
+    <li><b>正则参数 ε</b>（窗口固定 2）：ε 决定平滑程度。由于全色测量本身空间细节准确，<b>不需要额外平滑</b>——少平滑不损空间分辨率且重建更好 → 固定为 <b>10⁻⁶</b>。</li>
+  </ul>
+  <figure>
+    <img src="images/fig-7.png" alt="Fig.7 引导滤波参数分析">
+    <figcaption>原文 Fig. 7（论文原图，图内英文标注保持不动）：不同参数下的 PSNR / SSIM 曲线——(a)(b) 窗口大小 size 的影响（ε 固定 10⁻⁶）；(c)(d) 正则参数 ε 的影响（窗口固定 2）。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-8.png" alt="Fig.8 引导滤波前后对比">
+    <figcaption>原文 Fig. 8（论文原图，图内英文标注保持不动）：CAVE-feathers 引导滤波前后的 RGB 合成对比——(a) 真值；(b) DCCHI-DIP；(c) DCCHI-DIP-GF，滤波后边缘纹理更清晰。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/tab-5.png" alt="Table 5 引导滤波前后定量对比">
+    <figcaption>原文 Table 5（论文原表，图内英文标注保持不动）：引导滤波前后的重建结果对比；下方为中文表头的可检索版。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 5 裁图。</caption>
+    <tr><th>方法</th><th>CAVE PSNR↑</th><th>CAVE ERGAS↓</th><th>CAVE SSIM↑</th><th>ICVL PSNR↑</th><th>ICVL ERGAS↓</th><th>ICVL SSIM↑</th></tr>
+    <tr><td>DCCHI-DIP</td><td>33.42</td><td>14.84</td><td>0.9324</td><td>35.04</td><td>5.16</td><td>0.9424</td></tr>
+    <tr><td><b>DCCHI-DIP-GF</b></td><td class="ok">35.21</td><td class="ok">11.99</td><td class="ok">0.9585</td><td class="ok">36.89</td><td class="ok">4.23</td><td class="ok">0.9696</td></tr>
+  </table>
+  <p style="font-size:13px; color:var(--mut);">（原文 Table 5）引导滤波带来第二波增益：CAVE +1.79 dB、ICVL +1.85 dB。注意增益来源不是新信息，而是把已在测量里、但 DIP 没完全用上的 PAN 高频结构"最后刻一遍"。</p>
+
+  <h3>7.C 噪声鲁棒性</h3>
+  <p>向 CAVE 场景注入 30 dB / 25 dB 高斯噪声：SNR 从 30 dB 降到 25 dB 时，性能下降幅度 ANSR 为 1.22 dB，而 DCCHI-DIP 仅 0.69 dB、DCCHI-DIP-GF 仅 0.75 dB——本文方法对高斯噪声更鲁棒。</p>
+  <figure>
+    <img src="images/tab-6.png" alt="Table 6 噪声鲁棒性对比">
+    <figcaption>原文 Table 6（论文原表，图内英文标注保持不动）：30 dB 与 25 dB 高斯噪声下的重建结果；下方为中文表头的可检索版。</figcaption>
+  </figure>
+  <table>
+    <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 6 裁图。</caption>
+    <tr><th>噪声水平</th><th>方法</th><th>PSNR↑</th><th>ERGAS↓</th><th>SSIM↑</th></tr>
+    <tr><td>30 dB</td><td>ANSR</td><td>30.85</td><td>18.96</td><td>0.9014</td></tr>
+    <tr><td>30 dB</td><td>DCCHI-DIP</td><td>33.13</td><td>15.45</td><td>0.9262</td></tr>
+    <tr><td>30 dB</td><td><b>DCCHI-DIP-GF</b></td><td class="ok">34.75</td><td class="ok">12.72</td><td class="ok">0.9528</td></tr>
+    <tr><td>25 dB</td><td>ANSR</td><td>29.63</td><td>20.54</td><td>0.8841</td></tr>
+    <tr><td>25 dB</td><td>DCCHI-DIP</td><td>32.44</td><td>16.87</td><td>0.9108</td></tr>
+    <tr><td>25 dB</td><td><b>DCCHI-DIP-GF</b></td><td class="ok">34.00</td><td class="ok">13.87</td><td class="ok">0.9437</td></tr>
+  </table>
+  <div class="note">
+    <b>为什么 DIP 路线天然抗噪？</b>网络结构对"结构化图像"的拟合速度快于对"白噪声"的拟合速度（DIP 的核心观察），配合早停，噪声来不及被网络学进去；引导滤波的岭回归又压掉一层残余噪声。这与 MST/DAUHST 靠训练数据里的噪声分布学抗噪是不同的机制。
+  </div>
+</section>
+
+<!-- ============ 8 结论 ============ -->
+<section id="s11">
+  <h2>8. 结论（Conclusion）</h2>
+  <div class="card">
+    <p>本文提出 DCCHI-DIP 与 DCCHI-DIP-GF，从 CASSI 测量与全色测量中重建 HSI，将 PnP-DIP 扩展到双相机系统。与模型驱动方法相比，不使用手工先验——神经网络直接从双相机测量中学习先验；与 CASSI 测量相比，全色图像包含更多空间信息，而引入引导滤波、以全色测量为引导图，可增强 HSI 的细节纹理。由于训练/测试集相关性差异，学习方法在仿真与实际应用间存在差距，本文方法<b>无需训练数据集</b>即可重建高质量 HSI，光谱准确度与空间分辨率均优于其他先进双相机方法与深度学习方法。</p>
+    <p><b>局限与展望：</b>可扩展至压缩时间成像（视频与 HSI 同为 3D 结构，可构造类似先验），双相机高光谱视频还可把 HSI 扩展到时间维；但无法实时——重建一个 HSI 约 1 小时，未来可通过算法优化与 GPU 并行加速缩短重建时间。</p>
+  </div>
+  <div class="note">
+    <b>全文逻辑回扣（三句话）：</b>① 双相机前向模型式 (8) 把"光谱准但空间糊"与"空间清但光谱无"的两路测量捆在一起；② 式 (16)–(24) 的 ADMM 让 DIP 网络在两路测量上交替充当"生成器 + 去噪器"，无需训练数据即可重建；③ 式 (25) 引导滤波以 PAN 为引导图，把边缘结构最后注入每个光谱通道——DIP 负责"联合约束"，GF 负责"结构刻印"，二者互补成就高空间 + 高光谱分辨率。
+  </div>
+</section>
+
+<footer>
+  论文学习站 · DCCHI-DIP-GF（Tian et al., Applied Optics 62(14), 2023） · 仅供个人学习使用<br>
+  公式编号与原文一致；页面截图引自原文 PDF。
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var KEY = 'dcchi-gf-note-collapse-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var blocks = document.querySelectorAll('.note, .warnbox');
+  Array.prototype.forEach.call(blocks, function(el, i){
+    var id = 'note-' + (i + 1);
+    var inner = el.innerHTML;
+    var probe = document.createElement('div');
+    probe.innerHTML = inner;
+    var text = (probe.textContent || '').replace(/\s+/g, ' ').trim();
+    var m = text.match(/^.*?[。！？!?]/);
+    var title = m ? m[0] : text;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cbtn';
+    btn.setAttribute('aria-controls', id);
+    var mark = document.createElement('span');
+    mark.className = 'cmark';
+    var lab = document.createElement('span');
+    lab.textContent = title;
+    btn.appendChild(mark);
+    btn.appendChild(lab);
+    var body = document.createElement('div');
+    body.className = 'cbody';
+    body.id = id;
+    body.innerHTML = inner;
+    el.innerHTML = '';
+    el.appendChild(btn);
+    el.appendChild(body);
+    function set(open){
+      body.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mark.textContent = open ? '▾' : '▸';
+    }
+    set(state[id] === true);
+    btn.addEventListener('click', function(){
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      set(open);
+      state[id] = open;
+      save();
+    });
+  });
+})();
+</script>
+</body>
+</html>

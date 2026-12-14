@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAUHST 论文学习站 · 退化感知展开半洗牌 Transformer</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  /* ===== 批注折叠 ===== */
+  .note.fold, .warnbox.fold{padding:0; overflow:hidden;}
+  .fold-h{
+    display:flex; align-items:center; gap:8px; width:100%;
+    padding:9px 16px; background:none; border:0; border-radius:0;
+    font:inherit; font-size:14.5px; font-weight:600; line-height:1.6;
+    color:var(--ink); text-align:left; cursor:pointer;
+  }
+  .fold-h:hover{background:rgba(0,0,0,.025);}
+  .fold-h:focus-visible{outline:2px solid var(--acc); outline-offset:-2px;}
+  .fold-t{flex:1 1 auto; min-width:0;}
+  .fold-i{
+    flex:0 0 auto; width:7px; height:7px; margin-left:6px;
+    border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor;
+    transform:rotate(-45deg); opacity:.45; transition:transform .2s;
+  }
+  .fold-h[aria-expanded="true"] .fold-i{transform:rotate(45deg);}
+  .fold-b{padding:2px 16px 11px;}
+  .fold-b[hidden]{display:none;}
+  @media print{
+    .fold-b[hidden]{display:block !important;}
+    .fold-h{display:none;}
+    .fold-b{padding:0 16px;}
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+      max-height:calc(100vh - 150px); overflow-y:auto; scrollbar-width:thin;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+    .toc a.sub{font-size:12px; padding:2px 0 2px 26px; line-height:1.5;}
+    .toc a.sub:hover{color:var(--acc2); border-left-color:var(--acc2);}
+    .toc::-webkit-scrollbar{width:4px;}
+    .toc::-webkit-scrollbar-thumb{background:#cfd6e2; border-radius:2px;}
+  }
+  .kbd{background:#2b3446; color:#e8ecf5; border-radius:6px; padding:2px 8px; font-family:Consolas,monospace; font-size:13px;}
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .concept-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:14px 0;
+  }
+  .concept-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .concept-card h4{color:var(--acc); font-size:15px; margin-bottom:6px;}
+  .concept-card p{font-size:14px; margin:0;}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+  /* ===== 全流程参数依赖关系图 ===== */
+  .dep{width:100%; height:auto; font-family:"Segoe UI","Microsoft YaHei",sans-serif;}
+  .dep .bx{fill:var(--card); stroke:var(--line);}
+  .dep .bb{fill:var(--code); stroke:#c9d8f2;}
+  .dep .bg2{fill:#e8f6f1; stroke:#c8e8dd;}
+  .dep .ln{fill:none; stroke:var(--acc); stroke-width:1.4; stroke-dasharray:7 5;}
+  .dep .ar{fill:none; stroke:var(--mut); stroke-width:1.4; stroke-linejoin:round;}
+  .dep .ar2{fill:none; stroke:var(--acc2); stroke-width:1.6; stroke-dasharray:5 4; stroke-linejoin:round;}
+  .dep text{fill:var(--ink2);}
+  .dep .t1{fill:var(--acc); font-weight:700; font-size:13px;}
+  .dep .t2{fill:var(--ink); font-weight:600; font-size:12px;}
+  .dep .t3{fill:var(--mut); font-size:11px;}
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><span class="cur" title="DAUHST：退化感知展开半洗牌 Transformer">DAUHST</span><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>DAUHST 学习站</b>
+  <nav class="topnav">
+    <a href="#s1">概览</a><a href="#s2">背景</a><a href="#s3">DAUF</a>
+    <a href="#s4">HST</a><a href="#s5">HS-MSA</a><a href="#s6">实验</a>
+    <a href="#s7">消融</a><a href="#s8">与MST对比</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s1">1 概览</a>
+  <a href="#s2">2 背景</a>
+  <a class="sub" href="#d2a">2.1 高光谱与 CASSI</a>
+  <a class="sub" href="#d2b">2.2 现有方法四大类</a>
+  <a class="sub" href="#d2c">2.3 展开方法的两大瓶颈</a>
+  <a class="sub" href="#d2d">2.4 Transformer 也有问题</a>
+  <a href="#s3">3 DAUF 框架</a>
+  <a class="sub" href="#d3fig">读图：图 2 每一块</a>
+  <a class="sub" href="#d3a">3.1 CASSI 退化模型</a>
+  <a class="sub" href="#d3b">3.2 从 MAP 到 HQS</a>
+  <a class="sub" href="#d3c">3.3 两个交替子问题</a>
+  <a class="sub" href="#d3d">3.4 x-子问题闭式解</a>
+  <a class="sub" href="#d3e">3.5 高效更新公式</a>
+  <a class="sub" href="#d3f">3.6 参数估计器 E</a>
+  <a class="sub" href="#d3g">3.7 训练 vs 推理</a>
+  <a class="sub" href="#d3graph">附 参数依赖图</a>
+  <a class="sub" href="#d3src">附 每一步输入来源</a>
+  <a class="sub" href="#d3hp">附 超参数与配置</a>
+  <a href="#s4">4 HST 架构</a>
+  <a class="sub" href="#d4a">4.1 U 型整体结构</a>
+  <a class="sub" href="#d4b">4.2 HSAB 基本单元</a>
+  <a href="#s5">5 HS-MSA 机制</a>
+  <a class="sub" href="#d5a">5.1 核心思想</a>
+  <a class="sub" href="#d5b">5.2 线性投影（式13）</a>
+  <a class="sub" href="#d5c">5.3 通道对半拆分（式14）</a>
+  <a class="sub" href="#d5d">5.4 局部分支（式15）</a>
+  <a class="sub" href="#d5e">5.5 非局部分支（式16）</a>
+  <a class="sub" href="#d5f">5.6 双分支聚合（式17）</a>
+  <a href="#s6">6 实验</a>
+  <a class="sub" href="#d6a">6.1 实验设置</a>
+  <a class="sub" href="#d6b">6.2 关键数值对比</a>
+  <a href="#s7">7 消融</a>
+  <a class="sub" href="#d7a">7.1 各组件贡献</a>
+  <a class="sub" href="#d7b">7.2 HS-MSA vs 其他注意力</a>
+  <a class="sub" href="#d7c">7.3 DAUF vs 其他框架</a>
+  <a class="sub" href="#d7d">7.4 α 和 β 的作用</a>
+  <a href="#s8">8 与 MST 对比</a>
+  <a class="sub" href="#d8a">关键差异</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= 1 概览 ================= -->
+<section id="s1">
+<header>
+  <h1>DAUHST：退化感知展开半洗牌 Transformer</h1>
+  <p class="lead" style="color:var(--mut); font-size:14.5px; margin-top:6px;">
+    Degradation-Aware Unfolding Half-Shuffle Transformer for Spectral Compressive Imaging<br>
+    Yuanhao Cai*, Jing Lin*, Haoqian Wang†, Xin Yuan, et al. · NeurIPS 2022 · arXiv:2205.10102
+  </p>
+  <div class="badges">
+    <span class="badge">CASSI 高光谱重建</span>
+    <span class="badge">深度展开 (Deep Unfolding)</span>
+    <span class="badge">MAP + HQS 理论</span>
+    <span class="badge">Half-Shuffle Transformer</span>
+    <span class="badge g">MST 同团队后续工作</span>
+    <span class="badge o">第一个 Transformer 展开方法</span>
+  </div>
+</header>
+
+<div class="card">
+  <h3>📝 摘要翻译</h3>
+  <p>在 <b>CASSI</b>（编码孔径快照光谱压缩成像）系统中，高光谱图像（HSI）重建方法的任务是从压缩测量中恢复空间-光谱信号。现有方法中，<b>深度展开方法</b>展现了出色性能，但存在两个问题：</p>
+  <ol>
+    <li>它们<b>不估计</b> CASSI 的退化模式和不适定程度来指导迭代学习</li>
+    <li>它们主要基于 <b>CNN</b>，在捕获长程依赖方面存在局限</li>
+  </ol>
+  <p>本文提出：</p>
+  <ul>
+    <li>一个有原则的 <b>退化感知展开框架 (DAUF)</b>——从压缩图像和物理掩膜中估计参数，用这些参数控制每次迭代</li>
+    <li>一个新颖的 <b>半洗牌 Transformer (HST)</b>——同时捕获局部内容和非局部依赖</li>
+  </ul>
+  <p>将 HST 插入 DAUF，建立了<b>第一个基于 Transformer 的深度展开 HSI 重建方法 DAUHST</b>。实验表明 DAUHST 在更低计算/内存开销下超越了 SOTA。</p>
+  <div class="warnbox fold" data-fid="n1"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n1-b"><span class="fold-t">⚠️ 易混淆点：MST 也用了 Transformer，为什么还说自己"第一"？</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n1-b" hidden>
+    ⚠️ <b>易混淆点：MST 也用了 Transformer，为什么还说自己"第一"？</b><br>
+    因为论文的「CNN 局限」和「第一个 Transformer 展开方法」这两句话，<b>主语的适用范围都是「深度展开方法」这一支</b>。方法共分四类：<br>
+    • <b>(iii) 端到端 E2E</b>（MST、MST++、HDNet）—— 把测量图 y 直接映射成 HSI，无迭代、无物理模型。MST<b>是</b> Transformer，但归在这一类。<br>
+    • <b>(iv) 深度展开</b>（DNU、GAP-Net、ADMM-Net、HSSP）—— 有迭代、有物理模型，但<b>去噪器 D 全部是 CNN</b>。<br>
+    所以"第一"指的是：<b>第一个在「深度展开」框架里，把去噪器 D 从 CNN 换成 Transformer</b> 的工作。MST 满足「Transformer」却<b>不满足「深度展开」</b>；DAUHST 满足两者——这正是把 MST 的 Transformer 能力搬进可解释框架的意义。
+  </div></div>
+  <div class="note fold" data-fid="n2"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n2-b"><span class="fold-t">🔗 代码仓库</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n2-b" hidden>🔗 代码仓库：<a href="https://github.com/caiyuanhao1998/MST" target="_blank">https://github.com/caiyuanhao1998/MST</a>（与 MST 同一仓库）</div></div>
+</div>
+
+<div class="card">
+  <h3>🎯 三大贡献</h3>
+  <div class="concept-grid">
+    <div class="concept-card">
+      <h4>贡献 (i) · DAUF</h4>
+      <p>提出了一个<b>基于 MAP 理论</b>的有原则的退化感知展开框架 DAUF，用于 HSI 重建。</p>
+    </div>
+    <div class="concept-card">
+      <h4>贡献 (ii) · HST → DAUHST</h4>
+      <p>提出新颖的 Transformer HST 并插入 DAUF 建立 DAUHST。据作者所知，这是<b>第一个</b>基于 Transformer 的深度展开 HSI 重建方法。</p>
+    </div>
+    <div class="concept-card">
+      <h4>贡献 (iii) · SOTA 性能</h4>
+      <p>DAUHST 以大幅优势超越 SOTA 方法，同时需要更便宜的计算和内存成本。在真实 HSI 重建中产生更视觉愉悦的结果。</p>
+    </div>
+  </div>
+</div>
+
+<figure>
+  <img src="images/fig-1.png" alt="原文 Fig.1：PSNR-FLOPS 对比">
+  <figcaption>原文 <b>Fig. 1</b>（论文原图，图内英文标注保持不动）：DAUHST 与 SOTA 展开方法的 PSNR-FLOPS 对比。纵轴为 PSNR（dB），横轴为 FLOPS（对数刻度），折线上的 3stg / 5stg / 7stg / 9stg 是迭代阶段数。相同 stage 数下 DAUHST 领先 4dB 以上。</figcaption>
+</figure>
+</section>
+
+<!-- ================= 2 背景 ================= -->
+<section id="s2">
+  <h2>2 背景与问题</h2>
+
+  <div class="card">
+    <h3 id="d2a">2.1 高光谱图像与 CASSI</h3>
+    <p>高光谱图像（HSI）比普通 RGB 有<b>更多光谱波段</b>（论文用 28 个波段，450nm–650nm），能存储更丰富信息，广泛应用于图像识别、目标检测、医学处理、遥感等。</p>
+    <p><b>band（波段 / 频带）</b>就是光谱通道。三维立方体记作 <code>H × W × N<sub>λ</sub></code>：前两维是空间，第三维 <code>N<sub>λ</sub></code> 就是 band 数。每个 band 是某一窄波段上的<b>一张二维单色图</b>；RGB 只有 3 个宽带，高光谱有几十个窄带——不同材料在窄带上的反射曲线（光谱指纹）不同，所以能区分视觉上同色的物体。论文取 <code>N<sub>λ</sub> = 28</code>。</p>
+    <p>传统高光谱成像系统需要<b>逐点扫描</b>，时间长且无法捕捉动态目标。<b>CASSI</b>（编码孔径快照光谱成像）使用编码孔径 + 色散器，将不同波长的 HSI 信号调制后混合，生成一张 <b>2D 压缩测量图</b>，再通过算法重建完整 HSI 立方体。</p>
+    <div class="note fold" data-fid="n3"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n3-b"><span class="fold-t">❓ 为什么非要压缩，不直接把完整立方体存下来？</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n3-b" hidden>
+      ❓ <b>为什么非要压缩，不直接把完整立方体存下来？</b><br>
+      因为快照成像的传感器是<b>二维</b>的——一次曝光只能落下一张 2D 图，第三维（光谱）物理上没地方放。想拿完整 HSI 只有两条路：<br>
+      • <b>逐行/逐点扫描</b>（push-broom）：能存全量，但慢，拍不了运动目标，且需要精密机械部件；<br>
+      • <b>快照复用</b>（CASSI）：编码孔径 + 色散把 28 个波段"叠"进一张 2D 图，一次曝光完成。<br>
+      代价是数据被大幅压缩：以 256×256×28 的 patch 为例，完整立方体约 <b>184 万</b>个数，而 CASSI 一张测量图只有 256×(256+2×27) ≈ <b>7.9 万</b>个数，约为原图的 <b>1/23</b>。要从这张"混叠图"把光谱维解回来，是一个严重的病态逆问题——这正是 DAUHST 这类重建方法存在的根本理由。
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d2b">2.2 现有方法四大类</h3>
+    <table>
+      <tr><th>类别</th><th>代表</th><th>优点</th><th>缺点</th></tr>
+      <tr><td>(i) 基于模型</td><td>TwIST, GAP-TV, DeSCI</td><td>理论可解释</td><td>需手动调参，表达能力有限</td></tr>
+      <tr><td>(ii) Plug-and-Play</td><td>DIP-HSI</td><td>灵活组合先验</td><td>预训练网络固定，性能受限</td></tr>
+      <tr><td>(iii) 端到端 (E2E)</td><td>MST, MST++, HDNet, BIRNAT</td><td>深度学习能力强</td><td>暴力映射，忽略成像原理，不可解释</td></tr>
+      <tr><td>(iv) <b>深度展开</b></td><td>HSSP, DNU, DGSMP, GAP-Net, ADMM-Net</td><td>可解释 + 深度学习</td><td>❶ 不估计退化模式 ❷ 主要基于 CNN</td></tr>
+    </table>
+    <p><b>四条路线各自的代表</b>：基于模型用总变分（GAP-TV）、稀疏性、低秩（DeSCI）等手工先验，理论清楚，但参数要手调、表达与泛化能力有限；PnP 把预训练去噪网络塞进模型法（DIP-HSI），可灵活组合先验，但网络固定不再训练，性能被锁住；端到端让 CNN/Transformer 直接学 <code>y → x</code>（λ-Net、TSA-Net、HDNet、MST、MST++、CST、BIRNAT），拟合能力强，但学的是<b>暴力映射</b>，绕开了 CASSI 成像原理，缺少可解释性与跨硬件灵活性；深度展开则是多阶段「线性投影 + 单阶段去噪先验」（HSSP、DNU、DGSMP、GAP-Net、ADMM-Net），既可解释又能吃到深度学习的红利。</p>
+    <p>作者对第 (iv) 类给出两条判词，也正是本文的两个靶子：<b>(a) 迭代学习与 CASSI 强相关，却没人估计退化模式与不适定程度</b>去调线性投影和去噪网络；<b>(b) 去噪器几乎全是 CNN</b>，抓不住非局部自相似与长程依赖。Transformer 这边同样两难：ViT / Swin 已在分类、检测、分割、姿态估计、图像恢复上铺开，但<b>全局 MSA 的复杂度随空间维度平方增长</b>，代价难以承受；<b>局部 MSA 的感受野被窗口锁死</b>，窗口外高度相关的 token 匹配不上。这两条空白正好对应两个贡献：<b>DAUF 治「不估退化」</b>，<b>HST 治「CNN 看不远、全局又太贵」</b>。</p>
+    <div class="note fold" data-fid="n4"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n4-b"><span class="fold-t">DAUHST 属于 第 (iv) 类深度展开，是展开方法的 Transformer 版本。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n4-b" hidden>DAUHST 属于 <b>第 (iv) 类深度展开</b>，是展开方法的 Transformer 版本。</div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d2c">2.3 深度展开方法的两大瓶颈</h3>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <h4>问题 (a) · 退化感知缺失</h4>
+        <p>迭代学习与 CASSI 系统高度相关，但现有展开方法<b>不估计</b> CASSI 退化模式和不适定程度来调整每次迭代中的线性投影和去噪网络。</p>
+      </div>
+      <div class="concept-card">
+        <h4>问题 (b) · CNN 表达能力有限</h4>
+        <p>现有<b>深度展开</b>方法主要基于 <b>CNN</b>，在捕获<b>非局部自相似性</b>和<b>长程依赖</b>方面存在局限——而这两点对 HSI 重建都很关键。</p>
+        <p style="margin-top:6px; color:#b4531a; font-size:13.5px;">▸ 这里说的"CNN"仅指<b>深度展开</b>这一类（DNU/GAP-Net/ADMM-Net…）。MST 虽然是 Transformer，但它属于<b>端到端 (E2E)</b>，不在这条批评线上。</p>
+      </div>
+    </div>
+    <div class="note fold" data-fid="n5"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n5-b"><span class="fold-t">为什么 CNN 抓不到长程依赖？</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n5-b" hidden>
+      <b>为什么 CNN 抓不到长程依赖？</b> 先分清两个轴：<b>空间维</b>（H、W）和<b>光谱/通道维</b>（28 个波段）。这里的<b>"长程"指空间上的远距离</b>（如左上角与右下角的关联），<b>与波段多少无关</b>。<br>
+      • <b>空间维是局部的</b>：3×3 卷积核的<b>空间尺寸永远是 3×3</b>——输入 3 通道时写作 3×3×3，28 通道时写作 3×3×28，<b>变的只是通道数，空间覆盖没变</b>。通道多 ≠ 看得远；<br>
+      • <b>光谱维其实是全覆盖的</b>：在它覆盖的每个 3×3 空间点上，卷积会把<b>全部 28 个波段</b>一起线性组合——光谱维一次就全看了，"抓不到长程"从来不是光谱维的问题；<br>
+      • <b>权重共享（平移不变）</b>：同一个核在全图滑动，学到的是"位置无关的局部模式"，不建模"任意两点之间的关系"；<br>
+      • 想把<b>空间</b>感受野扩到全图只能堆层（L 层 3×3 理论感受野 <math><mo>&asymp;</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mi>L</mi><mo>)</mo></mrow><mn>2</mn></msup></math>，覆盖 256 宽要 ~128 层），且<b>有效感受野远小于理论感受野</b>——所以效率极低。
+      <br><br>
+      <b>Transformer 为什么行：</b>注意力是 <b>all-pairs</b>——任意两个 token 直接算相关性，<b>一步到位</b>，不靠层层传递。token 可以沿不同轴选取：
+      <table style="margin:8px 0 0;">
+        <tr><th>token 轴</th><th>代表做法</th></tr>
+        <tr><td>空间 patch</td><td>ViT / Swin（每个图像块一个 token）</td></tr>
+        <tr><td><b>光谱波段</b></td><td><b>MST 的 S-MSA</b>（每个波段一张空间图一个 token）</td></tr>
+        <tr><td>窗口内 patch</td><td><b>DAUHST 的 HS-MSA</b>（一个窗口里的 patch 一组 token）</td></tr>
+      </table>
+      但全局注意力是 <math><mi>O</mi><mo>(</mo><msup><mi>N</mi><mn>2</mn></msup><mo>)</mo></math> 复杂度，N 一大显存就爆——所以都要折中：Swin 用局部窗口、MST 只在光谱维做、HST 用半洗牌做跨窗口。结论不是"把维度当 token 就完事"，而是<b>"选对 token 轴 + 控制 N 的大小"</b>。
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d2d">2.4 Transformer 也有问题</h3>
+    <p>直接用 Transformer 解决 CNN 的局限会遇到新问题：</p>
+    <ul>
+      <li><b>全局 Transformer</b>（ViT）：计算复杂度与空间维度<b>平方</b>成正比，代价太高</li>
+      <li><b>局部 Transformer</b>（Swin）：感受野局限于固定窗口内，窗口外的高度相关 token 无法互相匹配</li>
+    </ul>
+    <div class="note fold" data-fid="n6"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n6-b"><span class="fold-t">O(N2) 里的 N 到底是谁？</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n6-b" hidden>
+      <b><math><mi>O</mi><mo>(</mo><msup><mi>N</mi><mn>2</mn></msup><mo>)</mo></math> 里的 N 到底是谁？</b> 注意力的复杂度 = <math><mi>O</mi><mo>(</mo><msup><mi>N</mi><mn>2</mn></msup><mo>&middot;</mo><mi>d</mi><mo>)</mo></math>：<br>
+      • <b>N</b> = <b>token 数量</b>（空间位置数）→ 进<b>平方项</b>，是"爆炸"的<b>主因</b>；<br>
+      • <b>d</b> = 每个 token 的特征维度（这里 = 28 波段）→ 只进<b>线性项</b>，就是个常数倍。<br>
+      例：256×256 逐像素当 token → N = 65536 → <math><msup><mi>N</mi><mn>2</mn></msup><mo>&asymp;</mo><mn>4.3</mn><mo>&times;</mo><msup><mn>10</mn><mn>9</mn></msup></math>；即便 d 从 28 降到 3（RGB），<math><msup><mi>N</mi><mn>2</mn></msup></math> 仍是 <math><mn>4.3</mn><mo>&times;</mo><msup><mn>10</mn><mn>9</mn></msup></math>，照样爆。所以<b>锅在 N（空间 token 太多），不在 28</b>。<br>
+      反过来，选对 token 轴就便宜很多：<b>MST</b> 把<b>光谱波段</b>当 token → N = 28（<math><msup><mi>N</mi><mn>2</mn></msup><mo>=</mo><mn>784</mn></math>）；<b>HST</b> 每个 8×8 窗口内 token = 64（<math><msup><mi>N</mi><mn>2</mn></msup><mo>=</mo><mn>4096</mn></math>），再用 shuffle 做跨窗口交互。<br>
+      ⚠️ <b>别把 N² 当成 token 数</b>：<math><msup><mi>N</mi><mn>2</mn></msup></math> 是<b>注意力矩阵的元素个数</b>（N×N 的方表有多少格子），token 数始终是边长 N。HST 里 <code>N = M² = 64</code>，两个 token 两两算相似度共 <code>64×64 = 4096</code> 个格子——<b>token 还是 64 个，不是 4096 个</b>。
+    </div></div>
+    <p><b>→ 本文的解决方案：</b>用 DAUF 解决退化感知问题，用 HST 的双分支（局部窗口 + 跨窗口洗牌）解决 Transformer 局限。</p>
+  </div>
+</section>
+
+<!-- ================= 3 DAUF ================= -->
+<section id="s3">
+  <h2>3 退化感知展开框架 DAUF</h2>
+
+  <figure>
+    <img src="images/fig-2.png" alt="原文 Fig.2：DAUF 架构">
+    <figcaption>原文 <b>Fig. 2</b>（论文原图，图内英文标注保持不动）：DAUF 的整体架构，K 个 stage（迭代）。E 从 (y, Φ) 估计参数 α 和 β，P 和 D 分别是线性投影和去噪网络。</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3 id="d3fig">读图：图 2 里每一块是什么</h3>
+    <ul>
+      <li><b>蓝色虚线框 E</b>——参数估计器：<code>conv1×1 → stride 2 的 conv3×3 → 全局平均池化 → 3 层全连接</code>，输出 <code>α₁…α_K</code> 与 <code>β₁…β_K</code> 共 2K 个数，整个网络<b>只在开头跑一次</b>（详见 3.6）。</li>
+      <li><b>顶部的分配线 <code>α₁ β₁ α₂ β₂ … α_K β_K</code></b>——每到一个 stage，<code>α<sub>k</sub></code> 进 P、<code>β<sub>k</sub></code> 进 D，这就是式 (12) 里“每个 stage 一对参数”的画法。</li>
+      <li><b>中间 <code>conv1×1</code> + <code>shift</code> 的小方块</b>——它不是 stage 的组成部分，而是<b>生成初值 <code>z<sub>0</sub></code></b>：把位移（shift）后的 y 与 Φ 拼接后过一层 conv1×1。论文原文：<i>z<sub>0</sub> is initialized by passing the shifted y concatenated with Φ through a conv1×1</i>。</li>
+      <li><b>主干链 <code>z<sub>0</sub> → P → x<sub>1</sub> → D → z<sub>1</sub> → P → x<sub>2</sub> → D → z<sub>2</sub> → … → z<sub>K</sub></code></b>——一个 P 加一个 D 就是一个 stage。<b><code>z<sub>0</sub></code> 只在最开头出现一次</b>：它是迭代的<b>起点</b>（由上一条的 conv1×1 生成），不属于任何 stage；此后每个 stage 交替产出 <code>x<sub>k</sub></code>（P 投影后，更贴近测量）和 <code>z<sub>k</sub></code>（D 去噪后，更贴近先验）。图 2 中段用省略号省略了几组 <code>x/z</code>，不是真的没有。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 id="d3a">3.1 CASSI 退化模型</h3>
+    <p>记矢量化测量为 <code>y ∈ ℝⁿ</code>，其中 <code>n = H(W + d(N<sub>λ</sub> − 1))</code>。H, W, d, N<sub>λ</sub> 分别是 HSI 的高、宽、色散步长、总光谱波段数。</p>
+    <p>给定矢量化位移后的 HSI 信号 <code>x ∈ ℝⁿᴺλ</code> 和由物理掩膜决定的传感矩阵 <code>Φ ∈ ℝⁿˣⁿᴺλ</code>，退化模型：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <mi>y</mi><mo>=</mo><mi>Φ</mi><mi>x</mi><mo>+</mo><mi>n</mi>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (1)</div>
+    </div>
+    <p>其中 <code>Φ</code> 是一个 <b>fat（列数远大于行数）、稀疏、高度结构化</b> 的矩阵，很难直接处理。重建任务：给定 y 和 Φ，求解 x。</p>
+  </div>
+
+  <div class="card">
+    <h3 id="d3b">3.2 从 MAP 到 HQS</h3>
+    <p>DAUF 从 <b>最大后验概率 (MAP)</b> 理论出发。式 (2) 不是凭空写出的，而是从贝叶斯定理三步推来：</p>
+    <div class="note fold" data-fid="n7"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n7-b"><span class="fold-t">第 1 步 · 贝叶斯公式</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n7-b" hidden>
+      <b>第 1 步 · 贝叶斯公式：</b>
+      <math><mfrac><mrow><mi>p</mi><mo>(</mo><mi>y</mi><mo>|</mo><mi>x</mi><mo>)</mo><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mi>p</mi><mo>(</mo><mi>y</mi><mo>)</mo></mfrac></math>，
+      分母与 x 无关，于是
+      <math><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><munder><mtext>arg max</mtext><mi>x</mi></munder><mi>p</mi><mo>(</mo><mi>y</mi><mo>|</mo><mi>x</mi><mo>)</mo><mo>·</mo><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>（似然 × 先验）。<br>
+      <b>第 2 步 · 两个分布假设：</b><br>
+      • <b>似然</b>——成像噪声近似高斯 <math><mi>N</mi><mo>(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>)</mo></math>，即 <math><mi>y</mi><mo>=</mo><mi>Φ</mi><mi>x</mi><mo>+</mo><mi>n</mi></math>，故
+      <math><mrow><mi>p</mi><mo>(</mo><mi>y</mi><mo>|</mo><mi>x</mi><mo>)</mo><mo>∝</mo><msup><mi>e</mi><mrow><mo>−</mo><mfrac><mrow><mo>‖</mo><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac></mrow></msup></mrow></math>：重建与观测差得越多，概率越低；<br>
+      • <b>先验</b>——<math><mrow><mi>p</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>∝</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>τ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></msup></mrow></math>：R(x) 越小，x 越"像一张自然的高光谱图"。<br>
+      <b>第 3 步 · 取负对数：</b>log 把乘积变加法、消掉 e 的指数、argmax 变 argmin，得
+      <math><mrow><mfrac><mrow><mo>‖</mo><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mi>τ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>；
+      目标整体同乘 <math><msup><mi>σ</mi><mn>2</mn></msup></math> 不改变 argmin，数据项变成
+      <math><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>‖</mo><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow></math>，
+      先验系数 <math><msup><mi>σ</mi><mn>2</mn></msup><mi>τ</mi></math> 换算后仍记作 τ，就得到式 (2)——<b>数据项前的 ½ 正是这么来的</b>。两项分工：第一项管"像不像观测"（数据保真），第二项管"像不像自然图"（先验正则）。
+    </div></div>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <mover accent="true"><mi>x</mi><mo>^</mo></mover>
+          <mo>=</mo>
+          <munder><mtext>arg min</mtext><mi>x</mi></munder>
+          <mfrac><mn>1</mn><mn>2</mfrac>
+          <mrow><mo>‖</mo><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow>
+          <mo>+</mo>
+          <mi>τ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (2) · MAP 能量函数</div>
+    </div>
+    <p>引入辅助变量 <code>z</code>，转化为带约束优化问题：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <mover accent="true"><mi>x</mi><mo>^</mo></mover>
+          <mo>=</mo>
+          <munder><mtext>arg min</mtext><mi>x</mi></munder>
+          <mfrac><mn>1</mn><mn>2</mfrac>
+          <mrow><mo>‖</mo><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow>
+          <mo>+</mo>
+          <mi>τ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+          <mo>,</mo>
+          <mtext>&nbsp;&nbsp;s.t.&nbsp;</mtext>
+          <mi>z</mi><mo>=</mo><mi>x</mi>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (3) · 引入辅助变量 z</div>
+    </div>
+    <p>采用 <b>半二次分裂 (HQS)</b> 算法，最小化<b>二次罚函数</b>：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msub><mi>ℒ</mi><mi>μ</mi></msub>
+          <mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo>
+          <mo>=</mo>
+          <mfrac><mn>1</mn><mn>2</mn></mfrac>
+          <mrow><mo>‖</mo><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow>
+          <mo>+</mo>
+          <mi>τ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+          <mo>+</mo>
+          <mfrac><mi>μ</mi><mn>2</mn></mfrac>
+          <mrow><mo>‖</mo><mrow><mi>z</mi><mo>−</mo><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (4) · 二次罚函数（HQS 目标）</div>
+    </div>
+    <p>其中 <code>μ</code> 是惩罚参数，迫使 x 和 z 趋近同一个不动点。</p>
+    <div class="note fold" data-fid="n8"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n8-b"><span class="fold-t">式 (3) → 式 (4) 的关键一步：软化硬约束。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n8-b" hidden>
+      <b>式 (3) → 式 (4) 的关键一步：软化硬约束。</b>s.t. <math><mi>z</mi><mo>=</mo><mi>x</mi></math> 是硬约束，带等式约束的问题没法"固定一个解另一个"；HQS 把它写成<b>二次罚项</b>
+      <math><mfrac><mi>μ</mi><mn>2</mn></mfrac><mrow><mo>‖</mo><mrow><mi>z</mi><mo>−</mo><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow></math>
+      加进目标（<math><mi>μ</mi><mo>→</mo><mo>∞</mo></math> 时强制 <math><mi>x</mi><mo>=</mo><mi>z</mi></math>，退回原问题）。为什么叫"<b>半</b>二次"：x 侧全二次、z 侧仍留非二次的 <math><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo></math>，只二次化了"一半"。与 <b>ADMM</b> 的差别：ADMM 还要多加一项对偶变量项
+      <math><mrow><mo>−</mo><msup><mi>u</mi><mi>T</mi></msup><mo>(</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>)</mo></mrow></math>
+      （那才叫增广拉格朗日，部分文献含本译稿如此泛称）；HQS 不带对偶变量，所以 DAUHST 每个 stage 只需 <b>P、D 两步</b>，与 3.3 节的网络结构一一对应。
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d3c">3.3 解耦为两个交替子问题</h3>
+    <p>固定一个变量解另一个，迭代求解：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo>
+          <munder><mtext>arg min</mtext><mi>x</mi></munder>
+          <mfrac><mn>1</mn><mn>2</mn></mfrac>
+          <mrow><mo>‖</mo><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow>
+          <mo>+</mo>
+          <mfrac><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></mfrac>
+          <mrow><mo>‖</mo><mrow><mi>x</mi><mo>−</mo><msub><mi>z</mi><mi>k</mi></msub></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (5a) · x-子问题（数据保真 + 正则）</div>
+    </div>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msub><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo>
+          <munder><mtext>arg min</mtext><mi>z</mi></munder>
+          <mfrac><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></mfrac>
+          <mrow><mo>‖</mo><mrow><mi>z</mi><mo>−</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow>
+          <mo>+</mo>
+          <mi>τ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (5b) · z-子问题（去噪先验）</div>
+    </div>
+    <div class="note fold" data-fid="n9"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n9-b"><span class="fold-t">直觉：x-子问题管"重建像不像测量"（数据保真），z-子问题管"重建像不像一张正常图"（先验去噪）。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n9-b" hidden>直觉：x-子问题管"重建像不像测量"（数据保真），z-子问题管"重建像不像一张正常图"（先验去噪）。两者交替，像"投影 → 去噪 → 投影 → 去噪"……</div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d3d">3.4 x-子问题的闭式解</h3>
+    <p>x-子问题是<b></b>二次正则最小二乘</b>问题——机器学习里叫<b>岭回归</b>，反问题/图像复原里叫 <b>Tikhonov 正则化</b>，最优化视角下是一个<b>无约束凸二次规划</b>。三者是同一个东西，所以它有闭式解：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo>
+          <msup><mrow><mo>(</mo><mrow><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mo>+</mo><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mi>I</mi></mrow><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mrow><mo>(</mo><mrow><msup><mi>Φ</mi><mi>T</mi></msup><mi>y</mi><mo>+</mo><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>z</mi><mi>k</mi></msub></mrow><mo>)</mo></mrow>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (6) · 闭式解</div>
+    </div>
+    <div class="note fold" data-fid="n10"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n10-b"><span class="fold-t">为什么“一定”有闭式解？</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n10-b" hidden>
+      <b>为什么“一定”有闭式解？两个保证缺一不可：</b><br>
+      • <b>“二次” ⇒ 梯度是线性的</b>：数据项 <math><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>‖</mo><mrow><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow></math> 的梯度是 <math><mrow><msup><mi>Φ</mi><mi>T</mi></msup><mo>(</mo><mi>Φ</mi><mi>x</mi><mo>−</mo><mi>y</mi><mo>)</mo></mrow></math>，罚项 <math><mfrac><mi>μ</mi><mn>2</mn></mfrac><mrow><mo>‖</mo><mrow><mi>x</mi><mo>−</mo><msub><mi>z</mi><mi>k</mi></msub></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow></math> 的梯度是 <math><mrow><mi>μ</mi><mo>(</mo><mi>x</mi><mo>−</mo><msub><mi>z</mi><mi>k</mi></msub><mo>)</mo></mrow></math>，都是 x 的<b>一次式</b>。令梯度为零就得到<b>线性方程组</b>，解可写成有限公式、不必迭代——这就是“闭式”的全部含义。<br>
+      • <b>“+μI” ⇒ 解唯一</b>：<math><mrow><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi></mrow></math> 只是<b>半正定</b>（<math><mrow><msup><mi>x</mi><mi>T</mi></msup><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mi>x</mi><mo>=</mo><msup><mrow><mo>‖</mo><mrow><mi>Φ</mi><mi>x</mi></mrow><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></mrow></msup><mo>≥</mo><mn>0</mn></mrow></math>，在 Φ 的零空间方向上等于 0），所以可能奇异、无解或无穷多解；加上 <math><mrow><mi>μ</mi><mi>I</mi></mrow></math> 把每个特征值抬高 <math><mrow><mi>μ</mi><mo>&gt;</mo><mn>0</mn></mrow></math>，半正定变<b>正定</b> → 可逆 → 严格凸 → 全局唯一解。<br>
+      <b>μ 买的是“解一定存在且唯一”这份保险</b>——这也是病态逆问题必须加正则项的根本原因。反过来，正则项一旦非二次（ℓ1、TV、学习先验），闭式解立刻消失，只能迭代——这正是 z-子问题必须交给网络 D 的数学原因。
+    </div></div>
+    <p>回到式 (6)：<code>Φ</code> 是 fat 矩阵，<code>(ΦᵀΦ + μI)</code> 是 n×n 的大矩阵，直接求逆 <code>O(n³)</code> 代价极高。作者用 <b>Woodbury 矩阵求逆公式</b>简化。它的一般形式是：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msup><mrow><mo>(</mo><mrow><mi>A</mi><mo>+</mo><mi>U</mi><mi>C</mi><mi>V</mi></mrow><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mo>=</mo>
+          <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mo>−</mo>
+          <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mi>U</mi>
+          <msup><mrow><mo>(</mo><mrow><msup><mi>C</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>+</mo><mi>V</mi><msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>U</mi></mrow><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mi>V</mi>
+          <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        </mrow>
+      </math>
+      <div class="formula-label">Woodbury 恒等式（一般形式）</div>
+    </div>
+    <p>读法：右边永远是 <code>A⁻¹ − A⁻¹U(小)⁻¹VA⁻¹</code>，U、V 像三明治一样把小项夹在中间。它的价值是<b>把求逆从大矩阵挪到小矩阵</b>——只要 <code>C</code> 和 <code>C⁻¹+VA⁻¹U</code> 比 <code>A</code> 小得多。秩 1 特例叫 <b>Sherman–Morrison 公式</b>：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msup><mrow><mo>(</mo><mrow><mi>A</mi><mo>+</mo><mi>u</mi><msup><mi>v</mi><mi>T</mi></msup></mrow><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mo>=</mo>
+          <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mo>−</mo>
+          <mfrac>
+            <mrow><msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>u</mi><msup><mi>v</mi><mi>T</mi></msup><msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow>
+            <mrow><mn>1</mn><mo>+</mo><msup><mi>v</mi><mi>T</mi></msup><msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>u</mi></mrow>
+          </mfrac>
+        </mrow>
+      </math>
+      <div class="formula-label">Sherman–Morrison（秩 1 特例）</div>
+    </div>
+    <p>验证方法：把右边右乘 <code>(A+UCV)</code> 展开，中间的 <code>(C⁻¹+VA⁻¹U)⁻¹</code> 恰好把交叉项两两抵消，只剩 <code>I</code>。套进式 (6)：令 <code>A = μI</code>、<code>U = Φᵀ</code>、<code>C = I</code>、<code>V = Φ</code>，就得到式 (7)——把 n×n 的逆换成 m×m 的 <code>(I+μ⁻¹ΦΦᵀ)⁻¹</code>：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msup><mrow><mo>(</mo><mrow><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mo>+</mo><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mi>I</mi></mrow><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mo>=</mo>
+          <msubsup><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup>
+          <mi>I</mi>
+          <mo>−</mo>
+          <msubsup><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup>
+          <msup><mi>Φ</mi><mi>T</mi></msup>
+          <msup><mrow><mo>(</mo><mrow><mi>I</mi><mo>+</mo><mi>Φ</mi><msubsup><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msup><mi>Φ</mi><mi>T</mi></msup></mrow><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <mi>Φ</mi>
+          <msubsup><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msubsup>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (7) · Woodbury 简化</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 id="d3e">3.5 真正的高效更新公式</h3>
+    <p>CASSI 中 <code>ΦΦᵀ</code> 是<b>对角矩阵</b>（记对角元为 ψ<sub>1</sub>…ψ<sub>n</sub>），因此 <code>(I + Φμ⁻¹Φᵀ)⁻¹</code> 也是对角的！代入后得到极其高效的更新：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo>
+          <msub><mi>z</mi><mi>k</mi></msub>
+          <mo>+</mo>
+          <msup><mi>Φ</mi><mi>T</mi></msup>
+          <mrow>[</mrow>
+          <mfrac><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>−</mo><mo>[</mo><mi>Φ</mi><msub><mi>z</mi><mi>k</mi></msub><mo>]</mo><mn>1</mn></mrow><mrow><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>ψ</mi><mn>1</mn></msub></mrow></mfrac>
+          <mo>,</mo><mo>…</mo><mo>,</mo>
+          <mfrac><mrow><msub><mi>y</mi><mi>n</mi></msub><mo>−</mo><mo>[</mo><mi>Φ</mi><msub><mi>z</mi><mi>k</mi></msub><mo>]</mo><mi>n</mi></mrow><mrow><msub><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>ψ</mi><mi>n</mi></msub></mrow></mfrac>
+          <mrow>]</mrow><msup><mi>T</mi></msup>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (10) · 最终高效的线性投影 P</div>
+    </div>
+    <p><b>怎么读式 (10)：</b>先算测量欠账 <code>y − Φz<sub>k</sub></code>，每个测量通道 i 除以自己的“总能量” <code>μ+ψ<sub>i</sub></code>，再经 <code>Φᵀ</code> 反投影回图像域、叠在 <code>z<sub>k</sub></code> 上。<b>物理含义</b>：某个像素被编码曝光叠加得越强（<code>ψ<sub>i</sub></code> 越大），该通道单位残差的话语权越小；<code>μ</code> 待在分母里，再次保证不会除零。<b>计算形态</b>：整式只剩“移位 + 编码模板逐元素乘”和逐元素除法，<b>没有任何矩阵求逆</b>——这就是它能写进网络、每个 stage 都便宜的原因。</p>
+    <div class="note fold" data-fid="n11"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n11-b"><span class="fold-t">💡 这里最关键！</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n11-b" hidden>💡 这里最关键！原来需要大矩阵求逆的闭式解，利用 ΦΦᵀ 的对角结构，变成了<b>逐元素</b>计算——<code>ψᵢ</code> 是预计算好存在 ΦΦᵀ 里的，<code>y − Φz</code> 直接更新。这个"惊喜简化"是整个 DAUF 的计算基础。</div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d3f">3.6 参数估计器 E——退化感知的核心</h3>
+    <p>式 (5) 中的 μ 和 τ 应该是大值以便让 x、z 逼近。但手动调参不灵活，DAUF 的核心创新是让参数<b>自动估计</b>：</p>
+    <ul>
+      <li>令 <code>α<sub>k</sub> = μ<sub>k</sub></code>（惩罚强度，控制线性投影的步长）</li>
+      <li>令 <code>β<sub>k</sub> = μ<sub>k</sub>/τ<sub>k</sub> = 1/(√(τ<sub>k</sub>/μ<sub>k</sub>))²</code>——从贝叶斯角度，这等价于<b>噪声水平的倒数</b></li>
+    </ul>
+    <p><b>关键：这里是 K 个不同的值，不是共用一个值。</b>论文原文定义 <code>α = [α<sub>1</sub>,…,α<sub>K</sub>]</code>、<code>β = [β<sub>1</sub>,…,β<sub>K</sub>]</code>——E 一次输出 <b>2K 个数</b>，第 k 个 stage 读自己那一对。如果 K 层共用同一个 α，就等于退回“手工调一个 μ”，退化感知这个卖点当场消失。</p>
+    <p>完整的迭代方案（式 12）：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <mo>(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo>)</mo>
+          <mo>=</mo>
+          <msub><mrow></mrow><mi>E</mi></msub><mo>(</mo><mi>y</mi><mo>,</mo><mi>Φ</mi><mo>)</mo>
+          <mo>,</mo>
+          <msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo>
+          <msub><mrow></mrow><mi>P</mi></msub><mo>(</mo><mi>y</mi><mo>,</mo><msub><mi>z</mi><mi>k</mi></msub><mo>,</mo><msub><mi>α</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mi>Φ</mi><mo>)</mo>
+          <mo>,</mo>
+          <msub><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          <mo>=</mo>
+          <msub><mrow></mrow><mi>D</mi></msub><mo>(</mo><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><msub><mi>β</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (12) · DAUF 完整迭代方案</div>
+    </div>
+    <div class="note fold" data-fid="n12"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n12-b"><span class="fold-t">下标为什么是 k+1</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n12-b" hidden>下标为什么是 <code>k+1</code>：E 输出的是全部 K 组参数，而第 k 轮循环用的是第 k+1 组——论文按 stage 从 1 编号。读代码时留意这里。</div></div>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <h4>E · 参数估计器</h4>
+        <p>输入 (y, Φ)，结构：conv1×1 → stride conv3×3 → Global Avg Pool → 3层 FC → 输出 (α<sub>1</sub>…α<sub>K</sub>, β<sub>1</sub>…β<sub>K</sub>)。学习 CASSI 的退化模式和不适定程度。</p>
+      </div>
+      <div class="concept-card">
+        <h4>P · 线性投影</h4>
+        <p>即式 (10)，利用 α 自适应缩放。α 大 → 强拉向测量；α 小 → 信任去噪器输出。ΦΦᵀ 的对角结构让它变成逐元素运算。</p>
+      </div>
+      <div class="concept-card">
+        <h4>D · 去噪网络</h4>
+        <p>即 HST（下一节讲）。β 是噪声水平的倒数，让去噪网络知道"这次迭代图像有多干净"。</p>
+      </div>
+    </div>
+    <div class="note fold" data-fid="n13"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n13-b"><span class="fold-t">E 没有闭式解。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n13-b" hidden>
+      <b>E 没有闭式解。</b>它是网络（conv1×1 → stride2 conv3×3 → GAP → 3 层 FC），α/β 不是“解方程”解出来的，是<b>训练</b>出来的。整个网络里唯一“不用训练就有答案”的零件只有 <b>P</b>（式 10）。<br>
+      <b>端到端训练怎么发生：</b>K 层跑完得到 <code>z<sub>K</sub></code>，与 GT 算 RMSE，梯度从 <code>z<sub>K</sub></code> 一路反传穿过 K 层——因为 α 以乘除形式出现在式 (10) 里，梯度能穿过 P 回到 E。所以 E 不是单独预训练的，它是被<b>重建误差逼着学</b>出来的；“调参”于是变成了“训练”。
+    </div></div>
+    <p class="orig"><b>原文对照</b>"Through E, DAUF captures critical cues from CASSI by learning the degradation patterns and ill-posedness degree caused by the mask-modulation and dispersion-integration. Parameters α and β estimated by E direct the iterative learning by adaptively scaling the linear projection and providing noise level information for the denoiser prior."</p>
+    <p><b>α / β 的消融</b>（基线-3：α 改为可学习、β 不喂给 D）：36.49 dB / 0.952，2.03M / 26.23G。只把 α 换成 E 估计 → 36.94 / 0.957（<b>+0.45 dB</b>）；只把 β 喂给 D → 36.83 / 0.956（<b>+0.34 dB</b>）；两者同时用 → 37.21 / 0.959（<b>+0.72 dB</b>）。α 的单项贡献略大，但两者互补，合力才算满。图 6 左下正是证据：第 1 次迭代 z₀ 与 x₁ 差距大、噪声重，估计出的 <b>α₁ 大、β₁ 小</b>；从 z₁ → x₂ 起差距收窄、噪声下降，于是 <b>α<sub>k≥2</sub> 变小、β<sub>k≥2</sub> 变大</b>。</p>
+    <p><b>换掉展开框架</b>：把 DNU、ADMM-Net、GAP-Net 的每个单阶段网络都换成 HST、统一跑 3 阶段，得到 34.62 / 0.930、35.52 / 0.942、35.58 / 0.943；DAUF 是 <b>37.21 / 0.959</b>，分别高 <b>2.59 / 1.69 / 1.63 dB</b>，代价只有 <b>+0.05M 参数和 +0.94G FLOPs</b>。把组件拆开看：基线-1（同时拿掉 DAUF 与 HS-MSA）33.05 / 0.912（1.06M / 17.62G），只加 DAUF → 35.37 / 0.938（<b>+2.32 dB</b>），两项合用 → 37.21 / 0.959（<b>+4.16 dB</b>）。单项性价比最高的是 DAUF：几乎不涨成本，就把最强基线 GAP-Net 拉开 1.63 dB。</p>
+  </div>
+
+  <div class="card">
+    <h3 id="d3g">3.7 训练 vs 推理——loss 和 GT 从哪来</h3>
+    <table>
+      <tr><th></th><th>训练</th><th>推理 / 测试</th></tr>
+      <tr><td>前向</td><td>K 层全跑</td><td>K 层全跑</td></tr>
+      <tr><td>loss</td><td><b>RMSE(z<sub>K</sub>, GT)</b></td><td>无</td></tr>
+      <tr><td>GT（标准答案）</td><td><b>有</b>：公开 HSI 数据集裁 patch</td><td><b>无</b>：手里只有测量 y</td></tr>
+      <tr><td>反传</td><td>有，穿过 K 层</td><td>无</td></tr>
+      <tr><td>更新谁</td><td>E 与每层 D<sub>k</sub> 的权重</td><td>不更新，只使用</td></tr>
+    </table>
+    <p><b>GT（Ground Truth，真值）</b>就是待重建的那张原始高光谱立方体。仿真实验先拿公开 HSI 数据集裁出 patch 当 GT，再按 CASSI 退化模型（编码 + 色散 + 加噪）生成对应的测量 y，于是 <b>(y, GT) 天然成对</b>，RMSE 就是拿 <code>z<sub>K</sub></code> 与 GT 逐像素比。</p>
+    <div class="note fold" data-fid="n14"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n14-b"><span class="fold-t">真实数据实验没有 GT——拍摄现场拿不到原始立方体</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n14-b" hidden>真实数据实验<b>没有 GT</b>——拍摄现场拿不到原始立方体，所以那部分只能做定性对比（看图、看光谱曲线），算不出 PSNR/SSIM。这不影响训练。<br>
+    另注意：<b>K 层前向内部本来就没有 loss</b>，loss 只在最后一层算一次，“一个 loss 管全部 K 层”。传统 HQS 迭代靠 MAP 目标函数（式 2/4）指路、不需要 GT；展开网络则用 GT 监督替代了它，换来参数可以端到端学习。</div></div>
+  </div>
+
+  <h3 id="d3graph">全流程参数依赖关系图（速查）</h3>
+  <p>
+    把 §3.1–§3.7 串起来：<b>顶部三个输入</b>（测量 y、感知矩阵 Φ、物理掩膜 C）进图，<b>左侧</b>由 y 与 Φ 生成初值 z₀，<b>右侧</b>由 E 一次算出全部 K 组 α、β；中间是 <b>K 个 stage 的串联</b>（每个 stage 只做 P 与 D 两步）；<b>底部</b>只在训练期存在（GT → loss → 反传）。
+  </p>
+
+  <figure>
+    <svg class="dep" viewBox="0 0 720 580" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#8a94a6"/>
+        </marker>
+        <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#0e7c66"/>
+        </marker>
+      </defs>
+
+      <!-- 第一行：输入 -->
+      <rect class="bx" x="8" y="24" width="228" height="54" rx="8"/>
+      <text class="t2" x="122" y="46" text-anchor="middle">测量 y</text>
+      <text class="t3" x="122" y="64" text-anchor="middle">n = H(W+d(Nλ−1))，式 (1)</text>
+
+      <rect class="bx" x="244" y="24" width="228" height="54" rx="8"/>
+      <text class="t2" x="358" y="46" text-anchor="middle">感知矩阵 Φ</text>
+      <text class="t3" x="358" y="64" text-anchor="middle">ψ₁…ψₙ = diag(ΦΦᵀ)，预先算好</text>
+
+      <rect class="bx" x="480" y="24" width="224" height="54" rx="8"/>
+      <text class="t2" x="592" y="46" text-anchor="middle">物理掩膜 C</text>
+      <text class="t3" x="592" y="64" text-anchor="middle">编码模板决定 Φ 与 ψ（§3.1）</text>
+
+      <!-- 第二行：初值 z0 与参数估计 E -->
+      <rect class="bb" x="8" y="100" width="250" height="54" rx="8"/>
+      <text class="t2" x="133" y="122" text-anchor="middle">初值 z₀</text>
+      <text class="t3" x="133" y="140" text-anchor="middle">shift(y) 与 Φ 拼接 → conv1×1</text>
+
+      <rect class="bg2" x="270" y="100" width="250" height="54" rx="8"/>
+      <text class="t2" x="395" y="120" text-anchor="middle">E(y, Φ) → α₁…α_K, β₁…β_K</text>
+      <text class="t3" x="395" y="138" text-anchor="middle">conv1×1→conv3×3(s2)→GAP→3×FC</text>
+
+      <rect class="bx" x="532" y="100" width="172" height="54" rx="8"/>
+      <text class="t3" x="542" y="118">实线：数据依赖</text>
+      <text class="t3" x="542" y="134">绿虚线：跨 stage 回灌</text>
+      <text class="t3" x="542" y="150">灰底：训练期才有</text>
+
+      <!-- 箭头：输入 → 初值 / E -->
+      <path class="ar" d="M122,78 V98" marker-end="url(#ah)"/>
+      <path class="ar" d="M122,78 V88 H395 V98" marker-end="url(#ah)"/>
+      <path class="ar" d="M358,78 V88"/>
+      <path class="ar" d="M133,154 V206" marker-end="url(#ah)"/>
+      <path class="ar" d="M395,154 V172 H430 V206" marker-end="url(#ah)"/>
+
+      <!-- 第三行：stage 链 -->
+      <rect class="bb" x="24" y="210" width="190" height="58" rx="8"/>
+      <text class="t2" x="119" y="230" text-anchor="middle">P · 线性投影</text>
+      <text class="t3" x="119" y="248" text-anchor="middle">测量欠账 y − Φz_k</text>
+      <text class="t3" x="119" y="262" text-anchor="middle">÷(α_k+ψ_i) 后 Φᵀ 反投影</text>
+
+      <rect class="bg2" x="238" y="210" width="210" height="58" rx="8"/>
+      <text class="t2" x="343" y="230" text-anchor="middle">D · 去噪（HST）</text>
+      <text class="t3" x="343" y="248" text-anchor="middle">U 型 · N 个 HSAB</text>
+      <text class="t3" x="343" y="262" text-anchor="middle">β_k 作噪声水平输入</text>
+
+      <rect class="bx" x="466" y="210" width="96" height="58" rx="8"/>
+      <text class="t2" x="514" y="234" text-anchor="middle">z_{k+1}</text>
+      <text class="t3" x="514" y="252" text-anchor="middle">交给下一 stage</text>
+
+      <rect class="bx" x="580" y="210" width="124" height="58" rx="8"/>
+      <text class="t3" x="642" y="238" text-anchor="middle">… 重复 K 次</text>
+      <text class="t3" x="642" y="256" text-anchor="middle">直到 z_K</text>
+
+      <!-- 箭头：stage 内与跨 stage -->
+      <path class="ar" d="M214,239 H236" marker-end="url(#ah)"/>
+      <path class="ar" d="M448,239 H464" marker-end="url(#ah)"/>
+      <path class="ar" d="M562,239 H578" marker-end="url(#ah)"/>
+      <path class="ar2" d="M514,268 V300 H119 V272" marker-end="url(#ah2)"/>
+      <text class="t3" x="250" y="296">z_{k+1} 回灌下一个 stage</text>
+
+      <!-- 说明行 -->
+      <text class="t3" x="8" y="332">α、β 由 E 一次算出 2K 个数，第 k 个 stage 只读自己那一对（论文编作 k+1）</text>
+      <text class="t3" x="8" y="352">α 大 → 更信测量（P 拉得紧）；β 是噪声水平的倒数，β 小 → 判定噪声重、需强去噪</text>
+      <text class="t3" x="8" y="372">Φ、ψ、E、z₀ 跨 stage 共享；每个 stage 的 D_k 权重各自独立</text>
+
+      <!-- 训练期回路 -->
+      <rect class="bb" x="8" y="392" width="560" height="56" rx="8"/>
+      <text class="t2" x="22" y="414">训练期独有：loss = RMSE(z_K, GT) → 反传穿过 K 层</text>
+      <text class="t3" x="22" y="434">更新 E 与所有 D_k 的权重；推理期没有 GT、没有反传</text>
+
+      <rect class="bx" x="580" y="392" width="124" height="56" rx="8"/>
+      <text class="t2" x="642" y="414" text-anchor="middle">真值 GT</text>
+      <text class="t3" x="642" y="432" text-anchor="middle">CAVE patch</text>
+      <path class="ar" d="M580,420 H570" marker-end="url(#ah)"/>
+
+      <!-- 输出 -->
+      <rect class="bx" x="8" y="464" width="696" height="44" rx="8"/>
+      <text class="t2" x="20" y="492">输出：重建的立方体 z_K（28 波段，450–650 nm）</text>
+
+      <rect class="bx" x="8" y="520" width="696" height="46" rx="8"/>
+      <text class="t3" x="18" y="540">实线 = 数据 / 结构依赖</text>
+      <text class="t3" x="18" y="558">绿色虚线 = 跨 stage 回灌（同一个 P、D 结构被展开 K 次）</text>
+    </svg>
+    <figcaption>图：DAUHST（DAUF + HST）全流程参数依赖关系</figcaption>
+  </figure>
+
+  <h3 id="d3src">每一步的输入从哪来</h3>
+  <table>
+    <tr><th>算出的量</th><th>怎么算</th><th>用到的输入</th><th>出处</th></tr>
+    <tr><td>y</td><td>编码 → 色散 → 积分 → 加噪</td><td>真实场景 x、掩膜 C、噪声 n</td><td>式 (1)</td></tr>
+    <tr><td>Φ 与 ψ</td><td>由掩膜决定；ψ = diag(ΦΦᵀ) 预计算</td><td>物理掩膜 C</td><td>§3.1、§3.5</td></tr>
+    <tr><td>z₀</td><td>shift 后的 y 与 Φ 拼接，过一层 conv1×1</td><td>y、Φ</td><td>§3 图 2</td></tr>
+    <tr><td>α₁…α_K、β₁…β_K</td><td>E 网络一次输出 2K 个数</td><td>y、Φ</td><td>式 (12)</td></tr>
+    <tr><td>x<sub>k+1</sub></td><td>P：测量欠账逐通道缩放后反投影</td><td>y、z<sub>k</sub>、α<sub>k+1</sub>、Φ、ψ</td><td>式 (10)</td></tr>
+    <tr><td>z<sub>k+1</sub></td><td>D：HST 去噪（β 作为噪声水平输入）</td><td>x<sub>k+1</sub>、β<sub>k+1</sub>、D<sub>k</sub> 权重</td><td>式 (12)</td></tr>
+    <tr><td>z<sub>K</sub></td><td>第 K 个 stage 的输出（推理结果）</td><td>上一 stage 的 z<sub>K−1</sub></td><td>§3.7</td></tr>
+    <tr><td>loss</td><td>RMSE(z<sub>K</sub>, GT)，只管最后一层</td><td>z<sub>K</sub>、GT</td><td>§3.7</td></tr>
+    <tr><td>梯度</td><td>反传穿过 K 层，回到 E 与每个 D<sub>k</sub></td><td>loss</td><td>§3.7</td></tr>
+  </table>
+
+  <h3 id="d3hp">超参数与配置一览</h3>
+  <table>
+    <tr><th>项目</th><th>取值</th><th>说明</th></tr>
+    <tr><td>α<sub>k</sub> / β<sub>k</sub></td><td><b>由 E 学出来</b>（每个 stage 一对，共 2K 个）</td><td>不再手工调 μ、τ；α = μ，β = μ/τ</td></tr>
+    <tr><td>μ / τ</td><td>被 α、β 取代</td><td>μ 越大越强制 x = z，τ 是去噪强度</td></tr>
+    <tr><td>stage 数 K</td><td>3 或 9</td><td>9stg 取 38.36 dB / 0.967（表 1 最优）</td></tr>
+    <tr><td>色散步长 d</td><td>2</td><td>决定 y 的尺寸 n = H(W+d(Nλ−1))</td></tr>
+    <tr><td>基础通道 C</td><td>28（= N<sub>λ</sub>）</td><td>HST 各层通道数按此倍数缩放</td></tr>
+    <tr><td>patch</td><td>仿真 256×256；真实 660×660</td><td>真实数据分辨率更高</td></tr>
+    <tr><td>优化器</td><td>Adam（β₁=0.9，β₂=0.999）+ Cosine</td><td>初始学习率 4×10⁻⁴，300 epoch，batch 5</td></tr>
+    <tr><td>损失</td><td>RMSE(z<sub>K</sub>, GT)</td><td>只算一次，不逐层监督</td></tr>
+    <tr><td>HS-MSA</td><td>通道对半拆 + 半洗牌</td><td>局部分支 + 非局部分支，见 §5</td></tr>
+  </table>
+
+  <div class="note fold" data-fid="n15"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n15-b"><span class="fold-t">图里为什么只有 P 和 D 两个模块</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n15-b" hidden>
+    <b>图里为什么只有 P 和 D 两个模块：</b>HQS 不带对偶变量，每个 stage 就剩「投影 → 去噪」两步（§3.2）。参数只有三类：<b>Φ、ψ</b>（物理决定，预计算）、<b>α、β</b>（E 学出来）、<b>D 的网络权重</b>（反向传播学出来）。P 里一个可学参数都没有 —— 它靠 ΦΦᵀ 的对角结构变成逐元素运算（式 10）。
+  </div></div>
+
+  <div class="note fold" data-fid="n16"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n16-b"><span class="fold-t">三层时间尺度（和 PG-SIP 对照着看）</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n16-b" hidden>
+    <b>三层时间尺度（和 PG-SIP 对照着看）：</b><br>
+    ① <b>只算一次</b>：E(y,Φ)、ψ 预计算、z₀ 生成 —— 与 stage 数无关；<br>
+    ② <b>重复 K 次</b>：P 与 D 交替，α<sub>k</sub>/β<sub>k</sub> 按 stage 索引取出；<br>
+    ③ <b>只在训练期</b>：GT 参与 loss、梯度反传。推理期整条链路一次前向跑完，没有任何迭代求解器 —— 这正是展开网络相对 PG-SIP（40 轮 ADMM + 3 万次梯度更新）的根本差别：<b>把迭代搬到了训练阶段，推理只付一次前向的代价</b>。
+  </div></div>
+</section>
+
+<!-- ================= 4 HST ================= -->
+<section id="s4">
+  <h2>4 半洗牌 Transformer HST</h2>
+
+  <figure>
+    <img src="images/fig-3.png" alt="原文 Fig.3：HST 结构">
+    <figcaption>原文 <b>Fig. 3</b>（论文原图，图内英文标注保持不动）：HST 结构。(a) U 型整体架构；(b) HSAB 基本单元；(c) FFN 细节；(d) HS-MSA 双分支。</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3 id="d4a">4.1 U 型整体结构</h3>
+    <p>HST 采用<b>三级 U 型结构</b>，由 HSAB 堆叠而成：</p>
+    <ul>
+      <li><b>输入</b>：<code>[β<sub>k</sub>, x<sub>k</sub>]</code> 拼接后过 conv3×3 → 特征图 X<sub>0</sub> ∈ ℝ<sup>H×Ŵ×C</sup></li>
+      <li><b>编码器</b>：2 级 HSAB + DownSample（stride conv4×4），通道数翻倍、空间减半</li>
+      <li><b>Bottleneck</b>：1 级 HSAB</li>
+      <li><b>解码器</b>：2 级 HSAB + UpSample（deconv2×2），跳跃连接（Concat + conv1×1）</li>
+      <li><b>输出</b>：conv3×3 生成残差 R，<code>z<sub>k</sub> = x<sub>k</sub> + R</code></li>
+    </ul>
+    <div class="note fold" data-fid="n17"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n17-b"><span class="fold-t">通道数 C = Nλ = 28（论文设定）。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n17-b" hidden>通道数 C = N<sub>λ</sub> = 28（论文设定）。Down/Up Sample 用 stride conv4×4 和 deconv2×2。</div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d4b">4.2 HSAB 基本单元</h3>
+    <p>每个 HSAB 由以下组件构成（见 Fig. 3b）：</p>
+    <pre>
+Input ──► LN ──► HS-MSA ──► + (残差)
+      │                       │
+      └───────────────────────┘
+      │
+      ├──► LN ──► FFN ──► + (残差)
+      │
+      └─────────────────────► Output</pre>
+    <p>即 <b>Pre-Norm Transformer Block</b>：LayerNorm → HS-MSA → 残差 → LayerNorm → FFN → 残差。</p>
+    <p>FFN（Fig. 3c）：conv1×1 → GELU → Depth-Wise conv3×3 → GELU → conv1×1。</p>
+  </div>
+</section>
+
+<!-- ================= 5 HS-MSA ================= -->
+<section id="s5">
+  <h2>5 HS-MSA · 双分支半洗牌注意力</h2>
+
+  <div class="card">
+    <h3 id="d5a">5.1 核心思想</h3>
+    <p>HS-MSA 是 HST 的心脏，它的<b>创新</b>在于同时解决两个问题：</p>
+    <ul>
+      <li>✅ <b>局部窗口</b>：捕捉局部上下文（像 Swin Transformer）</li>
+      <li>✅ <b>跨窗口洗牌</b>：让不同窗口的 token 互相交互（比全局 Transformer 便宜得多）</li>
+    </ul>
+    <div class="note fold" data-fid="n18"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n18-b"><span class="fold-t">直觉：把通道一分为二</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n18-b" hidden>直觉：把通道一分为二，一半在"本窗口内"做注意力（local branch），另一半先"洗牌打乱窗口"再做注意力（non-local branch）。相当于同时看"近处"和"远处"。</div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d5b">5.2 线性投影（式 13）</h3>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <mi>Q</mi><mo>=</mo><msub><mi>X</mi><mtext>in</mtext></msub><msub><mi>W</mi><mi>Q</mi></msub><mo>,</mo>
+          <mi>K</mi><mo>=</mo><msub><mi>X</mi><mtext>in</mtext></msub><msub><mi>W</mi><mi>K</mi></msub><mo>,</mo>
+          <mi>V</mi><mo>=</mo><msub><mi>X</mi><mtext>in</mtext></msub><msub><mi>W</mi><mi>V</mi></msub>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (13)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 id="d5c">5.3 通道对半拆分（式 14）</h3>
+    <p>Q, K, V 沿<b>通道维</b>一分为二：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <mi>Q</mi><mo>=</mo><mo>[</mo><msub><mi>Q</mi><mi>l</mi></msub><mo>,</mo><msub><mi>Q</mi><mtext>nl</mtext></msub><mo>]</mo><mo>,</mo>
+          <mi>K</mi><mo>=</mo><mo>[</mo><msub><mi>K</mi><mi>l</mi></msub><mo>,</mo><msub><mi>K</mi><mtext>nl</mtext></msub><mo>]</mo><mo>,</mo>
+          <mi>V</mi><mo>=</mo><mo>[</mo><msub><mi>V</mi><mi>l</mi></msub><mo>,</mo><msub><mi>V</mi><mtext>nl</mtext></msub><mo>]</mo>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (14)</div>
+    </div>
+    <ul>
+      <li><b>l</b>（local）分支：Q<sub>l</sub>, K<sub>l</sub>, V<sub>l</sub> ∈ ℝ<sup>H×Ŵ×C/2</sup> → 送进局部分支</li>
+      <li><b>nl</b>（non-local）分支：Q<sub>nl</sub>, K<sub>nl</sub>, V<sub>nl</sub> ∈ ℝ<sup>H×Ŵ×C/2</sup> → 送进非局部分支</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3 id="d5d">5.4 局部分支（式 15）</h3>
+    <p>与 Swin Transformer 的窗口注意力相同：</p>
+    <ol>
+      <li>按 M×M 窗口划分（不重叠），reshape 为 (H/M·Ŵ/M) × M² × C/2</li>
+      <li>拆成 h 个头，每头维度 d<sub>h</sub> = C/(2h)</li>
+      <li>每个窗口内做自注意力 + 位置偏置</li>
+    </ol>
+    <p><code>d<sub>h</sub> = C/(2h)</code> 的两个分母来自两层不同的“分”：<b>÷2</b> 是把通道对半分给双分支，局部分支只拿到 <code>C/2</code>；<b>÷h</b> 是再拆成 h 个头。对照标准多头注意力（用全部 C 个通道，<code>d<sub>h</sub> = C/h</code>），这里通道减半，所以每头维度也减半，计算量随之减半。</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msub><mi>A</mi><mi>l</mi></msup><mo>=</mo>
+          <mtext>softmax</mtext>
+          <mrow>(</mrow>
+          <mfrac><mrow><msub><mi>Q</mi><mi>l</mi></msub><msubsup><mi>K</mi><mi>l</mi><mi>T</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>h</mi></msub></mfrac>
+          <mo>+</mo><msub><mi>P</mi><mi>l</mi></msub>
+          <mrow>)</mrow>
+          <msub><mi>V</mi><mi>l</mi></msub>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (15) · 局部窗口注意力</div>
+    </div>
+    <table>
+      <tr><th></th><th>局部分支（local）</th><th>非局部分支（shuffle 后）</th></tr>
+      <tr><td>token 轴（softmax 作用轴）</td><td>窗口内位置</td><td><b>窗口编号</b></td></tr>
+      <tr><td>token 数 N</td><td>M² = 64</td><td>N<sub>w</sub> = H·Ŵ/M²</td></tr>
+      <tr><td>注意力矩阵</td><td>M² × M²</td><td>N<sub>w</sub> × N<sub>w</sub></td></tr>
+      <tr><td>特征维 d</td><td>C/(2h)</td><td>C/(2h)（<b>不变</b>）</td></tr>
+      <tr><td>batch 轴（并行份数）</td><td>N<sub>w</sub>（窗口数）</td><td>M²（窗口内位置）</td></tr>
+      <tr><td>语义</td><td>窗口<b>内</b>互看</td><td>窗口<b>间</b>互看</td></tr>
+    </table>
+    <div class="note fold" data-fid="n19"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n19-b"><span class="fold-t">三条铁律（最容易混的地方）</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n19-b" hidden>
+      <b>三条铁律（最容易混的地方）：</b><br>
+      ① <b>softmax 只作用在 token 轴</b>，产出 N×N 的“谁看谁”表；<br>
+      ② <b>特征维全程参与计算</b>（QKᵀ 内积、AV 加权、√d 缩放都靠它，复杂度 O(N²·d) 里的 d 就是它），只是不作为 softmax 作用轴；<br>
+      ③ <b>batch 轴不参与 token 间交互</b>，只决定注意力算几份，它的语义完全由 reshape 赋予。
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d5e">5.5 非局部分支 —— 半洗牌操作（式 16）</h3>
+    <p>这是 HST 最有创意的部分。受 <b>ShuffleNet</b>（CVPR 2018，论文参考文献 [89]）启发，跨窗口交互的关键是：</p>
+    <ol>
+      <li>同样按 M×M 窗口划分——这一步给每个 token 贴上两个标签：<b>属于哪个窗口 w</b>、<b>在窗口内哪个位置 p</b></li>
+      <li>把张量从 <code>N<sub>w</sub> × M² × C/2</code> <b>转置</b>为 <code>M² × N<sub>w</sub> × C/2</code> → 这就是<b>洗牌</b>：<b>token 轴换成窗口编号，batch 轴换成窗口内位置</b></li>
+      <li>在洗牌后的形状上做自注意力：固定某个位置 p，让<b>所有窗口在该位置上的 token 互相注意</b>——窗口边界被绕过，这就是跨窗口交互</li>
+      <li>注意力结果再 <b>unshuffle</b>（转置回来）</li>
+    </ol>
+    <div class="note fold" data-fid="n20"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n20-b"><span class="fold-t">两个容易记错的点</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n20-b" hidden>
+      <b>两个容易记错的点：</b><br>
+      • <b>交叉的是 token 轴，不是 batch 轴</b>：shuffle 后 token = 窗口编号（<code>N<sub>w</sub></code>），batch = 窗口内位置（<code>M²</code>）。“跨窗口”发生在 token 轴上。<br>
+      • <b>特征维完全没动</b>：形状链里 <code>C/2</code> 始终在最后一维——shuffle 只是换座位，不换衣服；两个分支的特征维都是 <code>C/(2h)</code>。<br>
+      <b>ShuffleNet 借的是什么</b>：它在通道维用“重排”实现分组间通信；HST 把这招搬到空间维——<b>转置即通信</b>。窗口在这里不再是运算范围，而只是 token 的一个标签。
+    </div></div>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <msub><mi>A</mi><mtext>nl</mtext></msup><mo>=</mo>
+          <mtext>softmax</mtext>
+          <mrow>(</mrow>
+          <mfrac><mrow><msub><mi>Q</mi><mtext>nl</mtext></msub><msubsup><mi>K</mi><mtext>nl</mtext><mi>T</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>h</mi></msub></mfrac>
+          <mo>+</mo><msub><mi>P</mi><mtext>nl</mtext></msub>
+          <mrow>)</mrow>
+          <msub><mi>V</mi><mtext>nl</mtext></msub>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (16) · 非局部洗牌注意力</div>
+    </div>
+    <div class="note fold" data-fid="n21"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n21-b"><span class="fold-t">💡 "半洗牌"的名字来源</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n21-b" hidden>💡 "半洗牌"的名字来源：只在一半通道（non-local 分支）上做 shuffle，另一半保持正常窗口注意力。</div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d5f">5.6 双分支聚合（式 17）</h3>
+    <p>两个分支的输出各自线性投影后相加：</p>
+    <div class="eqwrap formula-box">
+      <math display="block">
+        <mrow>
+          <mtext>HS-MSA</mtext><mo>(</mo><msub><mi>X</mi><mtext>in</mtext></msub><mo>)</mo>
+          <mo>=</mo>
+          <munderover><mo>&sum;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>h</mi></munderover>
+          <msub><mi>A</mi><mi>l</mi></msup><msub><mi>W</mi><mi>l</mi></msub>
+          <mo>+</mo>
+          <munderover><mo>&sum;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>h</mi></munderover>
+          <msub><mi>A</mi><mtext>nl</mtext></msup><msub><mi>W</mi><mtext>nl</mtext></msub>
+        </mrow>
+      </math>
+      <div class="formula-label">式 (17) · 聚合输出</div>
+    </div>
+    <p>最后 reshape 回 ℝ<sup>H×Ŵ×C</sup> 得到输出。</p>
+    <div class="warnbox fold" data-fid="n22"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n22-b"><span class="fold-t">⚠️ 复杂度对比</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n22-b" hidden>⚠️ <b>复杂度对比</b>（统一写作 O(N²·d)，N = token 数，d = 特征维）：<br>
+      • 局部分支：token 数 M²，共 N<sub>w</sub> 份 → <code>O(N<sub>w</sub>·M⁴·d)</code><br>
+      • 非局部分支：token 数 N<sub>w</sub>，共 M² 份 → <code>O(M²·N<sub>w</sub>²·d)</code><br>
+      • 全局注意力：token 数 H·Ŵ → <code>O((H·Ŵ)²·d)</code>，65536² 量级，直接爆<br>
+      两条支路的 batch 数与 token 数<b>恰好互换</b>，合计远低于全局。这就是 HS-MSA 把“窗口内”和“窗口间”各包一半、成本却可控的原因。</div></div>
+    <p><b>HS-MSA 的消融读数</b>（基线-2 从 DAUHST-1stg 拿掉 HS-MSA；为排除位置嵌入干扰，各方案都去位置嵌入，并固定通道数与头数把参数量对齐；G-MSA 因显存瓶颈把输入特征降采样）：基线-2 32.79 / 0.904（0.40M / 6.85G）；G-MSA 33.63 / 0.920（+0.84 dB）；SW-MSA 33.75 / 0.924（+0.96 dB）；S-MSA 33.82 / 0.926（+1.03 dB）；HS-MSA <b>34.05 / 0.930（+1.26 dB）</b>，三档对比方法都是 0.48M 参数。HS-MSA 比 G-MSA / SW-MSA / S-MSA 分别高 <b>0.42 / 0.30 / 0.23 dB</b>，FLOPs 只比最省的 S-MSA 多 0.83G（9.72 vs 8.89）。装进整机后，只加 HS-MSA 从 33.05 → 35.49（<b>+2.44 dB</b>），与 DAUF 合用 37.21（<b>+4.16 dB</b>）——单项贡献最大的是 HS-MSA。</p>
+  </div>
+</section>
+
+<!-- ================= 6 实验 ================= -->
+<section id="s6">
+  <h2>6 实验结果</h2>
+
+  <figure>
+    <img src="images/tab-1.png" alt="原文 Table 1：模拟数据定量结果">
+    <figcaption>原文 <b>Table 1</b>（论文原图，图内英文标注保持不动）：DAUHST 与 16 种 SOTA 方法在 10 个仿真场景（S1–S10）上的 PSNR / SSIM 对比，末列是 10 个场景平均。DAUHST-9stg 以 38.36 dB / 0.967 SSIM 取得最优。<b>可检索的数字版</b>见本节 6.2「关键数值对比」的中文表头表格。</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3 id="d6a">6.1 实验设置</h3>
+    <table>
+      <tr><th>项目</th><th>设定</th></tr>
+      <tr><td>光谱波段</td><td>28 个波长（450nm–650nm，插值得到）</td></tr>
+      <tr><td>训练集</td><td>CAVE（32 个 HSI，512×512）</td></tr>
+      <tr><td>测试集</td><td>KAIST 的 10 个场景（2704×3376）+ 5 个真实 CASSI 场景</td></tr>
+      <tr><td>优化器</td><td>Adam (β₁=0.9, β₂=0.999)，Cosine Annealing</td></tr>
+      <tr><td>训练 epoch</td><td>300</td></tr>
+      <tr><td>初始学习率</td><td>4×10⁻⁴</td></tr>
+      <tr><td>Patch 大小</td><td>仿真：256×256；真实：660×660</td></tr>
+      <tr><td>Batch size</td><td>5</td></tr>
+      <tr><td>色散步长 d</td><td>2</td></tr>
+      <tr><td>基础通道 C</td><td>28 (= N<sub>λ</sub>)</td></tr>
+      <tr><td>损失函数</td><td>RMSE</td></tr>
+      <tr><td>数据增强</td><td>随机旋转 + 翻转</td></tr>
+      <tr><td>硬件</td><td>RTX 3090</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 id="d6b">6.2 关键数值对比</h3>
+    <p>表 1 共 20 行：3 种基于模型、1 种 PnP、7 种端到端、5 种深度展开，外加 DAUHST 的 2 / 3 / 5 / 9 阶段四个版本。下表是 10 个仿真场景 S1–S10 的平均值。</p>
+    <table>
+      <tr><th>方法</th><th>类别</th><th>Params</th><th>FLOPS (G)</th><th>PSNR (dB)</th><th>SSIM</th></tr>
+      <tr><td>TwIST</td><td>基于模型</td><td>-</td><td>-</td><td>23.12</td><td>0.669</td></tr>
+      <tr><td>GAP-TV</td><td>基于模型</td><td>-</td><td>-</td><td>24.36</td><td>0.669</td></tr>
+      <tr><td>DeSCI</td><td>基于模型</td><td>-</td><td>-</td><td>25.27</td><td>0.721</td></tr>
+      <tr><td>λ-Net</td><td>E2E (CNN)</td><td>62.64M</td><td>117.98</td><td>28.53</td><td>0.841</td></tr>
+      <tr><td>HSSP</td><td>展开</td><td>-</td><td>-</td><td>30.35</td><td>0.858</td></tr>
+      <tr><td>DNU</td><td>展开</td><td>1.19M</td><td>163.48</td><td>30.74</td><td>0.863</td></tr>
+      <tr><td>DIP-HSI</td><td>PnP</td><td>33.85M</td><td>64.42</td><td>31.26</td><td>0.894</td></tr>
+      <tr><td>TSA-Net</td><td>E2E (CNN)</td><td>44.25M</td><td>110.06</td><td>31.46</td><td>0.894</td></tr>
+      <tr><td>DGSMP</td><td>展开</td><td>3.76M</td><td>646.65</td><td>32.63</td><td>0.917</td></tr>
+      <tr><td>GAP-Net</td><td>展开</td><td>4.27M</td><td>78.58</td><td>33.26</td><td>0.917</td></tr>
+      <tr><td>ADMM-Net</td><td>展开</td><td>4.27M</td><td>78.58</td><td>33.58</td><td>0.918</td></tr>
+      <tr><td>HDNet</td><td>E2E (CNN)</td><td>2.37M</td><td>154.76</td><td>34.97</td><td>0.943</td></tr>
+      <tr><td>MST-L</td><td>E2E (Transformer)</td><td>2.03M</td><td>28.15</td><td>35.18</td><td>0.948</td></tr>
+      <tr><td>MST++</td><td>E2E (Transformer)</td><td>1.33M</td><td>19.42</td><td>35.99</td><td>0.951</td></tr>
+      <tr><td>CST</td><td>E2E (Transformer)</td><td>3.00M</td><td>40.01</td><td>36.12</td><td>0.957</td></tr>
+      <tr><td>BIRNAT</td><td>E2E (RNN)</td><td>4.40M</td><td>2122.66</td><td>37.58</td><td>0.960</td></tr>
+      <tr class="ok"><td><b>DAUHST-2stg</b></td><td>展开 + Transformer</td><td>1.40M</td><td>18.44</td><td>36.34</td><td>0.952</td></tr>
+      <tr class="ok"><td><b>DAUHST-3stg</b></td><td>展开 + Transformer</td><td>2.08M</td><td>27.17</td><td>37.21</td><td>0.959</td></tr>
+      <tr class="ok"><td><b>DAUHST-5stg</b></td><td>展开 + Transformer</td><td>4.44M</td><td>46.61</td><td>37.75</td><td>0.962</td></tr>
+      <tr class="ok"><td><b>DAUHST-9stg</b></td><td>展开 + Transformer</td><td>6.15M</td><td>79.50</td><td><b>38.36</b></td><td><b>0.967</b></td></tr>
+    </table>
+    <p style="font-size:13.5px; color:var(--mut); margin-top:-4px;">上表为可检索的数字版；论文原表（Table 1）的原图裁图见本节开头，两者内容一致。</p>
+    <div class="note fold" data-fid="n23"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n23-b"><span class="fold-t">最优的 DAUHST-9stg = 38.36 dB / 0.967</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n23-b" hidden>
+      • 最优的 <b>DAUHST-9stg = 38.36 dB / 0.967</b>，比 BIRNAT 高 <b>0.78 dB</b>、比 MST-L 高 <b>3.18 dB</b>。<br>
+      • <b>DAUHST-2stg</b> 只用 1.40M 参数 / 18.44G FLOPS，就比 MST-L（2.03M / 28.15G）高 <b>1.16 dB</b>，参数只要它的 <b>68.9%</b>、FLOPs 只要 <b>65.5%</b>。<br>
+      • <b>DAUHST-3stg</b> 比 HDNet / TSA-Net / λ-Net 分别高 <b>2.24 / 5.75 / 8.68 dB</b>，参数只要它们的 <b>87.8% / 4.7% / 3.3%</b>，FLOPs 只要 <b>17.6% / 24.7% / 23.0%</b>。<br>
+      • <b>DAUHST-5stg</b> 比 BIRNAT 高 <b>0.17 dB</b>，FLOPs 仅为其 <b>2.2%</b>，参数量与它相当（4.44M vs 4.40M）。<br>
+      • 图 1 的 PSNR–FLOPs 散点里，<b>相同 stage 数下 DAUHST 领先 4 dB 以上</b>，整体压在左上角。
+    </div></div>
+  </div>
+
+  <figure>
+    <img src="images/fig-4.png" alt="原文 Fig.4：仿真数据重建可视化">
+    <figcaption>原文 <b>Fig. 4</b>（论文原图，图内英文标注保持不动）：仿真 HSI 重建可视化。上部为光谱密度曲线（corr 表示与 GT 的相关系数），DAUHST-9stg 的 corr = 0.9987，最接近 Ground Truth；下部为 4 个光谱通道的视觉对比。</figcaption>
+  </figure>
+  <p><b>仿真定性（场景 2，28 个通道取 4 个：648.0 / 584.5 / 536.5 / 476.5 nm）</b>：图 4 右上角是整幅 HSI 中黄框的放大区域，中间顶部是 RGB 图两个绿框对应的光谱曲线。老方法要么糊、要么偏色；DAUHST-9stg 的细节和均匀区都更干净，光谱曲线与真值的相关性最高——<b>0.9987</b>（图 4a）与 <b>0.9994</b>（图 4b），高于 GAP-Net 的 0.9966 / 0.9978 和 MST-L 的 0.9903 / 0.9953。</p>
+
+  <figure>
+    <img src="images/fig-5.png" alt="原文 Fig.5：真实数据重建可视化">
+    <figcaption>原文 <b>Fig. 5</b>（论文原图，图内英文标注保持不动）：真实 HSI 重建结果（4 个光谱通道）。行首为 Measurement 与各对比方法，最后两行为 DAUHST-3stg 与 GT；只有 DAUHST-3stg 能在所有波长清晰重建黄花，其他方法都丢失了完整的花朵结构。</figcaption>
+  </figure>
+  <p><b>真实数据（场景 1，28 个波段取 4 个）</b>：按 [24, 47, 81] 的设置，用<b>真实掩膜</b>在 CAVE + KAIST 上重训 DAUHST-3stg，并向训练样本注入 <b>11-bit 散粒噪声</b>模拟真实成像。图 5 与 9 种 SOTA 对比：前三行里<b>只有 DAUHST-3stg 能在所有波长下完整重建黄框对应的花朵斑块</b>，其他方法都补不全；最后一行它恢复的结构细节更多、纹理更干净、伪影更少，而对比方法要么过度平滑，要么出现真值里没有的色差与斑点——DAUHST 对噪声失真更鲁棒。</p>
+  <p><b>小结：</b>针对展开方法的两个老问题，DAUF 基于 MAP，从压缩测量 y 与物理掩膜 Φ 估计 α/β，把<b>退化感知</b>写进每次迭代；HST 用局部窗口 + 非局部洗牌，把去噪器从 CNN 换成能同时建模局部与非局部依赖的 Transformer，从而得到<b>第一个 Transformer 深度展开 HSI 重建方法 DAUHST</b>。它在<b>计算与内存成本更低</b>的前提下大幅超越 SOTA，定性结果也更悦目。</p>
+</section>
+
+<!-- ================= 7 消融 ================= -->
+<section id="s7">
+  <h2>7 消融实验</h2>
+
+  <figure>
+    <img src="images/fig-6.png" alt="原文 Fig.6：α/β 随迭代变化与中间结果可视化">
+    <figcaption>原文 <b>Fig. 6</b>（论文原图，图内英文标注保持不动）：α / β 参数随迭代的变化（左下），以及不同迭代次数下 z<sub>k</sub> / x<sub>k</sub> 的可视化；随迭代次数增加，重建结果逐步清晰。</figcaption>
+  </figure>
+
+  <figure id="tab2">
+    <img src="images/tab-2.png" alt="原文 Table 2：消融实验">
+    <figcaption>原文 <b>Table 2</b>（论文原图，图内英文标注保持不动）：四组消融实验。(a) 各组件贡献；(b) HS-MSA 与其他注意力机制对比；(c) 不同退化感知策略对比；(d) 参数 α、β 的取值分析。<b>可检索的数字版</b>见本节 7.1–7.4 的中文表头表格。</figcaption>
+  </figure>
+
+  <div class="card">
+    <h3 id="d7a">7.1 各组件贡献</h3>
+    <p style="font-size:13.5px; color:var(--mut);">下面 7.1–7.4 四张中文表头表格是 Table 2(a)–(d) 的可检索数字版；原图裁图见本节开头的图片版，两者内容一致。</p>
+    <table>
+      <tr><th>Baseline</th><th>DAUF</th><th>HS-MSA</th><th>PSNR</th><th>↑</th></tr>
+      <tr><td>Baseline-1</td><td>✗</td><td>✗</td><td>33.05</td><td>—</td></tr>
+      <tr><td>只加 DAUF</td><td>✓</td><td>✗</td><td>35.37</td><td class="ok">+2.32</td></tr>
+      <tr><td>只加 HS-MSA</td><td>✗</td><td>✓</td><td>35.49</td><td class="ok">+2.44</td></tr>
+      <tr class="ok"><td><b>两者都加</b></td><td>✓</td><td>✓</td><td><b>37.21</b></td><td class="ok"><b>+4.16</b></td></tr>
+    </table>
+    <p>DAUF 和 HS-MSA 各有 ~2.4dB 独立贡献，组合后产生 ~4.2dB 提升——说明两者互补。</p>
+  </div>
+
+  <div class="card">
+    <h3 id="d7b">7.2 HS-MSA vs 其他注意力</h3>
+    <table>
+      <tr><th>方法</th><th>PSNR</th><th>Params</th><th>FLOPS</th></tr>
+      <tr><td>Baseline-2</td><td>32.79</td><td>0.40M</td><td>6.85</td></tr>
+      <tr><td>G-MSA（全局 ViT）</td><td>33.63</td><td>0.48M</td><td>10.30</td></tr>
+      <tr><td>SW-MSA（Swin）</td><td>33.75</td><td>0.48M</td><td>9.41</td></tr>
+      <tr><td>S-MSA（MST）</td><td>33.82</td><td>0.48M</td><td>8.89</td></tr>
+      <tr class="ok"><td><b>HS-MSA（本文）</b></td><td><b>34.05</b></td><td>0.48M</td><td>9.72</td></tr>
+    </table>
+    <p>HS-MSA 比 G-MSA 高 0.42dB，比 SW-MSA 高 0.30dB，比 S-MSA 高 0.23dB。FLOPS 与其他相当。</p>
+  </div>
+
+  <div class="card">
+    <h3 id="d7c">7.3 DAUF vs 其他展开框架</h3>
+    <table>
+      <tr><th>框架</th><th>PSNR</th><th>SSIM</th><th>Params</th><th>FLOPS</th></tr>
+      <tr><td>DNU</td><td>34.62</td><td>0.930</td><td>2.03M</td><td>26.23</td></tr>
+      <tr><td>ADMM-Net</td><td>35.52</td><td>0.942</td><td>2.03M</td><td>26.23</td></tr>
+      <tr><td>GAP-Net</td><td>35.58</td><td>0.943</td><td>2.03M</td><td>26.23</td></tr>
+      <tr class="ok"><td><b>DAUF（本文）</b></td><td><b>37.21</b></td><td><b>0.959</b></td><td>2.08M</td><td>27.17</td></tr>
+    </table>
+    <div class="note fold" data-fid="n24"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n24-b"><span class="fold-t">只增加 0.05M 参数和 0.94G FLOPS</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n24-b" hidden>只增加 0.05M 参数和 0.94G FLOPS，PSNR 就领先 GAP-Net（之前最好的）1.63dB！这就是"退化感知"的力量。</div></div>
+  </div>
+
+  <div class="card">
+    <h3 id="d7d">7.4 α 和 β 的作用</h3>
+    <table>
+      <tr><th>α</th><th>β</th><th>PSNR</th><th>↑</th></tr>
+      <tr><td>✗（可学习）</td><td>✗</td><td>36.49</td><td>—</td></tr>
+      <tr><td>✓（E 估计）</td><td>✗</td><td>36.94</td><td class="ok">+0.45</td></tr>
+      <tr><td>✗</td><td>✓（喂给 D）</td><td>36.83</td><td class="ok">+0.34</td></tr>
+      <tr class="ok"><td>✓</td><td>✓</td><td><b>37.21</b></td><td class="ok"><b>+0.72</b></td></tr>
+    </table>
+    <p>两者一起用提升最大。Fig. 6 左下显示了 α/β 的迭代变化规律：</p>
+    <ul>
+      <li><b>α<sub>1</sub> 很大</b> → 惩罚 z 和 x 的差距（第 1 次迭代 z₀ 是初始化噪声很大）</li>
+      <li><b>α<sub>k≥2</sub> 变小</b> → z 和 x 差距缩小，不需要那么强的惩罚</li>
+      <li><b>β<sub>1</sub> 很小</b> → 第 1 次迭代图像噪声严重，β ∝ 1/noise_level，所以小</li>
+      <li><b>β<sub>k≥2</sub> 逐渐增大</b> → 噪声逐渐清除，β 随之增大</li>
+    </ul>
+    <div class="note fold" data-fid="n25"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n25-b"><span class="fold-t">💡 这正好对应了式 (11) 的物理意义：β 控制去噪强度。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n25-b" hidden>💡 这正好对应了式 (11) 的物理意义：β 控制去噪强度。噪声大时 β 小（不相信网络，去噪要保守）；噪声小时 β 大（相信网络，大胆去噪）。</div></div>
+  </div>
+</section>
+
+<!-- ================= 8 与 MST 对比 ================= -->
+<section id="s8">
+  <h2>8 与 MST 的关系</h2>
+
+  <div class="card">
+    <p>DAUHST 和你之前复现的 <b>MST</b>（CVPR 2022）是<b>同一个清华团队、同一个 GitHub 仓库</b>的连续工作：</p>
+    <ul>
+      <li>📚 MST = CVPR 2022，DAUHST = NeurIPS 2022</li>
+      <li>📦 同仓库：<a href="https://github.com/caiyuanhao1998/MST" target="_blank">github.com/caiyuanhao1998/MST</a></li>
+      <li>👥 第一作者相同（Yuanhao Cai, Jing Lin）</li>
+    </ul>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <h4>MST 的定位</h4>
+        <p><b>端到端 (E2E)</b> Transformer：S-MSA（光谱维注意力）+ MM（掩膜引导）。结构简单直接，把测量图 y 喂进去直接出 HSI。<b>快、简洁、但不可解释</b>。</p>
+      </div>
+      <div class="concept-card">
+        <h4>DAUHST 的定位</h4>
+        <p><b>深度展开</b> + Transformer：DAUF 框架（理论可解释）+ HST（半洗牌注意力）。多 stage 迭代，<b>慢一点但理论扎实、效果更好</b>。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 id="d8a">关键差异</h3>
+    <table>
+      <tr><th>维度</th><th>MST</th><th>DAUHST</th></tr>
+      <tr><td>架构类型</td><td>端到端 (E2E)</td><td>深度展开 (Unfolding)</td></tr>
+      <tr><td>理论基础</td><td>无显式物理模型</td><td>MAP + HQS 理论</td></tr>
+      <tr><td>参数估计</td><td>无</td><td>E 模块估计 α/β</td></tr>
+      <tr><td>注意力机制</td><td>S-MSA（光谱维窗口）</td><td>HS-MSA（局部窗口 + 跨窗口洗牌）</td></tr>
+      <tr><td>token 轴选择</td><td><b>光谱维</b>：token = 波段 C=28，特征 = 空间 H·W</td><td><b>空间维</b>：token = 窗口内 M²=64 或窗口数 N<sub>w</sub>，特征 = 通道 C/(2h)</td></tr>
+      <tr><td>多 stage</td><td>单 stage（MST-L/M）</td><td>2stg/3stg/5stg/9stg 可配置</td></tr>
+      <tr><td>可解释性</td><td>低（黑盒）</td><td>高（每个 stage 对应 HQS 迭代）</td></tr>
+      <tr><td>PSNR</td><td>MST-L: 35.18 dB</td><td>DAUHST-9stg: <b>38.36 dB</b></td></tr>
+      <tr><td>展开框架</td><td>—</td><td>DAUF（优于 DNU/GAP/ADMM）</td></tr>
+    </table>
+    <div class="note fold" data-fid="n26"><button class="fold-h" type="button" aria-expanded="false" aria-controls="n26-b"><span class="fold-t">🧠 一句话总结：MST 是"暴力美"，DAUHST 是"理论+工程结合"。</span><span class="fold-i" aria-hidden="true"></span></button><div class="fold-b" id="n26-b" hidden>🧠 一句话总结：<b>MST 是"暴力美"，DAUHST 是"理论+工程结合"</b>。DAUHST 把 MST 的 Transformer 学到的先验，嵌入到了物理可解释的 HQS 迭代框架里，效果、效率、可解释性三赢。</div></div>
+  </div>
+</section>
+
+<footer>
+  <p>📄 论文原文：Degradation-Aware Unfolding Half-Shuffle Transformer for Spectral Compressive Imaging (NeurIPS 2022)</p>
+  <p>🏠 学习站：d:\论文学习\dauhst_website\index.html · 复现代码同仓库：<a href="https://github.com/caiyuanhao1998/MST" target="_blank">caiyuanhao1998/MST</a></p>
+  <p>© 论文学习站 · 供个人学习研究使用</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  var KEY='dauhst_fold_';
+  document.querySelectorAll('.fold').forEach(function(f){
+    var h=f.querySelector('.fold-h'), b=f.querySelector('.fold-b'), id=f.getAttribute('data-fid');
+    function set(open, save){
+      h.setAttribute('aria-expanded', open?'true':'false');
+      if(open){ b.removeAttribute('hidden'); } else { b.setAttribute('hidden',''); }
+      if(save){ try{ localStorage.setItem(KEY+id, open?'1':'0'); }catch(e){} }
+    }
+    var v=null; try{ v=localStorage.getItem(KEY+id); }catch(e){}
+    set(v==='1', false);   /* 默认收起；仅用户手动展开过才为 '1' */
+    h.addEventListener('click', function(){ set(h.getAttribute('aria-expanded')!=='true', true); });
+  });
+})();
+</script>
+</body>
+</html>

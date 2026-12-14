@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>论文学习总目录 · 13 篇精读站</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --chip:#eef3fd;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7; font-size:15.5px;
+  }
+  .hero{
+    background:#222b3d; color:#e8ecf5; padding:52px 24px 44px;
+  }
+  .hero-in{max-width:1060px; margin:0 auto;}
+  .hero h1{font-size:29px; letter-spacing:.5px; line-height:1.35;}
+  .hero p{color:#a9b6cd; margin-top:10px; font-size:15px;}
+  .hero .meta{
+    display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;
+  }
+  .hero .meta span{
+    font-size:12.5px; color:#c7d2e6; border:1px solid #3a4560;
+    border-radius:12px; padding:2px 11px;
+  }
+  .wrap{max-width:1060px; margin:0 auto; padding:34px 24px 60px;}
+  h2{
+    font-size:19px; margin:6px 0 16px; padding-left:11px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr));
+    gap:14px; margin-bottom:34px;
+  }
+  .card{
+    display:block; text-decoration:none; color:inherit;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px 15px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+    transition:border-color .12s, transform .12s, box-shadow .12s;
+    position:relative;
+  }
+  .card:hover{
+    border-color:#b9cbf0; transform:translateY(-2px);
+    box-shadow:0 6px 16px rgba(30,60,120,.09);
+  }
+  .card .no{
+    font-size:12px; font-weight:700; color:var(--mut); letter-spacing:1px;
+  }
+  .card .abbr{
+    font-size:17px; font-weight:700; color:var(--acc); margin:2px 0 3px;
+  }
+  .card .full{font-size:13px; color:var(--mut); line-height:1.55;}
+  .card .desc{
+    font-size:14px; color:var(--ink2); margin-top:9px;
+    border-top:1px dashed var(--line); padding-top:9px;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:11px;}
+  .chip{
+    font-size:11.5px; padding:1px 9px; border-radius:10px;
+    background:var(--chip); color:var(--acc); font-weight:600;
+  }
+  .chip.g{background:#e8f6f1; color:var(--acc2);}
+  .chip.o{background:#fdf1e7; color:var(--warn);}
+  .sub{
+    display:inline-block; margin-top:10px; font-size:12.5px; color:var(--acc2);
+    border-bottom:1px dashed #c8e8dd;
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:11px 16px; border-radius:0 10px 10px 0;
+    font-size:14px; color:var(--ink2); margin-bottom:30px;
+  }
+  footer{
+    border-top:1px solid var(--line); padding-top:18px;
+    font-size:13px; color:var(--mut); text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-in">
+    <h1>论文学习总目录</h1>
+    <p>13 篇中文精读站 + 1 份卷积核图鉴 + 1 份研究现状底稿 · 从 U-Net 基础网络到 CASSI 光谱成像前沿</p>
+    <div class="meta">
+      <span>每个站顶部都有跨站导航</span>
+      <span>公式统一 LaTeX / MathML</span>
+      <span>按序号阅读即可</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="note">
+    <b>怎么用：</b>任意打开一篇，顶部那条深色导航栏可以直接跳到 <b>总目录</b> 或其它任意一篇，不必回浏览器书签。全部站点共用同一顺序，编号即建议阅读顺序。
+  </div>
+
+  <p style="font-size:13.5px; color:var(--ink2); margin:-14px 0 30px;">
+    另：CASSI 站附带一份 <a href="论文精读/01_CASSI/notes/校对报告.html" style="color:var(--acc2);">翻译校对报告</a>（55 项问题清单 + 逐段并排对照），不是学习站本身，但查术语时有用。
+  </p>
+
+  <div class="note">
+    <b>阅读顺序：</b>CASSI → ISS-DIP → DCCHI → DCCHI-DIP-GF → DSPP → In2SET → AD-UNF → MST → DAUHST → DTDU → PADUT → DDUT。每篇只引入一个新概念；读到 PADUT / DDUT 时，开双窗口对照 DAUHST。
+  </div>
+
+  <h2>基础知识</h2>
+  <div class="grid">
+
+    <a class="card" href="卷积核/website/index.html" style="grid-column:1/-1;">
+      <div class="no">00</div>
+      <div class="abbr">卷积核图鉴</div>
+      <div class="full">Standard / Depthwise / Pointwise / Depthwise Separable / Transposed Convolution</div>
+      <div class="desc">一次拆清五类卷积：标准卷积、DW、PW、DSConv、转置卷积。结构图 + 参数量/FLOPs 公式 + 对比表 + 交互估算器，并纠正「DW ≠ 深度可分离」。MST 的 5×5 DWConv 该归到哪一类，这里给出定位。</div>
+      <div class="chips"><span class="chip g">基础知识</span><span class="chip">卷积核</span><span class="chip o">DW ≠ DSConv</span></div>
+    </a>
+
+  </div>
+
+  <h2>基础与硬件</h2>
+  <div class="grid">
+
+    <a class="card" href="论文精读/11_U-Net/website/index.html">
+      <div class="no">01</div>
+      <div class="abbr">U-Net</div>
+      <div class="full">U-Net: Convolutional Networks for Biomedical Image Segmentation</div>
+      <div class="desc">编码器—解码器 + 跳跃连接。后面所有 CASSI 重建网络的骨架都从这里来。</div>
+      <div class="chips"><span class="chip g">基础</span><span class="chip">分割</span></div>
+    </a>
+
+    <a class="card" href="论文精读/01_CASSI/website/index.html">
+      <div class="no">02</div>
+      <div class="abbr">CASSI</div>
+      <div class="full">Single Disperser Design for Coded Aperture Snapshot Spectral Imaging（2008）</div>
+      <div class="desc">单棱镜 + 编码孔径的硬件源头。前向模型 g = Hf、感知矩阵、欠定与稀疏重建全部在这里定型。</div>
+      <div class="chips"><span class="chip o">硬件</span><span class="chip">前向模型</span></div>
+    </a>
+
+    <a class="card" href="论文精读/03_DCCHI/website/index.html">
+      <div class="no">03</div>
+      <div class="abbr">DCCHI</div>
+      <div class="full">Dual-Camera Coded Aperture Snapshot Spectral Imaging</div>
+      <div class="desc">双相机架构：一路编码压缩测量，一路空间参考图，用两路互补把欠定程度降下来。</div>
+      <div class="chips"><span class="chip o">架构</span><span class="chip">双相机</span></div>
+    </a>
+
+  </div>
+
+  <h2>深度先验</h2>
+  <div class="grid">
+
+    <a class="card" href="论文精读/02_ISS-DIP/website/index.html">
+      <div class="no">04</div>
+      <div class="abbr">ISS-DIP / PG-SIP</div>
+      <div class="full">Compressive Hyperspectral Imaging with Structural Similarity and Deep Image Prior</div>
+      <div class="desc">不训练网络，用 DIP 的网络结构本身当正则，再叠加图像结构相似性约束。</div>
+      <div class="chips"><span class="chip">深度先验</span><span class="chip">无监督</span></div>
+    </a>
+
+    <a class="card" href="论文精读/04_DCCHI-DIP-GF/website/index.html">
+      <div class="no">05</div>
+      <div class="abbr">DCCHI-DIP-GF</div>
+      <div class="full">Dual-Camera Compressive Hyperspectral Imaging with DIP and Guided Filtering</div>
+      <div class="desc">双相机 + 深度图像先验 + 引导滤波，用参考图的高频细节去引导光谱重建。</div>
+      <div class="chips"><span class="chip">深度先验</span><span class="chip">双相机</span></div>
+    </a>
+
+    <a class="card" href="论文精读/05_DSPP/website/index.html">
+      <div class="no">06</div>
+      <div class="abbr">DSPP</div>
+      <div class="full">Deep Subspace Projection Prior for Dual-Camera Compressive Hyperspectral Imaging</div>
+      <div class="desc">把光谱先验压到低维子空间上学习，降低参数量的同时保留光谱相关性。</div>
+      <div class="chips"><span class="chip">深度先验</span><span class="chip">子空间</span></div>
+    </a>
+
+  </div>
+
+  <h2>Transformer 与展开网络</h2>
+  <div class="grid">
+
+    <a class="card" href="论文精读/06_In2SET/website/index.html">
+      <div class="no">07</div>
+      <div class="abbr">In2SET</div>
+      <div class="full">Internal-External Similarity Transformer for Dual-Camera Compressive Hyperspectral Imaging</div>
+      <div class="desc">同时利用图像内部相似性与跨图像的外部相似性，做光谱维的注意力建模。</div>
+      <div class="chips"><span class="chip">Transformer</span><span class="chip">双相机</span></div>
+    </a>
+
+    <a class="card" href="论文精读/07_AD-Unfolding/website/index.html">
+      <div class="no">08</div>
+      <div class="abbr">AD-UNF / ADU-CSAP</div>
+      <div class="full">Alternating Direction Unfolding with Cross-Spectral Attention Prior</div>
+      <div class="desc">把交替方向优化展开成网络层，每层用跨光谱注意力当近端算子。</div>
+      <div class="chips"><span class="chip">展开网络</span><span class="chip">注意力</span></div>
+    </a>
+
+    <a class="card" href="论文精读/10_MST/website/index.html">
+      <div class="no">09</div>
+      <div class="abbr">MST</div>
+      <div class="full">Mask-guided Spectral-wise Transformer for Efficient Hyperspectral Image Reconstruction</div>
+      <div class="desc">只在光谱维做自注意力，参数量小、速度快，是 CASSI 重建的强基线。</div>
+      <div class="chips"><span class="chip">Transformer</span><span class="chip">CASSI</span></div>
+    </a>
+
+    <a class="card" href="论文精读/09_DAUHST/website/index.html">
+      <div class="no">10</div>
+      <div class="abbr">DAUHST</div>
+      <div class="full">Degradation-Aware Unfolding Half-Shuffle Transformer</div>
+      <div class="desc">按退化程度自适应地展开，配合半洗牌结构压缩计算量。</div>
+      <div class="chips"><span class="chip">展开网络</span><span class="chip">Transformer</span></div>
+    </a>
+
+    <a class="card" href="论文精读/08_DTDU/website/index.html">
+      <div class="no">11</div>
+      <div class="abbr">DTDU</div>
+      <div class="full">Data-term-decoupled unfolding for dual-camera compressive hyperspectral imaging（2026）</div>
+      <div class="desc">双相机展开网络的数据项闭式解补丁：拆成 RGB 项与 CASSI 项，一个是 3×3 求逆，一个是逐元素除法。同先验同参数量下 DAUHST +0.97 dB。站内第 5 节进入「代码从零学」互动页：论文公式预备、式号—代码地图、实验配置、调用链、形状、色散实验与逐行源码。</div>
+      <div class="chips"><span class="chip">展开网络</span><span class="chip">闭式解</span><span class="chip">代码导读</span><span class="chip o">2026 最新</span></div>
+    </a>
+
+    <a class="card" href="论文精读/12_DDUT/website/index.html">
+      <div class="no">12</div>
+      <div class="abbr">DDUT（原文 DUT）</div>
+      <div class="full">Dual-domain deep unfolding Transformer for spectral compressive imaging reconstruction（2025）</div>
+      <div class="desc">把先验去噪拆成图像域 + 频域两路（DSA），用 Sigmoid 门控在相邻阶段筛选特征并共享参数（GDSI），再用 NE 逐像素估三维噪声。7 阶段平均 40.47 dB / 0.981 / 3.02，比 DAUHST-L 高 2.11 dB；参数量 2.81M。</div>
+      <div class="chips"><span class="chip">展开网络</span><span class="chip">双域注意力</span><span class="chip">参数共享</span><span class="chip o">2025 最新</span></div>
+    </a>
+
+    <a class="card" href="论文精读/13_PADUT/website/index.html">
+      <div class="no">13</div>
+      <div class="abbr">PADUT</div>
+      <div class="full">Pixel Adaptive Deep Unfolding Transformer for Hyperspectral Image Reconstruction（ICCV 2023）</div>
+      <div class="desc">三条线：像素自适应步长 F<sub>σ</sub>（数据项）、非局部光谱 Transformer NST（先验）、FFT 阶段融合（阶段交互）。12 阶段平均 38.89 dB / 0.974；7 阶段用 52.9 GFLOPs 超过 DAUHST-L 的 38.36 dB（79.5 G）。</div>
+      <div class="chips"><span class="chip">展开网络</span><span class="chip">像素自适应</span><span class="chip">FFT 阶段融合</span></div>
+    </a>
+
+  </div>
+
+  <h2>横向对比与写作素材</h2>
+  <div class="grid">
+
+    <a class="card" href="compare/index.html" style="grid-column:1/-1;">
+      <div class="no">DOSSIER</div>
+      <div class="abbr">高光谱重建文献体系 · 研究现状底稿</div>
+      <div class="full">两轴坐标 · 六代范式 · 定位矩阵 · 九篇坐标 · 演进时间轴 · 总览对比 · 五条路线 · 闭式解困境 · 四个空白 · 待补清单 · 逐篇原文提取 · 四种句式</div>
+      <div class="desc">把站内已有论文横向拉通成一页仪表盘：两个轴给每篇论文定坐标，六代范式排出时间，定位矩阵做热力图，逐篇拆开现成的分类框架与批评措辞。左侧滚动目录随读随跳，是写「国内外研究现状」的底稿。</div>
+      <div class="chips"><span class="chip">15 节</span><span class="chip g">研究现状</span><span class="chip g">写作素材</span><span class="chip">全局视野</span></div>
+    </a>
+
+  </div>
+
+  <footer>共 13 个精读站 + 1 份卷积核图鉴 + 1 份研究现状底稿 · 本地离线可开 · 公式与翻译以原文为准</footer>
+</div>
+
+</body>
+</html>
+

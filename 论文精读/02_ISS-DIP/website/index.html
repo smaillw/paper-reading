@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PG-SIP 论文学习站 · 基于图像结构相似性与深度图像先验的压缩高光谱成像</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+      max-height:calc(100vh - 150px); overflow-y:auto; scrollbar-width:thin;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+    .toc a.sub{font-size:12px; padding:2px 0 2px 26px; line-height:1.5;}
+    .toc a.sub:hover{color:var(--acc2); border-left-color:var(--acc2);}
+    .toc::-webkit-scrollbar{width:4px;}
+    .toc::-webkit-scrollbar-thumb{background:#cfd6e2; border-radius:2px;}
+  }
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .concept-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:14px 0;
+  }
+  .concept-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .concept-card h4{color:var(--acc); font-size:15px; margin-bottom:6px;}
+  .concept-card p{font-size:14px; margin:0;}
+  details.kc{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:0 18px; margin:10px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  details.kc summary{
+    cursor:pointer; padding:13px 0; font-weight:600; color:var(--ink); font-size:15.5px;
+    list-style:none;
+  }
+  details.kc summary::-webkit-details-marker{display:none;}
+  details.kc summary::before{content:"▸"; color:var(--acc); margin-right:9px; font-size:12px;}
+  details.kc[open] summary::before{content:"▾";}
+  details.kc .kcbody{padding:10px 0 14px 21px; border-top:1px dashed var(--line);}
+  details.kc .kcbody p,details.kc .kcbody li{font-size:14.5px;}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+  /* ===== 全流程参数依赖关系图 ===== */
+  .dep{width:100%; height:auto; font-family:"Segoe UI","Microsoft YaHei",sans-serif;}
+  .dep .bx{fill:var(--card); stroke:var(--line);}
+  .dep .bb{fill:var(--code); stroke:#c9d8f2;}
+  .dep .bg2{fill:#e8f6f1; stroke:#c8e8dd;}
+  .dep .ln{fill:none; stroke:var(--acc); stroke-width:1.4; stroke-dasharray:7 5;}
+  .dep .ar{fill:none; stroke:var(--mut); stroke-width:1.4; stroke-linejoin:round;}
+  .dep .ar2{fill:none; stroke:var(--acc2); stroke-width:1.6; stroke-dasharray:5 4; stroke-linejoin:round;}
+  .dep text{fill:var(--ink2);}
+  .dep .t1{fill:var(--acc); font-weight:700; font-size:13px;}
+  .dep .t2{fill:var(--ink); font-weight:600; font-size:12px;}
+  .dep .t3{fill:var(--mut); font-size:11px;}
+  /* ===== 批注折叠控件 ===== */
+  .cbtn{
+    display:block; width:100%; text-align:left; font:inherit; color:inherit;
+    background:none; border:0; margin:0; padding:0; cursor:pointer; font-weight:600;
+  }
+  .cbtn .cmark{display:inline-block; margin-right:7px; font-size:12px; color:var(--acc2); transition:transform .15s ease;}
+  .warnbox .cbtn .cmark{color:var(--warn);}
+  .cbtn[aria-expanded="true"] .cmark{transform:rotate(90deg);}
+  .cbtn:focus-visible{outline:2px solid var(--acc); outline-offset:2px; border-radius:4px;}
+  .cbody{padding-top:7px; margin-top:7px; border-top:1px dashed rgba(0,0,0,.09);}
+  @media print{
+    .cbody[hidden]{display:block !important;}
+    .cbtn{cursor:auto;}
+    .cbtn .cmark{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><span class="cur" title="PG-SIP：结构相似性 + 深度图像先验">ISS-DIP</span><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>PG-SIP 学习站</b>
+  <nav class="topnav">
+    <a href="#s0">前置知识</a><a href="#s1">概览</a><a href="#s2">引言</a><a href="#s3">相关工作</a>
+    <a href="#s4">前向模型</a><a href="#s5">方法总览</a><a href="#s6">ISS</a>
+    <a href="#s7">SIP / DIP</a><a href="#s8">引导滤波</a><a href="#s9">算法推导</a><a href="#s10">优化器</a>
+    <a href="#s11">仿真实验</a><a href="#s12">真实数据</a><a href="#s13">讨论</a><a href="#s14">结论</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s0">0 前置知识</a>
+  <a class="sub" href="#sub-prior">附 先验的四个来源</a>
+  <a href="#s1">1 概览</a><a href="#s2">2 引言</a>
+  <a href="#s3">3 相关工作</a><a href="#s4">4 双相机前向模型</a>
+  <a href="#s5">5 方法总览</a>
+  <a href="#s6">6 ISS 结构相似性</a>
+  <a class="sub" href="#sub-omega">第一步 光谱基 O</a>
+  <a class="sub" href="#sub-gamma">第二步 基系数 γ</a>
+  <a href="#s7">7 SIP 与 DIP 思想</a>
+  <a href="#s8">8 RGB 引导滤波</a>
+  <a href="#s9">9 ADMM 算法推导</a>
+  <a class="sub" href="#sub1">子问题 1：θ</a>
+  <a class="sub" href="#sub2">子问题 2：x</a>
+  <a class="sub" href="#sub3">子问题 3：u</a>
+  <a class="sub" href="#sub-gf">收尾：引导滤波</a>
+  <a class="sub" href="#dep-graph">参数依赖关系图</a>
+  <a class="sub" href="#dep-src">每步输入来源</a>
+  <a class="sub" href="#dep-hp">超参数一览</a>
+  <a class="sub" href="#alg1">Algorithm 1</a>
+  <a href="#s10">10 优化器 Adam / SGD</a>
+  <a class="sub" href="#sgd">① SGD</a>
+  <a class="sub" href="#adam">② Adam</a>
+  <a href="#s11">11 仿真实验</a>
+  <a class="sub" href="#s11a">4.1 实现细节</a>
+  <a class="sub" href="#s11b">4.2 与方法比较</a>
+  <a href="#s12">12 真实数据</a>
+  <a href="#s13">13 讨论</a>
+  <a class="sub" href="#s13a">6.1 ISS 辅助约束</a>
+  <a class="sub" href="#s13b">6.2 噪声鲁棒性</a>
+  <a href="#s14">14 结论</a>
+</nav>
+
+<div class="wrap">
+
+<section id="s0">
+  <h2>0. 前置知识：读懂本文需要的 6 个概念</h2>
+  <p class="lead">
+    如果你只读过监督式重建（MST / DAUHST 这类「数据集训练 + 一次前向推理」的路线），这篇文章会显得很跳跃。原因只有一个：<b>它不用训练数据</b>。下面 6 张卡片把跳跃的台阶补齐，每张都绑定到具体公式，读到对应位置再回来看即可。
+  </p>
+
+  <details class="kc" open>
+    <summary>卡 1｜DIP：一个<b>从没训练过</b>的网络，本身就是图像先验（绑式 17、20）</summary>
+    <div class="kcbody">
+      <p><b>监督式（你熟悉的那条路）：</b>先收集大量 (输入, 真值) 对，离线训练</p>
+      <p style="margin-left:16px"><i>θ</i><sup>*</sup> = argmin<sub>θ</sub> Σ<sub>i</sub> ‖<i>f</i><sub>θ</sub>(<i>y</i><sub>i</sub>) − <i>x</i><sub>i</sub>‖<sup>2</sup>，训练完 θ 固定不动，重建 = 一次前向。</p>
+      <p><b>DIP 的路：</b>没有任何数据对，只有一张「坏图」<i>x</i><sub>0</sub>（在这里是测量 <i>y</i>）。网络随机初始化，<b>现场</b>对 θ 做梯度下降：</p>
+      <p style="margin-left:16px"><i>θ</i><sup>*</sup> = argmin<sub>θ</sub> ‖<i>f</i><sub>θ</sub>(<i>z</i>) − <i>x</i><sub>0</sub>‖<sup>2</sup>，重建结果就是 <i>f</i><sub>θ*</sub>(<i>z</i>)。</p>
+      <p><b>为什么这样能去噪/重建？</b>卷积网络的归纳偏置（局部性、平移等变、层级组合）让它<b>拟合自然图像很快、拟合随机噪声很慢</b>。优化轨迹会先掉进「自然图像流形」，之后才开始记住噪声——原文把这个现象叫 <b>impedance（阻抗）</b>。所以：<b>网络结构 = 先验</b>，根本不需要显式写 <i>P</i>(<i>x</i>)。</p>
+      <p><b>三个容易误解的点：</b></p>
+      <ul>
+        <li>θ 不是「学到的知识」，而是<b>每次重建的一次性临时变量</b>；重建完就丢掉，只留输出。</li>
+        <li><b>早停 = 正则化</b>：在噪声开始被拟合之前停下。这就是式 (17)(20) 里没有 η<i>P</i>(<i>x</i>) 的原因。</li>
+        <li>「无监督」不是指用了标签以外的监督，而是<b>压根没有训练阶段</b>：优化 θ 的过程就是重建过程。</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="kc">
+    <summary>卡 2｜为什么本文的 U-Net 要<b>去掉 skip connection</b>（绑 3.2 节）</summary>
+    <div class="kcbody">
+      <p>skip connection 把编码器的<b>像素级细节</b>原样接到解码器上。若输入是高斯噪声，这条通路等于「把噪声抄到输出」，网络会失去「生成结构」的味道。去掉之后，网络更像一个<b>结构生成器/平滑算子</b> <i>T</i><sub>θ</sub>(·)，输出必然落在「自然图像流形」附近 —— 先验因此更强。</p>
+      <p>这与 <b>谱偏置（spectral bias）</b>配套：网络先拟合低频结构、后拟合高频噪声；早停就卡在这个转折点。本文所有 <i>T</i><sub>θ</sub>(<i>x̃</i>) 都指这个去 skip 的 U-Net。</p>
+    </div>
+  </details>
+
+  <details class="kc">
+    <summary>卡 3｜PnP / PnP-DIP：先验也可以是一个「去噪器」（绑式 21–23）</summary>
+    <div class="kcbody">
+      <p>经典式 (13) 要求先验能写成可优化形式：TV、ℓ₁、低秩……写不出来就没法解。</p>
+      <p><b>PnP（Plug-and-Play）</b>的关键一步：把 <i>x</i> = <i>u</i> 分裂开，<i>u</i>-子问题就变成「<b>把 <i>x</i> 去噪一次</b>」：<i>u</i> ← Denoise(<i>x</i>, σ)。于是<b>任何去噪器都能当前验</b>，哪怕你根本不知道它的显式公式。</p>
+      <p><b>PnP-DIP</b>：把这个「去噪器」换成「用 DIP 现场拟合 <i>x</i>」这一过程，输入固定为高斯噪声。</p>
+      <p><b>本文 SIP 的全部改动就一句话：</b>去噪器不变，<b>把它的输入从噪声换成 ISS 解 <i>x̃</i></b>。式 (23)(24) 里的 <i>T</i><sub>θ</sub>(<i>x̃</i>) 就是这个「换了初值的去噪器」，<i>u</i> 是 PnP 里的辅助变量。</p>
+    </div>
+  </details>
+
+  <details class="kc">
+    <summary>卡 4｜ADMM / 变量分裂：为什么<b>不能直接求逆</b>（绑式 20–34）</summary>
+    <div class="kcbody">
+      <p><b>第一层难：</b>式 (20) 的约束 <i>x</i> = <i>T</i><sub>θ</sub>(<i>x̃</i>) 是非线性的，θ 没有闭式解 → 只能对 θ 做梯度下降（内层 SIP，平均约 775 次）。</p>
+      <p><b>第二层难（大多数人卡在这）：</b>固定 θ 后，<i>x</i>-子问题的解要 (H<sup>T</sup>H + βI)<sup>−1</sup>，而 H<sup>T</sup>H 是 <i>mnλ</i> × <i>mnλ</i> —— 仿真里 256×256×21 = <b>1,376,256 维</b>，显式求逆完全不可行。于是依次用三个结构性质降维：</p>
+      <ol>
+        <li><b>H 极稀疏</b>：每一行只有 λ 个非零（掩膜×位移×逐波段求和），所以 H<sup>T</sup><i>y</i> 只是「按测量行回投」，不会有真正的矩阵乘法；</li>
+        <li><b>H H<sup>T</sup> 近似对角</b>：不同测量行几乎不共享像素 → 式 (31) 用 Woodbury 恒等式，把 <i>mnλ</i> 维求逆换成 <i>m</i>(<i>n</i>+λ−1) 维；</li>
+        <li><b>再退一步</b>：式 (32) 干脆只留对角项 <i>D</i>(H H<sup>T</sup>)，矩阵求逆变成<b>逐元素除法</b>。</li>
+      </ol>
+      <p>β 是惩罚参数：越大越信先验（输出更平滑），越小越信测量。三个子问题交替（式 23/26/34）：θ 用梯度下降、<i>x</i> 用闭式、<i>u</i> 用对偶上升 —— 这就是「交替方向乘子法」。</p>
+      <p><b>为什么每轮 ADMM 要把 θ 清零？</b>内层训练很容易把当前 <i>x</i> 过拟合掉；清零相当于每轮都「从结构先验重新出发」，顺带制造了多起点，避免陷在局部最优。</p>
+    </div>
+  </details>
+
+  <details class="kc">
+    <summary>卡 5｜ISS 的几何直觉：<b>欠定</b>问题怎么变成<b>超定</b>闭式解（绑式 14–16）</summary>
+    <div class="kcbody">
+      <p><b>先看有多欠定：</b>测量 <i>y</i><sub>c</sub> 的长度是 <i>m</i>(<i>n</i>+λ−1)，未知数是 <i>mnλ</i>。压缩比 ≈ 1/λ（<i>n</i> ≫ λ 时），λ=21 就是 21 个未知挤 1 个方程。</p>
+      <p><b>ISS 的假设：</b>光谱立方体可以用 RGB 三通道图「张成」，即 <i>x</i> = <i>Oγ</i>。O 由 RGB 图构成（<i>mλ</i> × λ），未知量从 <i>mnλ</i> 骤降到 <b>λ 个系数</b>。</p>
+      <p><b>于是：</b><i>y</i><sub>c</sub> = H<i>Oγ</i>，H<i>O</i> 是 <i>m</i>(<i>n</i>+λ−1) × λ 的「瘦高」矩阵 → <b>超定</b> → 闭式解</p>
+      <p style="margin-left:16px"><i>γ</i> = [(H<i>O</i>)<sup>T</sup>(H<i>O</i>)]<sup>−1</sup>(H<i>O</i>)<sup>T</sup><i>y</i><sub>c</sub>，用时几秒（Table 1：平均 7.62 s）。</p>
+      <p><b>但它只是假设，不是定理：</b>只在窄波段、结构相似的场景成立；用 3 个色彩通道当基，光谱细节必然受限 —— 这正是后面还要接 DIP 与引导滤波的原因。别把 ISS 当成「理论保证的解」，它是<b>一个很好的初值</b>。</p>
+    </div>
+  </details>
+
+  <details class="kc">
+    <summary>卡 6｜引导滤波：只搬<b>空间结构</b>，不动<b>光谱曲线</b>（绑式 18–19）</summary>
+    <div class="kcbody">
+      <p><b>模型：</b><i>M</i><sub>k</sub> = <i>a</i><sub>i</sub><i>I</i><sub>k</sub> + <i>b</i><sub>i</sub>，∀<i>k</i> ∈ <i>w</i><sub>i</sub> —— 在一个小窗口内，输出是引导图 <i>I</i> 的<b>线性函数</b>。(<i>a</i><sub>i</sub>, <i>b</i><sub>i</sub>) 由式 (19) 的最小二乘 + 对 <i>a</i> 的 ℓ₂ 惩罚解出。</p>
+      <p><b>得到什么：</b>引导图有边缘 → 输出有边缘（保边）；引导图平滑 → 输出平滑（去噪）。复杂度 <i>O</i>(<i>N</i>)，且没有双边滤波那种梯度反转伪影。本质是「<b>把边缘位置借过来，把灰度值重新算</b>」。</p>
+      <p><b>为什么适合这里：</b>它是<b>逐波段独立</b>做的，所以只改空间细节、不改光谱维。于是形成分工：<b>CASSI 负责光谱、RGB 负责空间</b>，这正是全文的物理直觉。</p>
+      <p><b>为什么按响应曲线选通道：</b>450–650 nm 内，短波 B 通道响应最强、长波 R 最强。用响应最强的通道当引导图，空间结构最可靠 —— 按 Fig. 2 的三段划分（450–500 nm、510–570 nm、580–650 nm），分别取 B、G、R 通道图作引导图。</p>
+    </div>
+  </details>
+
+  <h3 id="sub-prior">附：先验的四个来源（把本文放进谱系里看）</h3>
+  <table>
+    <tr><th>路线</th><th>先验来自</th><th>要训练数据</th><th>代表</th><th>主要代价</th></tr>
+    <tr><td><b>手工先验</b></td><td>人写的公式：TV、稀疏、低秩</td><td>否</td><td>NSR、TV</td><td>要调参、表达力弱、易过平滑</td></tr>
+    <tr><td><b>监督学习</b></td><td>大规模数据集的统计规律</td><td>是（离线训练）</td><td>MST、DAUHST 等</td><td>依赖数据分布，跨场景泛化差</td></tr>
+    <tr><td><b>无训练 DIP</b></td><td>网络结构本身</td><td>否</td><td>DIP、PnP-DIP</td><td>慢（数千次迭代）</td></tr>
+    <tr><td><b>本文 PG-SIP</b></td><td>RGB 结构 + 网络结构（两者都不需要数据）</td><td>否</td><td>PG-SIP</td><td>仍要 ~40 min/场景，但比 PnP-DIP 快 42.53%</td></tr>
+  </table>
+  <div class="note">
+    <b>一句话把四篇论文串起来：</b>监督式（MST/DAUHST）用「数据集」换「速度与精度」，代价是必须离线训练且绑定数据分布；DIP 系用「迭代时间」换「零数据」，代价是慢；本文则用<b>另一个免费的先验（RGB 图）</b>去补贴 DIP 的慢 —— 起点抬高、迭代变少、空间细节由引导滤波补回。所以它同时踩在「不要数据」和「不要太慢」两条线上。
+  </div>
+</section>
+
+<section id="s1">
+  <h1>基于图像结构相似性与深度图像先验的压缩高光谱成像</h1>
+  <p class="lead">
+    Compressive hyperspectral imaging based on Images Structure Similarity and deep image prior
+  </p>
+  <div class="badges">
+    <span class="badge">Optics Communications 552 (2024) 130095</span>
+    <span class="badge g">Xiaorui Qu, Jufeng Zhao 等 · 杭州电子科技大学</span>
+    <span class="badge o">双相机 CASSI + RGB 辅助 · 免训练 DIP</span>
+    <span class="badge">DOI: 10.1016/j.optcom.2023.130095</span>
+  </div>
+
+  <div class="card">
+    <h3>摘要（译文）</h3>
+    <p>
+      本文研究了 RGB 图像与光谱图像之间的<b>结构相似性</b>，提出了一种<b>非迭代</b>的图像结构相似性（Images Structure Similarity, ISS）方法，用于光谱图像的快速重建。同时，本文<b>首次利用 ISS 重建的初始光谱数据来优化深度图像先验（Deep Image Prior, DIP）方法的输入</b>，抬高了迭代的起始值。具体而言，我们将 RGB 图像数据作为光谱数据的「基」，通过最小二乘法求解基系数，从而快速估计初始高光谱图像；再用估计出的初始光谱数据替换高斯噪声数据，以约束网络的解空间、减少迭代次数。最后利用 RGB 图像与光谱图像的结构相似性，用 RGB 三通道图对迭代结果进行引导滤波，提升重建质量。实验表明，与其他高光谱成像方法相比，所提方法在光谱分辨率与空间分辨率两方面均能提升重建质量；此外，与其他基于 DIP 的方法相比，我们的改进大幅缩短了重建时间，更适合实际的快照式光谱成像。
+    </p>
+  </div>
+
+  <div class="note">
+    <b>一页看懂这篇论文在做什么：</b>它解决的问题和你熟悉的 MST / DAUHST 一样——从 CASSI 的 2D 压缩测量重建 3D 高光谱立方体。但路线完全不同：<b>不训练任何网络</b>。它用两个「不要数据」的先验：(1) <b>ISS</b>——RGB 三通道图和窄波段光谱图「长得像」，于是用 RGB 图作基、最小二乘求系数，几秒钟得到一个粗光谱立方体；(2) <b>DIP</b>——一个随机初始化的 U-Net，其结构本身就是先验，直接对网络参数 θ 做优化，让网络输出拟合测量值。ISS 的产物充当 DIP 的输入（替代经典做法里的高斯噪声），把整个重建的起点抬高，再用 ADMM 交替求解，最后 RGB 引导滤波收尾。整套方法命名 <b>PG-SIP</b>（Preprocessing Guide - Similarity Image Prior）。
+  </div>
+
+  <div class="concept-grid">
+    <div class="concept-card">
+      <h4>ISS（图像结构相似性）</h4>
+      <p>观察：在较窄波长范围内，RGB 三通道图的局部结构与光谱反射图近似呈「倍数关系」。于是把 RGB 图当作基矩阵 O，用最小二乘从 CASSI 测量中直接解出系数 γ，几秒得到初始光谱立方体 X̃ = Oγ。<b>非迭代、秒级</b>。</p>
+    </div>
+    <div class="concept-card">
+      <h4>DIP（深度图像先验）</h4>
+      <p>核心思想：<b>网络结构本身就是先验，不需要任何训练数据</b>。每次重建都是一次独立的优化——固定输入 x̃，对参数 θ 做梯度下降，使 T<sub>θ</sub>(x̃) 经过前向模型 H 后拟合测量 y。配合早停实现隐式正则化。</p>
+    </div>
+    <div class="concept-card">
+      <h4>SIP（相似图像先验）</h4>
+      <p>本文对 DIP 的改进：<b>首次优化 DIP 的输入</b>——用 ISS 生成的初始光谱数据替代 PnP-DIP 中的高斯随机噪声输入，约束解空间、抬高迭代起点、减少迭代次数。</p>
+    </div>
+    <div class="concept-card">
+      <h4>PG（预处理引导）</h4>
+      <p>两重引导：一是 ISS 预处理生成网络输入；二是迭代结束后，按 RGB 相机响应曲线选出与目标波段最相似的通道图，对重建结果做引导滤波，增强空间细节。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s2">
+  <h2>1. 引言（Introduction）</h2>
+  <p>
+    高光谱成像通过获取 2D 空间 + 1D 光谱信息，实现对目标场景更丰富的细节与特征提取。与 RGB 图像相比，高光谱图像拥有更多光谱通道，广泛应用于医学成像、遥感、农业监测等领域。基于高光谱图像的稀疏特性，人们提出了编码孔径快照光谱成像（CASSI）。然而单 CASSI 系统存在<b>重建精度有限、重建时间长</b>的问题，因此有工作将 RGB 相机引入高光谱重建流程，以提升速度与质量。
+  </p>
+  <p>
+    传统高光谱成像方式包括摆扫式（whisk-broom）扫描、推扫式（push-broom）扫描与波长扫描，它们都以牺牲时间为代价获取光谱信息；这些方法不适合动态场景，在一定程度上限制了其实际应用。为重建更高质量的高光谱图像，人们研究了结构稀疏、全变分（TV）等重建算法。TV 先验假设目标具有分片平滑结构，因此不可避免地丢失部分细节；而且这些手工先验需要按场景手动调参，重建结果不确定。
+  </p>
+  <p>
+    近年来基于深度学习的 CASSI 重建发展迅速，除已有的卷积神经网络[14]外，Transformer 类方法[15,16]（即 MST 系列）也被引入高光谱成像。深度方法训练好模型后重建很快，但<b>往往需要大量数据集训练网络参数</b>，且训练数据质量影响最终重建质量，导致模型泛化能力不尽如人意。
+  </p>
+  <p>
+    针对上述问题，<b>不需要训练数据的无监督深度学习方法</b>受到关注。作者发现：在相对较窄的波长范围内，RGB 图像的结构与光谱反射图像具有相似特征，因此提出基于图像相似性的快速重建算法 ISS；并首次用 ISS 优化 DIP 的输入——这是以往基于 DIP 的方法做不到的。RGB 图不仅能更好约束网络解空间、提高初始质量、减少迭代次数，还能从 RGB 分支学到更丰富的先验，更准确地重建光谱数据的空间信息；再利用局部结构特征，用 RGB 三通道图像对迭代结果作引导滤波，从而获得空间分辨率与光谱分辨率都更高的光谱图像。
+  </p>
+  <div class="card">
+    <h3>原文总结的三点贡献</h3>
+    <ol>
+      <li><b>首次提出 ISS 快速重建算法</b>：研究较窄波长范围内 RGB 图像与光谱反射图的局部结构相似性，用 ISS 重建所需的初始光谱数据。</li>
+      <li><b>首次优化 DIP 的输入</b>：用 ISS 算法替代高斯噪声作为网络输入，约束网络解空间。</li>
+      <li><b>RGB 三通道引导滤波</b>：利用局部结构相似性，用 RGB 三通道图对迭代结果做引导滤波，从而更准确地优化高光谱图像（HSI）重建结果、增强空间细节。</li>
+    </ol>
+  </div>
+  <div class="note">
+    <b>直觉：</b>这篇论文的动机可以概括成一句话——「MST 那类方法靠海量数据训出来的先验，能不能不花数据、不花训练，就地问出来？」DIP 回答了「能」：CNN 的结构天然偏好自然图像（对噪声抗拒、对结构敏感），所以把一个随机初始化的网络「拟合测量值」的过程，本身就等价于在先验约束下做重建。本文在 DIP 之上再加一层洞察：系统里本来就有一台 RGB 相机，它拍到的图和光谱图「长得像」，为什么不先用它粗算一个光谱立方体当网络的起点？
+  </div>
+</section>
+
+<section id="s3">
+  <h2>2. 相关工作（Related Works）</h2>
+  <h3>2.1 高光谱成像系统</h3>
+  <p>
+    传统扫描式光谱成像耗时严重，必须加以优化才能应用于真实的动态场景。基于压缩感知理论、利用高光谱数据稀疏性的重建系统中，CASSI 受到广泛关注：它将原始 3D 光谱数据立方体压缩编码为退化的 2D 观测，而从 2D 观测恢复 3D 光谱数据是<b>严重欠定</b>的问题。为更真实准确地刻画实际成像过程，Wang 等人提出基于 RGB 互补测量的高光谱重建算法，用 TV 正则化提升重建质量；但 TV 先验保持图像平滑性，会使重建光谱图过于平滑、丢失细节。CASSI 分支所观测的场景，先由编码模板编码，再经棱镜色散。
+  </p>
+  <h3>2.2 高光谱图像重建</h3>
+  <p>
+    为保持 CASSI 的快照特性并提高成像质量，可通过引入互补采样相机来提升光谱重建质量：Zhang 等人提出基于维度判别的低秩张量恢复模型，用三维张量重建高光谱图像；Wang 等人利用全色视频学习超完备三维字典，对每个波段视频作稀疏表示，再基于联合视频与自学习字典进行鲁棒计算重建，以恢复高光谱视频。然而这些传统先验参数需手动调节，并非适用于所有场景。深度学习方面，Cai 等人提出首个基于 Transformer 的高光谱成像方法（掩膜引导重建与 RGB 直接重建两条路线），Miao 等人提出基于 λ-net 的光谱重建网络（注意力 + U-net）。但这些方法往往需要大量训练数据，重建质量受数据集质量制约，泛化能力有限。因此作者的目标是：<b>研究一种既不需要手动调试先验、也不需要大量训练数据的高光谱重建网络</b>。
+  </p>
+  <h3>2.3 双相机系统</h3>
+  <p>
+    双相机系统如 Fig. 1 所示：场景入射光经分束器分成两路，上方光路由 CASSI 分支采集，另一路由 RGB 相机采集。即在 CASSI 系统基础上增加了<b>一个分束器和一台 RGB 相机</b>，入射光被分束器均分后由两台相机分别捕获。
+  </p>
+  <figure>
+    <img src="images/fig-1.png" style="max-width:100%">
+    <figcaption>原文 Fig. 1（论文原图，图内英文标注保持不动）：双相机系统示意图——分束器把入射光均分为上方 CASSI 分支（物镜、编码孔径、450–650 nm 带通滤光片、中继透镜、色散棱镜、灰度相机）与下方 RGB 分支（450–650 nm 带通滤光片、RGB 相机）。</figcaption>
+  </figure>
+</section>
+
+<section id="s4">
+  <h2>2.3（续）双相机 CASSI 前向模型</h2>
+  <p>
+    在 CASSI 系统中，令 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi><mo>×</mo><mi>λ</mi></mrow></msup></math> 表示原始 3D 数据立方体，其中 m、n 为空间尺寸，λ 为光谱通道数。
+  </p>
+  <p>首先，光谱 3D 数据立方体的第 k 个波长经物理掩膜调制后可表示为</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><msup><mi>X</mi><mo>′</mo></msup><mi>k</mi></msub>
+      <mo>=</mo><msub><mi>X</mi><mi>k</mi></msub><mo>⊙</mo><mi>C</mi><mo>,</mo>
+    </math>
+    <div class="formula-label">(1)</div>
+  </div>
+  <p>
+    其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><msup><mi>X</mi><mo>′</mo></msup><mi>k</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi><mo>×</mo><mi>λ</mi></mrow></msup></math> 为调制立方体，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi><mo>×</mo><mi>λ</mi></mrow></msup></math> 为物理掩膜，⊙ 表示逐元素乘积。光谱数据立方体经棱镜向一侧色散，第 k 个通道的位移张量可表示为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>X</mi><mo>″</mo></msup><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>k</mi><mo>)</mo>
+      <mo>=</mo>
+      <msup><mi>X</mi><mo>″</mo></msup><mo>(</mo><mi>m</mi><mo>,</mo><mi>n</mi><mo>+</mo><mi>d</mi><mo>(</mo><msub><mi>λ</mi><mi>k</mi></msub><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo><mo>,</mo><mi>k</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(2)</div>
+  </div>
+  <p>
+    其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>X</mi><mo>″</mo></msup><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mo>×</mo><mo>(</mo><mi>n</mi><mo>+</mo><mi>λ</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>×</mo><mi>λ</mi></mrow></msup></math> 表示倾斜后的立方体，(x, y) 为传感器平面坐标系，d 为位移步长（shift step size），λ<sub>k</sub> 为第 k 通道波长，λ<sub>c</sub> 为参考波长（经分束器后不发生变化）。
+  </p>
+  <p>最后，CASSI 分支捕获的 2D 压缩观测为各通道之和：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Y</mi><mi>c</mi></msub>
+      <mo>=</mo>
+      <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>λ</mi></munderover>
+      <msub><msup><mi>X</mi><mo>″</mo></msup><mi>k</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(3)</div>
+  </div>
+  <p>
+    其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Y</mi><mi>c</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mo>×</mo><mo>(</mo><mi>n</mi><mo>+</mo><mi>λ</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msup></math> 为 2D 压缩图像。考虑实际情况中噪声 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>V</mi><mi>c</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mo>×</mo><mo>(</mo><mi>n</mi><mo>+</mo><mi>λ</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></msup></math> 的影响，2D 压缩观测写为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Y</mi><mi>c</mi></msub>
+      <mo>=</mo>
+      <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>λ</mi></munderover>
+      <msub><msup><mi>X</mi><mo>″</mo></msup><mi>k</mi></msub>
+      <mo>+</mo><msub><mi>V</mi><mi>c</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(4)</div>
+  </div>
+  <p>
+    取向量化形式：令 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>c</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mo>(</mo><mi>n</mi><mo>+</mo><mi>λ</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>×</mo><mi>m</mi><mi>n</mi><mi>λ</mi></mrow></msup></math> 为感知矩阵，y<sub>c</sub>、v<sub>c</sub>、x 分别为 Y<sub>c</sub>、V<sub>c</sub>、X 的向量表示，则式 (4) 可写为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>y</mi><mi>c</mi></msub><mo>=</mo><msub><mi>H</mi><mi>c</mi></msub><mi>x</mi><mo>+</mo><msub><mi>v</mi><mi>c</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(5)</div>
+  </div>
+  <div class="note">
+    <b>直觉（与你熟悉的 CASSI 数学完全同构）：</b>式 (1)–(5) 就是标准 SD-CASSI 的「调制—移位—求和」三步：掩膜 C 逐通道编码 → 棱镜按 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mo>(</mo><msub><mi>λ</mi><mi>k</mi></msub><mo>−</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>)</mo></math> 平移 → 探测器把 λ 个平移后的通道叠加成一张 2D 图。H<sub>c</sub> 就是把「⊙C、移位、求和」整体写成一个大稀疏矩阵。MST、DAUHST 里的 y = Φx 与此处的式 (5) 是同一个对象。
+  </div>
+  <p>
+    根据 Fig. 1 的双相机系统，RGB 相机分支捕获另一部分入射光，三个通道的捕获值可表示为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>Y</mi><mi>r</mi></msub><mo>=</mo><msub><mi>A</mi><mi>r</mi></msub><mi>X</mi><mo>+</mo><msub><mi>V</mi><mi>r</mi></msub><mo>,</mo>
+      <mspace width="2em"/>
+      <msub><mi>Y</mi><mi>g</mi></msub><mo>=</mo><msub><mi>A</mi><mi>g</mi></msub><mi>X</mi><mo>+</mo><msub><mi>V</mi><mi>g</mi></msub><mo>,</mo>
+      <mspace width="2em"/>
+      <msub><mi>Y</mi><mi>b</mi></msub><mo>=</mo><msub><mi>A</mi><mi>b</mi></msub><mi>X</mi><mo>+</mo><msub><mi>V</mi><mi>b</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(6) (7) (8)</div>
+  </div>
+  <p>
+    其中 Y<sub>r</sub>, Y<sub>g</sub>, Y<sub>b</sub> ∈ R<sup>m×n</sup> 为 RGB 相机捕获的三通道图像；A<sub>r</sub>, A<sub>g</sub>, A<sub>b</sub> ∈ R<sup>1×λ</sup> 为 RGB 相机的三通道光谱响应曲线；V<sub>r</sub>, V<sub>g</sub>, V<sub>b</sub> ∈ R<sup>m×n</sup> 为 RGB 三通道的测量噪声。取向量化表示后，式 (6)–(8) 可改写为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>y</mi><mi>r</mi></msub><mo>=</mo><msub><mi>H</mi><mi>r</mi></msub><mi>x</mi><mo>+</mo><msub><mi>v</mi><mi>r</mi></msub><mo>,</mo>
+      <mspace width="2em"/>
+      <msub><mi>y</mi><mi>g</mi></msub><mo>=</mo><msub><mi>H</mi><mi>g</mi></msub><mi>x</mi><mo>+</mo><msub><mi>v</mi><mi>g</mi></msub><mo>,</mo>
+      <mspace width="2em"/>
+      <msub><mi>y</mi><mi>b</mi></msub><mo>=</mo><msub><mi>H</mi><mi>b</mi></msub><mi>x</mi><mo>+</mo><msub><mi>v</mi><mi>b</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(9) (10) (11)</div>
+  </div>
+  <p>
+    其中 H<sub>r</sub>, H<sub>g</sub>, H<sub>b</sub> ∈ R<sup>mn×mnλ</sup> 分别为 RGB 相机的感知矩阵（每行就是对应通道的光谱响应曲线在空间上的展开）。将双相机系统的两条分支合并，整个系统的前向模型为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>Y</mi><mo>=</mo><mi>H</mi><mi>X</mi><mo>+</mo><mi>V</mi><mo>,</mo>
+      <mspace width="2em"/>
+      <mi>Y</mi><mo>=</mo>
+      <mtable><mtr><mtd><msub><mi>y</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>y</mi><mi>r</mi></msub></mtd></mtr><mtr><mtd><msub><mi>y</mi><mi>g</mi></msub></mtd></mtr><mtr><mtd><msub><mi>y</mi><mi>b</mi></msub></mtd></mtr></mtable>
+      <mo>,</mo><mspace width="1em"/>
+      <mi>H</mi><mo>=</mo>
+      <mtable><mtr><mtd><msub><mi>H</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>H</mi><mi>r</mi></msub></mtd></mtr><mtr><mtd><msub><mi>H</mi><mi>g</mi></msub></mtd></mtr><mtr><mtd><msub><mi>H</mi><mi>b</mi></msub></mtd></mtr></mtable>
+      <mo>,</mo><mspace width="1em"/>
+      <mi>V</mi><mo>=</mo>
+      <mtable><mtr><mtd><msub><mi>V</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>V</mi><mi>r</mi></msub></mtd></mtr><mtr><mtd><msub><mi>V</mi><mi>g</mi></msub></mtd></mtr><mtr><mtd><msub><mi>V</mi><mi>b</mi></msub></mtd></mtr></mtable>
+      <mo>.</mo>
+    </math>
+    <div class="formula-label">(12)</div>
+  </div>
+  <div class="note">
+    <b>直觉：</b>式 (12) 就是把「CASSI 测量 + RGB 三通道测量」纵向堆叠成一个更大的线性系统。注意 RGB 分支的测量方程 H<sub>r</sub>, H<sub>g</sub>, H<sub>b</sub> 是<b>已知的</b>（相机光谱响应曲线可标定），所以与 CASSI 分支一样都是线性测量。双相机系统的信息量远大于单 CASSI：RGB 三张图各自是对光谱立方体的一次「光谱加权积分」，相当于额外给了 3mn 个无混叠的测量。
+  </div>
+</section>
+
+<section id="s5">
+  <h2>3. 方法总览（Method）</h2>
+  <p>
+    作者研究 RGB 图像与光谱反射图的局部结构特征，找到一种快速重建光谱数据的<b>非迭代</b>方法，命名为 <b>ISS</b>（第 3.1 节）；受 DIP 启发，创新性地优化其输入，命名为 <b>SIP</b>（Similarity Image Prior，第 3.2 节）；整个算法称为 <b>PG-SIP</b>（Preprocessing Guide - Similarity Image Prior）：PG 表示用 ISS 快速生成初始光谱数据并做 RGB 引导滤波，SIP 表示用 ISS 优化输入后的改进 DIP。
+  </p>
+  <p>
+    在已有的 DIP 类方法中，PnP-DIP 使用高斯随机噪声作为输入，忽略了输入的优化。本文提出 ISS 以获得更好的光谱数据，并用这一非迭代方法得到的光谱数据替代原来的高斯噪声，替换并优化网络输入。这既能提高迭代起点值，又能减少网络迭代次数，从而缩短重建时间。
+  </p>
+  <p>一般地，令 P(x) 表示所用的先验，重建目标可形式化为</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>∧</mo></mover>
+      <mo>=</mo>
+      <munder><mi>argmin</mi><mi>x</mi></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>H</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo><mi>η</mi><mi>P</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(13)</div>
+  </div>
+  <p>其中 η 为平衡参数，用于调节优化问题中稀疏性（先验项）所占的比例。</p>
+  <div class="note">
+    <b>直觉：</b>式 (13) 是所有 MAP 重建的统一骨架：数据保真项 + 先验正则项。TV、稀疏、低秩是把 P(x) <b>显式写出来</b>；MST / DAUHST 是用<b>训练好的网络</b>隐式或显式地充当 P(x) 的近端算子；而 DIP 路线的回答是——<b>P(x) 根本不必写出来，网络结构 T<sub>θ</sub> 本身就是先验</b>。本文式 (20) 会把式 (13) 改写成「带约束 x = T<sub>θ</sub>(x̃) 的无正则项」形式，这正是 DIP 与训练式先验的分水岭。
+  </div>
+</section>
+
+<section id="s6">
+  <h2>3.1 ISS（Images Structure Similarity，图像结构相似性）</h2>
+  <p>
+    作者研究了一种基于结构相似性的快速光谱重建方法，命名为 ISS。核心发现：RGB 三通道图像的局部结构与不同波长光谱图像的局部结构相似。如 Fig. 2 所示，可以利用这一特征快速重建初始光谱数据。作者创新性地用 ISS 方法得到的初始光谱数据替换高斯噪声输入，从而优化输入——提高迭代初始值、提升光谱重建质量、减少迭代时间。
+  </p>
+  <figure>
+    <img src="images/fig-2.png" style="max-width:100%">
+    <figcaption>原文 Fig. 2（论文原图，图内英文标注保持不动）：450–650 nm 范围内同一位置的图像块与光谱曲线——第一行三图分别是 450–500 nm、510–570 nm、580–650 nm 处同一位置的图像块，加粗曲线为 RGB 三通道对应的图像块，可见局部结构高度相似、强度近似呈倍数关系。</figcaption>
+  </figure>
+  <p>
+    由 Fig. 2 可见，RGB 图像与光谱图像之间的强度关系<b>近似为倍数关系</b>，因此可以把 RGB 图作为光谱重建过程的「基」。ISS 方法的实现主要从两方面进行：<b>光谱基的获取</b>与<b>基系数的求解</b>。
+  </p>
+  <h3 id="sub-omega">第一步：光谱基 O 的获取</h3>
+  <p>
+    根据 RGB 三通道图与光谱图的结构相似性，将一个 RGB 通道图像乘以一个系数即可得到近似光谱数据。RGB 相机捕获的 RGB 图像数据构成基矩阵 O，作为光谱图像重建的基：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>X</mi><mo>~</mo></mover><mi>k</mi></msub>
+      <mo>=</mo><msub><mi>O</mi><mi>k</mi></msub><msub><mi>γ</mi><mi>k</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(14)</div>
+  </div>
+  <p>
+    其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>X</mi><mo>~</mo></mover><mi>k</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mi>λ</mi></mrow></msup></math> 表示第 k 个光谱数据立方体（近似值），<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>O</mi><mi>k</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mi>λ</mi><mo>×</mo><mi>λ</mi></mrow></msup></math> 为对应光谱数据立方体的基，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>γ</mi><mi>k</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mi>λ</mi></msup></math> 为对应的系数。因此初始光谱数据可由 O 与 γ 近似。
+  </p>
+  <div class="note">
+    <b>式 (14) 到底在说什么：</b>把 O<sub>k</sub> 的 λ 列看成 λ 个「光谱模板」，γ<sub>k</sub> 的 λ 个数就是每个模板的用量，两者相乘＝加权求和：挑几个模板、按比例混一混，就拼出第 k 个数据立方体。<br>
+    <b>维度怎么对上：</b>(mλ×λ)·(λ×1)=(mλ×1)。中间那个 λ 在相乘时正好被消掉，这就是「用 λ 个模板表示 mλ 个数值」——未知量从 mλ 个降到 λ 个。<br>
+    <b>为什么值得这么写：</b>O 由 RGB 三通道图按结构相似性直接给出（已知），所以式 (15) 代入后只剩 γ 要解，式 (16) 才能用最小二乘一步算出来。<br>
+    <b>与 CASSI 的对照：</b>和小波域的 f=Wθ 是同一套路——换一组基，让待求的东西变少。
+  </div>
+  <h3 id="sub-gamma">第二步：基系数 γ 的求解</h3>
+  <p>将式 (14) 代入 CASSI 分支观测公式，CASSI 分支捕获的 2D 压缩观测图可表示为</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>y</mi><mi>c</mi></msub><mo>=</mo><mi>H</mi><mi>X</mi><mo>=</mo><mi>H</mi><mi>O</mi><mi>γ</mi><mo>,</mo>
+    </math>
+    <div class="formula-label">(15)</div>
+  </div>
+  <p>其中 H 为观测矩阵，即 2.3 节的感知矩阵 H<sub>c</sub>，基系数 γ 可由<b>最小二乘法</b>求得</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>γ</mi><mo>=</mo>
+      <msup><mrow><mo>[</mo><msup><mrow><mo>(</mo><mi>H</mi><mi>O</mi><mo>)</mo></mrow><mi>T</mi></msup><mo>(</mo><mi>H</mi><mi>O</mi><mo>)</mo><mo>]</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <msup><mrow><mo>(</mo><mi>H</mi><mi>O</mi><mo>)</mo></mrow><mi>T</mi></msup>
+      <msub><mi>y</mi><mi>c</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(16)</div>
+  </div>
+  <p>
+    最后将 O 与 γ 代回式 (14)，即可得到初始化的光谱数据立方体 <math xmlns="http://www.w3.org/1998/Math/MathML"><mover><mi>X</mi><mo>~</mo></mover><mo>=</mo><mi>O</mi><mi>γ</mi></math>。得到初始光谱数据立方体后，将其赋给网络输入以替代高斯噪声，使网络被约束在更好的解空间中，改善迭代起点。
+  </p>
+  <div class="note">
+    <b>直觉（式 14–16 一句话版）：</b>「RGB 图 ≈ 光谱图的形状，只差每个波段一个亮度系数」。于是重建问题从「求 mnλ 个未知像素」骤降为「求 λ 个系数」——因为基 O（RGB 图）已知，测量 y<sub>c</sub> = HOγ 对 γ 是超定线性方程，直接最小二乘闭式求解，无需任何迭代。这就是 Table 1 里 ISS 只花约 7.6 秒的原因。注意它用到了 CASSI 测量 y<sub>c</sub> 本身来标定系数，而非凭空猜亮度，所以初始立方体同时兼容 RGB 结构与 CASSI 测量。
+  </div>
+  <div class="card">
+    <h3>Table 1：ISS 的重建时间（秒）</h3>
+    <figure>
+      <img src="images/tab-1.png" style="max-width:100%">
+      <figcaption>原文 Table 1（论文原表，图内英文标注保持不动）：ISS 的重建时间；下方为中文表头的可检索版。</figcaption>
+    </figure>
+    <table>
+      <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 1 裁图。</caption>
+      <tr><th>方法</th><th>指标</th><th>glass</th><th>beads</th><th>oil</th><th>flowers</th><th>thread</th><th>pomp</th><th>stuff</th><th>jelly</th><th>平均</th></tr>
+      <tr><td>ISS</td><td>Time (s)</td><td>7.63</td><td>7.75</td><td>7.79</td><td>7.47</td><td>7.63</td><td>7.66</td><td>7.58</td><td>7.46</td><td><b>7.62</b></td></tr>
+    </table>
+    <p>如 Table 1 所示，ISS 避免了迭代耗时的缺点，几秒钟即可重建初始光谱数据，对整体方法重建时间的影响很小。</p>
+  </div>
+</section>
+
+<section id="s7">
+  <h2>3.2 SIP（Similarity Image Prior，相似图像先验）—— 本文的 DIP 核心</h2>
+  <p>
+    受 DIP 启发，可以对输入进行优化——这是<b>首次有人优化 DIP 的输入</b>，作者称之为 SIP。用第 3.1 节的 ISS 方法快速重建初始光谱数据，再用它优化输入：以 ISS 生成的初始光谱数据作为网络输入，替代高斯噪声数据。
+  </p>
+  <p>
+    Deep Image Prior 以随机向量 e 作为网络输入、x 作为网络输出；在 PnP-DIP 方法中，高斯噪声被用作网络的固定输入。而本文提出的 SIP 通过 ISS 优化输入，更好地约束了网络的解空间——网络输入由高斯噪声替换为初始化光谱数据立方体。具体来说，<b>放弃正则项 P(x)</b>，以 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo></math> 作为网络输出，其中 x̃ 为初始光谱数据立方体，θ 为网络需要学习的参数。因此 SIP 求解下式：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <munder><mi>min</mi><mi>θ</mi></munder>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>H</mi><mi>r</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>g</mi></msub><mo>−</mo><msub><mi>H</mi><mi>g</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>b</mi></msub><mo>−</mo><msub><mi>H</mi><mi>b</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(17)</div>
+  </div>
+  <p>
+    根据网络迭代的特性，将 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo></math> 作为重建目标 <math xmlns="http://www.w3.org/1998/Math/MathML"><mover><mi>x</mi><mo>∧</mo></mover><mo>=</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo></math>。在 SIP 中，<b>θ 的训练过程就是 x̂ 的重建过程</b>。由于学习（即重建）过程中没有使用任何 ground truth，该过程是无监督的；得益于网络施加的隐式正则化与早停，可避免过拟合。
+  </p>
+  <div class="note">
+    <b>DIP 思想精读（新概念，重点）：</b>经典 DIP（Ulyanov 等，文献 [24]）发现一个反直觉的事实：一个<b>随机初始化、从未见过任何数据</b>的 CNN，本身就对「自然图像」有强烈偏好。原因是卷积的局部连接 + 下采样结构天然擅长表达平滑、有结构的信号，而要表达噪声则需要「更费劲」的参数配置。于是重建可以这样做：固定一个输入 x̃（经典做法是冻结的随机噪声），把网络输出 T<sub>θ</sub>(x̃) 当作候选图像，<b>只对 θ 做梯度下降</b>，使 H·T<sub>θ</sub>(x̃) 逼近测量 y。优化早期网络优先拟合图像的结构成分（先验起主导），继续迭代才会开始拟合噪声——所以在恰当时刻<b>早停</b>，就得到一幅「结构像自然图像、又兼容测量」的重建结果。整个过程中没有训练集、没有 ground truth、没有预训练权重，θ 的每次梯度下降<b>就是</b>重建本身。
+  </div>
+  <div class="card">
+    <h3>DIP 免训练先验 vs 训练式先验（如 DAUHST 的 D 模块）—— 本质区别对照</h3>
+    <table>
+      <tr><th>维度</th><th>DIP / SIP（本文）</th><th>训练式先验（MST / DAUHST 的展开去噪器 D）</th></tr>
+      <tr><td>先验来自哪里</td><td><b>网络结构本身</b>（卷积归纳偏置），随机初始化即可</td><td><b>海量配对数据</b>上端到端训练出的权重</td></tr>
+      <tr><td>何时做优化</td><td>每次重建时现场对 θ 做优化，θ 即中间产物</td><td>离线训练一次，重建时权重冻结、只做前向</td></tr>
+      <tr><td>是否需要 ground truth</td><td>完全不需要（无监督）</td><td>需要大量 (测量, 真值) 配对数据</td></tr>
+      <tr><td>正则化机制</td><td>隐式：网络结构 + 早停（early stopping）</td><td>隐式在学到的映射里，靠网络容量与训练数据约束</td></tr>
+      <tr><td>泛化性</td><td>天然对任何场景/掩膜适用（每次都重优化）</td><td>受训练分布制约，跨掩膜/跨场景可能退化</td></tr>
+      <tr><td>重建耗时</td><td>慢（40 轮 ADMM × 平均约 775 次内层迭代，本文约 40 min）</td><td>快（一次前向，秒级以内）</td></tr>
+      <tr><td>公式中的角色</td><td>约束 x = T<sub>θ</sub>(x̃)，θ 出现在优化变量里（式 20）</td><td>作为 HQS/ADMM 展开中的去噪模块 D(v)</td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <b>直觉（与 DAUHST 对比一句话版）：</b>DAUHST 的 D 模块是「出厂前训练好的去噪器」，先验凝固在权重里，重建时只查表式地调用；DIP 是「每来一幅新图就现学一个生成器」，先验只存在于网络骨架中，重建 = 学习。前者用数据和训练换速度，后者用迭代换免数据、免训练。本文 SIP 在 DIP 之上回答的问题是：既然 DIP 的输入 x̃ 是任意的，<b>为什么不用一个「已经很像答案」的输入</b>（ISS 输出）去替代毫无信息的高斯噪声，让网络从一开始就站在更好的解空间里？
+  </div>
+  <p>
+    在快照式光谱重建中，重建时间与重建质量需同时考虑。PnP-DIP 的输入未加优化；本文 ISS 方法可快速重建初始光谱数据并优化输入。借助 ISS，SIP 方法抬高了迭代初始值（第 6.1 节详细验证），因此在提高重建精度的同时进一步减少迭代次数，更符合「快照」的理念。
+  </p>
+</section>
+
+<section id="s8">
+  <h2>3.3 RGB 图像引导滤波</h2>
+  <p>
+    显式图像滤波器（引导滤波，文献 [25]）不受梯度反转伪影影响，并具有良好的保边平滑性。利用第 3.1 节发现的结构相似性，借助 RGB 引导图像，可使滤波后图像的细节结构更加精确。定义显式图像滤波器的输出 M 可表示为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>M</mi><mi>k</mi></msub>
+      <mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>I</mi><mi>k</mi></msub><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo>,</mo>
+      <mspace width="1em"/><mo>∀</mo><mi>k</mi><mo>∈</mo><msub><mi>w</mi><mi>i</mi></msub><mo>,</mo>
+    </math>
+    <div class="formula-label">(18)</div>
+  </div>
+  <p>
+    其中 M 是引导图 I 在以像素 i 为中心的窗口 w<sub>i</sub> 内的线性变换，a<sub>i</sub> 与 b<sub>i</sub> 为系数，可由下式求得
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>E</mi><mo>(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo><msub><mi>b</mi><mi>i</mi></msub><mo>)</mo>
+      <mo>=</mo>
+      <munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><msub><mi>w</mi><mi>i</mi></msub></mrow></munder>
+      <mrow><mo>(</mo>
+        <msup><mrow><mo>(</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>I</mi><mi>k</mi></msub><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mi>k</mi></msub><mo>)</mo></mrow><mn>2</mn></msup>
+        <mo>+</mo><msub><mi>β</mi><mi>g</mi></msub><msubsup><mi>a</mi><mi>i</mi><mn>2</mn></msubsup>
+      <mo>)</mo></mrow><mo>,</mo>
+    </math>
+    <div class="formula-label">(19)</div>
+  </div>
+  <p>
+    其中 p 为滤波器的输入，β<sub>g</sub> 为 a<sub>i</sub> 的正则化参数。在本文方法中，x̂ 分别通过 RGB 三通道图像 y<sub>r</sub>、y<sub>g</sub>、y<sub>b</sub> 进行滤波。为充分利用 RGB 图像与光谱图像的相似结构特性，对每个光谱通道，作者取 RGB 相机响应曲线中<b>幅值最大的那条响应</b>，用该通道对应的图像对迭代结果作引导滤波，以获得最佳重建。实验中 RGB 响应曲线如 Fig. 3 所示。
+  </p>
+  <figure>
+    <img src="images/fig-3.png" style="max-width:100%">
+    <figcaption>原文 Fig. 3（论文原图，图内英文标注保持不动）：RGB 相机通道响应曲线，蓝实线 = B 通道、绿实线 = G 通道、红实线 = R 通道；图中 X=5、X=6、X=12、X=13 标出三条响应曲线在各波段的幅值比较。</figcaption>
+  </figure>
+  <p>
+    如 Fig. 3 所示，按 Fig. 2 的三段波长（450–500 nm、510–570 nm、580–650 nm）分别选用响应幅值最大的 <b>B、G、R 通道</b>图作引导滤波。
+  </p>
+  <div class="note">
+    <b>直觉：</b>引导滤波的经典用法是「用一张结构清晰的高分辨率图 I，把它的边缘结构「传染」给待滤波图 p」。这里的逻辑是：哪个 RGB 通道在某波段响应最强，哪个通道的图就和该波段光谱图结构最相似，就让它当引导图。代价几乎为零（闭式线性滤波），收益是重建图的空间细节被 RGB 的锐利边缘重新「描」了一遍。
+  </div>
+</section>
+
+<section id="s9">
+  <h2>3.4 算法推导（ADMM 交替求解）</h2>
+  <p>
+    本文方法用隐式先验 SIP 替换显式先验 P(x)。式 (13) 可写为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mo>(</mo><mover><mi>x</mi><mo>∧</mo></mover><mo>,</mo><mover><mi>θ</mi><mo>∧</mo></mover><mo>)</mo>
+      <mo>=</mo>
+      <munder><mi>argmin</mi><mrow><mi>x</mi><mo>,</mo><mi>θ</mi></mrow></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>H</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo><mspace width="1em"/>
+      <mi>s</mi><mo>.</mo><mi>t</mi><mo>.</mo><mspace width="0.5em"/>
+      <mi>x</mi><mo>=</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(20)</div>
+  </div>
+  <div class="note">
+    <b>直觉：</b>式 (20) 是全文最重要的形式转换——把式 (13) 的「+ ηP(x)」整个删掉，换成约束「x 必须能被网络 T<sub>θ</sub>(x̃) 表达出来」。先验不再是一个加法项，而是把解<b>限制在网络的像集上</b>。这正是 DIP 的数学本质：网络结构的像集就扮演了「自然图像流形」的角色。
+  </div>
+  <p>
+    为求解上式，引入辅助变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>u</mi><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>m</mi><mi>n</mi><mi>λ</mi></mrow></msup></math>，此时需要求解
+  </p>
+  <div class="note">
+    <b>为什么不能直接求逆（初学者最容易卡住的一步）：</b>固定 θ 后，<i>x</i> 子问题的解要 (H<sup>T</sup>H + βI)<sup>−1</sup>，而 H<sup>T</sup>H 是 <i>mnλ</i> × <i>mnλ</i>（仿真里 256×256×21 = 1,376,256 维），显式求逆完全不可行。于是依次用三个结构性质降维：① H 每行只有 λ 个非零，H<sup>T</sup>y 只是「按测量行回投」；② H H<sup>T</sup> 近似对角，式 (31) 用 Woodbury 把 <i>mnλ</i> 维求逆换成 <i>m</i>(<i>n</i>+λ−1) 维；③ 式 (32) 只留对角项 D(H H<sup>T</sup>)，把矩阵求逆变成逐元素除法。β 是惩罚参数：越大越信先验，越小越信测量。
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mo>(</mo><mover><mi>x</mi><mo>∧</mo></mover><mo>,</mo><mover><mi>θ</mi><mo>∧</mo></mover><mo>,</mo><mover><mi>u</mi><mo>∧</mo></mover><mo>)</mo>
+      <mo>=</mo>
+      <munder><mi>argmin</mi><mrow><mi>x</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mi>u</mi></mrow></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>H</mi><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo><mi>ε</mi>
+      <msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(21)</div>
+  </div>
+  <p>
+    其中 ε 为平衡参数。受 PnP-DIP 启发，保留 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>H</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math> 项，因此目标是求解
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mo>(</mo><mover><mi>x</mi><mo>∧</mo></mover><mo>,</mo><mover><mi>θ</mi><mo>∧</mo></mover><mo>,</mo><mover><mi>u</mi><mo>∧</mo></mover><mo>)</mo>
+      <mo>=</mo>
+      <munder><mi>argmin</mi><mrow><mi>x</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mi>u</mi></mrow></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>H</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>α</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>H</mi><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>β</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(22)</div>
+  </div>
+  <p>
+    其中 α、β 为平衡参数。作者采用交替方向乘子法（ADMM，文献 [26]）求解目标函数——将式 (22) 分解为以下子方程，目标是求解三个未知量 x、θ、u。
+  </p>
+  <div class="note">
+    <b>直觉（式 21→22）：</b>这是标准的 ADMM 松弛套路：把约束 x = T<sub>θ</sub>(x̃) 软化成二次罚项 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><msubsup><mo>‖</mo><mn>2</mn><mn>2</mn></msubsup></math>（u 是缩放对偶变量），同时把数据保真项拆成两份——一份作用于 x（好解，线性二次型），一份作用于 T<sub>θ</sub>(x̃)（交给网络去拟合）。这样 x 子问题是闭式解，θ 子问题是网络优化，各司其职。与你熟悉的 HQS 展开在精神上完全一致，只是「去噪器」从训练好的网络换成了现场优化的 DIP。
+  </div>
+
+  <h3 id="sub1">子问题 1：固定 x 与 u，求解 θ</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>θ</mi><mo>∧</mo></mover>
+      <mo>=</mo>
+      <munder><mi>argmin</mi><mi>θ</mi></munder>
+      <mfrac><mi>α</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>H</mi><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>β</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(23)</div>
+  </div>
+  <p>
+    受 PnP-DIP 中正则化近似思想的启发，当引入 RGB 相机辅助光谱重建时，使用 CASSI 测量值 y<sub>c</sub> 与 RGB 图像三通道值 y<sub>r</sub>、y<sub>g</sub>、y<sub>b</sub>，将式 (23) 重写为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>θ</mi><mo>∧</mo></mover>
+      <mo>=</mo>
+      <munder><mi>argmin</mi><mi>θ</mi></munder>
+      <mfrac><mi>α</mi><mn>4</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>α</mi><mn>4</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>H</mi><mi>r</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>α</mi><mn>4</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>g</mi></msub><mo>−</mo><msub><mi>H</mi><mi>g</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>α</mi><mn>4</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>b</mi></msub><mo>−</mo><msub><mi>H</mi><mi>b</mi></msub><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>β</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(24)</div>
+  </div>
+  <p>
+    按 PnP-DIP 的做法，在前几次 ADMM 迭代中使用早停，随后在后续 ADMM 迭代中逐渐增加 DIP 迭代次数。<b>每次迭代后将 θ̂ 置零</b>——即每次迭代都重新训练 θ̂，从而避免陷入局部最优。网络使用 U-net，并<b>丢弃跳跃连接层</b>。该损失函数主要由五部分组成（四项数据保真 + 一项一致性约束）。
+  </p>
+  <div class="warnbox">
+    <b>两个值得注意的实现细节：</b>(1) 每轮 ADMM 把 θ 清零重训——DIP 的「先验」在骨架而不在权重，所以重置权重不损失先验，反而避免 θ 收敛到上一轮的局部最优；(2) 丢弃 U-net 的 skip connection——跳跃连接会让输入 x̃ 的成分直通输出，削弱网络结构对输出的约束（DIP 先验被「短路」），去掉它网络输出更依赖卷积结构本身的归纳偏置。
+  </div>
+
+  <p>子问题 1 里 θ 的具体迭代更新方式（Adam 与 SGD 的计算式、为什么选 Adam），见下一节「3.4（续）优化器的计算方法」。</p>
+
+  <h3 id="sub2">子问题 2：固定 θ 与 u，求解 x</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <munder><mi>min</mi><mi>x</mi></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>H</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>β</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(25)</div>
+  </div>
+  <p>引入 RGB 相机后，将式 (25) 分解为四个部分：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <munder><mi>min</mi><msub><mi>x</mi><mi>c</mi></msub></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><msub><mi>x</mi><mi>c</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>β</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>c</mi></msub><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(26)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <munder><mi>min</mi><msub><mi>x</mi><mi>r</mi></msub></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>H</mi><mi>r</mi></msub><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>β</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>r</mi></msub><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(27)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <munder><mi>min</mi><msub><mi>x</mi><mi>g</mi></msub></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>g</mi></msub><mo>−</mo><msub><mi>H</mi><mi>g</mi></msub><msub><mi>x</mi><mi>g</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>β</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>g</mi></msub><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(28)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <munder><mi>min</mi><msub><mi>x</mi><mi>b</mi></msub></munder>
+      <mfrac><mn>1</mn><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>b</mi></msub><mo>−</mo><msub><mi>H</mi><mi>b</mi></msub><msub><mi>x</mi><mi>b</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mfrac><mi>β</mi><mn>2</mn></mfrac>
+      <msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>b</mi></msub><mo>−</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>−</mo><mi>u</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(29)</div>
+  </div>
+  <p>以 x<sub>c</sub> 为例，式 (26) 的正规方程给出闭式解</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>x</mi><mo>∧</mo></mover><mi>c</mi></msub>
+      <mo>=</mo>
+      <msup><mrow><mo>(</mo><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>H</mi><mi>c</mi></msub><mo>+</mo><mi>β</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <mrow><mo>[</mo>
+        <msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>c</mi></msub>
+        <mo>+</mo><mi>β</mi><mo>(</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>+</mo><mi>u</mi><mo>)</mo>
+      <mo>]</mo></mrow>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(30)</div>
+  </div>
+  <p>
+    其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>c</mi></msub><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup></math> 为对角矩阵。由矩阵求逆引理，使用 Woodbury 矩阵恒等式（文献 [27]）：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mrow><mo>(</mo><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>H</mi><mi>c</mi></msub><mo>+</mo><mi>β</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <mo>=</mo>
+      <msup><mi>β</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <mo>−</mo>
+      <msup><mi>β</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup>
+      <msup><mrow><mo>(</mo><mi>I</mi><mo>+</mo><mi>β</mi><msub><mi>H</mi><mi>c</mi></msub><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <msub><mi>H</mi><mi>c</mi></msub>
+      <msup><mi>β</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(31)</div>
+  </div>
+  <p>根据上式，x̂<sub>c</sub> 可解为</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>x</mi><mo>∧</mo></mover><mi>c</mi></msub>
+      <mo>=</mo>
+      <msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo>
+      <mo>+</mo><mi>u</mi>
+      <mo>+</mo>
+      <msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup>
+      <mo>(</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>H</mi><mi>c</mi></msub><mo>(</mo><msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>+</mo><mi>e</mi><mo>)</mo><mo>)</mo>
+      <mo>/</mo>
+      <mrow><mo>(</mo>
+        <mi>D</mi><mo>(</mo><msub><mi>H</mi><mi>c</mi></msub><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><mo>)</mo>
+        <mo>+</mo><mi>β</mi>
+      <mo>)</mo></mrow>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(32)</div>
+  </div>
+  <p>
+    其中 / 表示逐元素除法，D(·) 表示取矩阵的对角元素，式中的 e 即辅助变量 u。通过 RGB 分支获得光谱图像的互补信息后，将两条分支合并：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>∧</mo></mover>
+      <mo>=</mo>
+      <mn>0.97</mn><msub><mover><mi>x</mi><mo>∧</mo></mover><mi>c</mi></msub>
+      <mo>+</mo><mn>0.01</mn><msub><mover><mi>x</mi><mo>∧</mo></mover><mi>r</mi></msub>
+      <mo>+</mo><mn>0.01</mn><msub><mover><mi>x</mi><mo>∧</mo></mover><mi>g</mi></msub>
+      <mo>+</mo><mn>0.01</mn><msub><mover><mi>x</mi><mo>∧</mo></mover><mi>b</mi></msub>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(33)</div>
+  </div>
+  <div class="note">
+    <b>直觉（式 30–33）：</b>x 子问题就是你熟悉的 HQS/ADMM 里的「数据子问题」闭式解——CASSI 的 H<sub>c</sub>H<sub>c</sub><sup>T</sup> 是对角阵（掩膜平方的移位叠加），用 Woodbury 恒等式把「大矩阵求逆」变成「逐元素除法」，一步完成。式 (33) 的加权融合则反映信任度：CASSI 分支保留光谱信息的主体（0.97），RGB 三个分支各贡献 0.01 的空间互补信息。
+  </div>
+
+  <h3 id="sub3">子问题 3：固定 θ 与 x，更新对偶变量 u</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msup><mi>u</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup>
+      <mo>=</mo>
+      <msup><mi>u</mi><mi>k</mi></msup>
+      <mo>−</mo>
+      <mo>(</mo><msup><mi>x</mi><mi>k</mi></msup><mo>−</mo><msub><mi>T</mi><msup><mi>θ</mi><mi>k</mi></msup></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(34)</div>
+  </div>
+  <p>其中 k 表示迭代次数。</p>
+
+  <h3 id="sub-gf">收尾：RGB 引导滤波</h3>
+  <p>
+    网络迭代完成后，为充分利用 RGB 图像信息、并根据 RGB 图像与光谱图像结构相似的特性，对迭代结果 x̂ 应用显式图像滤波器：分别用 RGB 三通道图像 y<sub>r</sub>、y<sub>g</sub>、y<sub>b</sub> 对 x̂ 滤波，可表示为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>x</mi><mo>∧</mo></mover>
+      <mo>=</mo>
+      <msub><mi>G</mi><mrow><mi>R</mi><mi>G</mi><mi>B</mi></mrow></msub>
+      <mo>(</mo><mover><mi>x</mi><mo>∧</mo></mover><mo>,</mo><msub><mi>y</mi><mi>r</mi></msub><mo>,</mo><msub><mi>y</mi><mi>g</mi></msub><mo>,</mo><msub><mi>y</mi><mi>b</mi></msub><mo>)</mo><mo>,</mo>
+    </math>
+    <div class="formula-label">(35)</div>
+  </div>
+  <p>其中 G(·) 表示以 RGB 图像为引导图的引导滤波。</p>
+
+  <div class="note">
+    <b>式 (35) 具体怎么算？</b>它对 21 个波段<b>各执行一次</b>，波段之间互不影响。窗口取 10×10，正则参数 β<sub>g</sub> = 5×10<sup>−8</sup>。
+  </div>
+
+  <p><b>输入的分工</b></p>
+  <table>
+    <tr><th>输入</th><th>角色</th></tr>
+    <tr><td>x̂</td><td>被滤波的对象 p（按波段取），同时接收输出（就地更新）</td></tr>
+    <tr><td>y<sub>r</sub>, y<sub>g</sub>, y<sub>b</sub></td><td>引导图 I —— <b>每个波段只用其中一条</b>，不是三条一起用</td></tr>
+    <tr><td>窗口 10×10</td><td>局部统计量的范围（以当前像素为中心，逐像素滑动，不是图像分块）</td></tr>
+    <tr><td>β<sub>g</sub> = 5×10<sup>−8</sup></td><td>抑制 a<sub>i</sub> 的正则项。越小越跟随引导图的结构，越大越退化成普通均值平滑</td></tr>
+  </table>
+
+  <p><b>单波段六步计算</b>（对 k = 1 … 21 各做一遍）：</p>
+  <pre>记 B(·) 为 10×10 盒式均值滤波（用积分图实现，每像素 O(1)）
+
+1) 选引导图 I
+     450–500 nm → I = y_b
+     510–570 nm → I = y_g
+     580–650 nm → I = y_r
+
+2) 取被滤波图 p = x̂[:, :, k]        # 第 k 个波段的 256×256 二维图
+
+3) 求四张局部统计量图（尺寸都是 256×256）
+     Ī   = B(I)                     # I 的局部均值
+     p̄   = B(p)                     # p 的局部均值
+     var = B(I²) − Ī²               # I 的局部方差
+     cov = B(I·p) − Ī·p̄             # I 与 p 的局部协方差
+
+4) 逐像素求 a 图与 b 图
+     a = cov / (var + β_g)
+     b = p̄ − a·Ī
+
+5) 对 a、b 再做一次盒式平均
+     ā = B(a)
+     b̄ = B(b)
+
+6) 得到该波段的新值
+     x̂[:, :, k] = ā ⊙ I + b̄         # ⊙ 表示逐元素相乘</pre>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>x</mi><mo>∧</mo></mover><mi>k</mi></msub>
+      <mo>=</mo>
+      <mover><mi>a</mi><mo>¯</mo></mover>
+      <mo>⊙</mo><mi>I</mi><mo>+</mo>
+      <mover><mi>b</mi><mo>¯</mo></mover>
+    </math>
+  </div>
+
+  <div class="note">
+    <b>第 5 步为什么可以「先平均 a、b，再乘一次 I」？</b><br>
+    严格按定义，像素 j 应取所有包含它的窗口给出的值的平均：
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn><mrow><mo>|</mo><mo>{</mo><mi>i</mi><mo>:</mo><mi>j</mi><mo>∈</mo><msub><mi>w</mi><mi>i</mi></msub><mo>}</mo><mo>|</mo></mrow></mfrac><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><mi>j</mi><mo>∈</mo><msub><mi>w</mi><mi>i</mi></msub></mrow></munder><mo>(</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>I</mi><mi>j</mi></msub><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo>)</mo></math>。
+    因为 I<sub>j</sub> 对所有窗口都是同一个值，可以提到求和号外面，于是等于 <b>ā<sub>j</sub>·I<sub>j</sub> + b̄<sub>j</sub></b>。
+    所以不必真的先算出约 100 个 q<sub>k</sub> 再平均 —— 只需对 a、b 各做一次盒式平均，再乘一次 I<sub>j</sub>。这是标准引导滤波的实现形式，与定义完全等价。
+  </div>
+
+  <div class="note">
+    <b>三个容易搞混的点：</b><br>
+    ① <b>逐波段独立</b>：I 是单通道、p 是单个波段、a 与 b 也都是单通道，所以光谱维之间没有耦合 —— 这一步<b>只改空间结构，不动光谱关系</b>，这正是它敢放在最后一步的原因。<br>
+    ② <b>「窗口」不是图像分块</b>：窗口逐像素滑动、高度重叠，256×256 的图会产生 256×256 个窗口，一个像素被约 100 个窗口覆盖，这就是「重叠窗口平均」的来源。<br>
+    ③ <b>计算量可以忽略</b>：每个波段约 6 次全图盒式滤波（Ī、p̄、B(I²)、B(Ip)、ā、b̄），21 个波段共约 126 次；用积分图后是毫秒级，相对前面 3.1 万次网络迭代可忽略。
+  </div>
+
+  <h3 id="dep-graph">参数依赖关系图（全流程）</h3>
+  <p>
+    把式 (14)–(35) 串起来看：左侧 <b>ISS 预处理只做一次</b>，右上虚线框内是 <b>每轮重复</b>的 ADMM 交替优化，最下方是 <b>循环之外只做一次</b>的 RGB 引导滤波。
+  </p>
+
+  <figure>
+    <svg class="dep" viewBox="0 0 720 590" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PG-SIP 全流程参数依赖关系图">
+      <defs>
+        <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#8a94a6"/>
+        </marker>
+        <marker id="ah2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#0e7c66"/>
+        </marker>
+      </defs>
+
+      <!-- 输入层 -->
+      <rect class="bb" x="8" y="16" width="170" height="46" rx="9"/>
+      <text class="t2" x="93" y="36" text-anchor="middle">y_c 测量（CASSI）</text>
+      <text class="t3" x="93" y="52" text-anchor="middle">＋ 感知矩阵 H_c</text>
+
+      <rect class="bb" x="186" y="16" width="170" height="46" rx="9"/>
+      <text class="t2" x="271" y="36" text-anchor="middle">RGB 响应曲线</text>
+      <text class="t3" x="271" y="52" text-anchor="middle">A_r, A_g, A_b → 基矩阵 Ω</text>
+
+      <rect class="bb" x="364" y="16" width="170" height="46" rx="9"/>
+      <text class="t2" x="449" y="36" text-anchor="middle">y_r, y_g, y_b（RGB）</text>
+      <text class="t3" x="449" y="52" text-anchor="middle">＋ 感知矩阵 H_r, H_g, H_b</text>
+
+      <rect class="bb" x="542" y="16" width="170" height="46" rx="9"/>
+      <text class="t2" x="627" y="36" text-anchor="middle">U-Net（去掉跳跃连接）</text>
+      <text class="t3" x="627" y="52" text-anchor="middle">参数 θ → 映射 T_θ(·)</text>
+
+      <!-- 输入连线 -->
+      <path class="ar" d="M93,62 V100" marker-end="url(#ah)"/>
+      <path class="ar" d="M271,62 V84 H170 V100" marker-end="url(#ah)"/>
+      <path class="ar" d="M449,62 V100" marker-end="url(#ah)"/>
+      <path class="ar" d="M627,62 V100" marker-end="url(#ah)"/>
+
+      <!-- ISS 预处理 -->
+      <rect class="bb" x="8" y="100" width="196" height="70" rx="9"/>
+      <text class="t1" x="106" y="124" text-anchor="middle">ISS 预处理（一次性）</text>
+      <text class="t3" x="106" y="142" text-anchor="middle">γ ← 式 (16) 最小二乘解</text>
+      <text class="t3" x="106" y="159" text-anchor="middle">x̃ = Ω γ　（式 14）</text>
+
+      <path class="ar" d="M106,170 V190 H218" marker-end="url(#ah)"/>
+
+      <!-- ADMM 循环 -->
+      <rect class="ln" x="222" y="100" width="490" height="330" rx="12"/>
+      <text class="t1" x="238" y="122">ADMM 交替优化（外层 40 轮，k = 1 … 40）</text>
+
+      <rect class="bx" x="238" y="150" width="142" height="52" rx="9"/>
+      <text class="t2" x="309" y="172" text-anchor="middle">① θ 置零</text>
+      <text class="t3" x="309" y="190" text-anchor="middle">Adam 优化式 (24)</text>
+
+      <rect class="bx" x="396" y="150" width="142" height="52" rx="9"/>
+      <text class="t2" x="467" y="172" text-anchor="middle">② 网络前向</text>
+      <text class="t3" x="467" y="190" text-anchor="middle">T_θ(x̃)</text>
+
+      <rect class="bg2" x="554" y="150" width="142" height="52" rx="9"/>
+      <text class="t2" x="625" y="170" text-anchor="middle">③ 闭式解</text>
+      <text class="t3" x="625" y="186" text-anchor="middle">x_c, x_r, x_g, x_b</text>
+      <text class="t3" x="625" y="199" text-anchor="middle">式 (30)(32)</text>
+
+      <rect class="bx" x="396" y="238" width="142" height="52" rx="9"/>
+      <text class="t2" x="467" y="260" text-anchor="middle">④ 四路加权融合</text>
+      <text class="t3" x="467" y="277" text-anchor="middle">式 (33)：0.97 / 0.01×3</text>
+
+      <rect class="bx" x="238" y="238" width="142" height="52" rx="9"/>
+      <text class="t2" x="309" y="258" text-anchor="middle">⑤ 对偶更新 式 (34)</text>
+      <text class="t3" x="309" y="275" text-anchor="middle">u ← u − (x − T_θ)</text>
+
+      <!-- 循环内箭头 -->
+      <path class="ar" d="M380,176 H392" marker-end="url(#ah)"/>
+      <path class="ar" d="M538,176 H550" marker-end="url(#ah)"/>
+      <path class="ar" d="M625,202 V218 H467 V234" marker-end="url(#ah)"/>
+      <path class="ar" d="M396,264 H382" marker-end="url(#ah)"/>
+      <path class="ar2" d="M309,238 V206" marker-end="url(#ah2)"/>
+      <text class="t3" x="320" y="226">x 回灌下一轮</text>
+
+      <!-- 循环说明 -->
+      <text class="t3" x="238" y="316">· 每轮 θ 先置零再训练 —— 避免停留在上一轮的局部最优</text>
+      <text class="t3" x="238" y="334">· N_k 随 k 递增（平均 775 次梯度更新），控制每轮 θ 的训练量</text>
+      <text class="t3" x="238" y="352">· x 为当前解，u 为对偶变量（偏差账本）；α 控制四项数据保真项，β 控制一致性罚项</text>
+      <text class="t3" x="238" y="370">· 输入 y_c, H_c 与 y_rgb, H_rgb 供 ① 的式 (24) 损失与 ③ 的闭式解使用；x̃ 由 ISS 提供</text>
+
+      <path class="ar" d="M238,394 H272" marker-end="url(#ah)"/>
+      <text class="t3" x="280" y="398">数据依赖（一次）</text>
+      <path class="ar2" d="M400,394 H434" marker-end="url(#ah2)"/>
+      <text class="t3" x="442" y="398">迭代回灌（每轮重复）</text>
+      <text class="t3" x="238" y="416">超参数：α、β（实验设定）、β_g = 5×10⁻⁸、窗口 10×10、N_k ≈ 775、外层 40 轮</text>
+
+      <!-- 后处理 -->
+      <path class="ar" d="M360,430 V456" marker-end="url(#ah)"/>
+      <rect class="bb" x="8" y="460" width="704" height="62" rx="10"/>
+      <text class="t1" x="360" y="482" text-anchor="middle">RGB 引导滤波（循环外，一次性）　式 (35)</text>
+      <text class="t3" x="360" y="500" text-anchor="middle">G_RGB(x̂, y_r, y_g, y_b)：逐波段在 10×10 窗口内、β_g = 5×10⁻⁸ 下做引导滤波</text>
+      <text class="t3" x="360" y="516" text-anchor="middle">引导图按波段轮换：450–500 nm → y_b　　510–570 nm → y_g　　580–650 nm → y_r</text>
+
+      <!-- 输出 -->
+      <path class="ar" d="M360,522 V538" marker-end="url(#ah)"/>
+      <rect class="bx" x="8" y="540" width="704" height="38" rx="10"/>
+      <text class="t1" x="360" y="564" text-anchor="middle">输出：重建高光谱立方体 x̂</text>
+    </svg>
+    <figcaption>图：PG-SIP 全流程参数依赖关系（实线＝数据依赖，绿色虚线＝每轮回灌）</figcaption>
+  </figure>
+
+  <h3 id="dep-src">每一步的输入从哪来</h3>
+  <table>
+    <tr><th>算出的量</th><th>怎么算</th><th>用到的输入</th><th>出处</th></tr>
+    <tr><td>Ω（基矩阵）</td><td>由 RGB 图像的局部结构与 RGB 响应曲线构造</td><td>y<sub>r</sub>, y<sub>g</sub>, y<sub>b</sub>；A<sub>r</sub>, A<sub>g</sub>, A<sub>b</sub></td><td>§3.1</td></tr>
+    <tr><td>γ（基系数）</td><td>最小二乘闭式解</td><td>H<sub>c</sub>, Ω, y<sub>c</sub></td><td>式 (16)</td></tr>
+    <tr><td>x̃（网络输入）</td><td>矩阵乘</td><td>Ω, γ</td><td>式 (14)</td></tr>
+    <tr><td>θ（网络参数）</td><td>每轮置零后用 Adam 迭代</td><td>y<sub>c</sub>, H<sub>c</sub>, y<sub>rgb</sub>, H<sub>rgb</sub>, x̃, x, u, α, β</td><td>式 (24)</td></tr>
+    <tr><td>T<sub>θ</sub>(x̃)</td><td>U-Net 前向传播（权重为 θ）</td><td>θ, x̃</td><td>—</td></tr>
+    <tr><td>x<sub>c</sub></td><td>闭式解（Woodbury 恒等式化简）</td><td>H<sub>c</sub>, y<sub>c</sub>, T<sub>θ</sub>(x̃), u, β</td><td>式 (30)(32)</td></tr>
+    <tr><td>x<sub>r</sub>, x<sub>g</sub>, x<sub>b</sub></td><td>四路分解后的逐路闭式解</td><td>H<sub>rgb</sub>, y<sub>rgb</sub>, T<sub>θ</sub>(x̃), u, β</td><td>式 (26)–(29)</td></tr>
+    <tr><td>x̂（第 k 轮）</td><td>四路结果的凸组合</td><td>0.97 x̂<sub>c</sub> + 0.01(x̂<sub>r</sub>+x̂<sub>g</sub>+x̂<sub>b</sub>)</td><td>式 (33)</td></tr>
+    <tr><td>u（第 k+1 轮）</td><td>对偶上升</td><td>上一轮的 u, x, T<sub>θ</sub>(x̃)</td><td>式 (34)</td></tr>
+    <tr><td>最终 x̂</td><td>RGB 引导滤波</td><td>被滤波图 p = 上一轮的 x̂；引导图 I ∈ {y<sub>r</sub>, y<sub>g</sub>, y<sub>b</sub>}；窗口 10×10；β<sub>g</sub></td><td>式 (35)</td></tr>
+  </table>
+
+  <h3 id="dep-hp">超参数一览</h3>
+  <table>
+    <tr><th>超参数</th><th>取值</th><th>作用</th></tr>
+    <tr><td>α</td><td>实验设定</td><td>式 (24) 四项数据保真项的权重（每项 α/4）</td></tr>
+    <tr><td>β</td><td>实验设定</td><td>一致性罚项 ‖x − T<sub>θ</sub> − u‖² 的权重，同时进入 x 的闭式解 (H<sup>T</sup>H + βI)<sup>−1</sup></td></tr>
+    <tr><td>β<sub>g</sub></td><td>5×10<sup>−8</sup></td><td>引导滤波中 a<sub>i</sub> 的正则项；越小越贴合引导图结构，越大越退化成均值平滑</td></tr>
+    <tr><td>窗口</td><td>10×10</td><td>引导滤波的局部统计范围（逐像素滑动，不是图像分块）</td></tr>
+    <tr><td>N<sub>k</sub></td><td>平均 775，随 k 递增</td><td>第 k 轮中 θ 的梯度更新次数</td></tr>
+    <tr><td>外层轮数</td><td>40</td><td>ADMM 交替优化的总轮数</td></tr>
+    <tr><td>融合权重</td><td>0.97 / 0.01×3</td><td>式 (33) 中 CASSI 分支与 RGB 三路结果的加权</td></tr>
+    <tr><td>学习率</td><td>0.001</td><td>Adam 的步长（§4.1）</td></tr>
+  </table>
+
+  <div class="note">
+    <b>「一次 / 重复 / 收尾」三层：</b><br>
+    ① <b>只做一次</b>：Ω、γ、x̃（ISS 预处理，秒级）——把网络输入从高斯噪声换成已接近真解的初值。<br>
+    ② <b>重复 40 次</b>：①→②→③→④→⑤ 的 ADMM 外层循环；其中 ①（θ 的 Adam 训练）是唯一的重计算，N<sub>k</sub> 平均 775 次梯度更新，40 轮合计约 3.1 万次，所以「减少迭代次数」等价于「省时间」。<br>
+    ③ <b>循环结束后再做一次</b>：RGB 引导滤波（式 35），毫秒级，只改空间细节、不动光谱维。
+  </div>
+
+  <p>整个算法如 Algorithm 1（PG-SIP 光谱重建算法）所示。</p>
+
+  <div class="card">
+    <h3 id="alg1">Algorithm 1：PG-SIP 光谱重建算法（中文流程）</h3>
+    <pre>输入：CASSI 测量 y_c，RGB 三通道测量 y_r, y_g, y_b；感知矩阵 H_c, H_r, H_g, H_b
+1. ISS 预处理：由 y_c 与 RGB 基 O，按式 (16) 最小二乘解 γ，得初始光谱立方体 x̃ = Oγ
+2. 初始化：u = 0；设置 ADMM 外层迭代 40 轮
+3. for k = 1 ... 40 do
+4.     θ 置零；
+5.     用 Adam 优化式 (24)（早停，内层迭代次数随 k 渐增，平均约 775 次）
+6.         → 得网络输出 T_θ(x̃)
+7.     按式 (32) 闭式解 x_c；同理解 x_r, x_g, x_b
+8.     按式 (33) 融合：x̂ = 0.97 x̂_c + 0.01 x̂_r + 0.01 x̂_g + 0.01 x̂_b
+9.     按式 (34) 更新对偶变量 u
+10. end for
+11. 按式 (35) 用 RGB 引导图对 x̂ 做引导滤波（窗口 10，正则参数 5×10⁻⁸）
+输出：重建高光谱立方体 x̂</pre>
+  </div>
+</section>
+
+<section id="s10">
+  <h2>3.4（续）优化器的计算方法：Adam 与 SGD</h2>
+  <p>
+    上一节 Algorithm 1 第 5 行写着「用 Adam 优化式 (24)」，这一节把它拆开：θ 没有闭式解，只能一步步迭代修改。
+    下面按「每次迭代怎么改 θ」写出两种优化器的完整计算式，再对照本文为什么选 Adam。符号约定：<i>t</i> 为迭代序号，<i>η</i> 为学习率，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>g</mi><mi>t</mi></msub></math> 为第 <i>t</i> 步的梯度，损失函数 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>L</mi><mo>(</mo><mi>θ</mi><mo>)</mo></math> 即式 (24) 的五项之和。
+  </p>
+
+  <h3 id="sgd">① SGD（随机梯度下降）</h3>
+  <p>最朴素的更新：沿着负梯度方向、按固定步长 η 走一步。</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>g</mi><mi>t</mi></msub>
+      <mo>=</mo>
+      <msub><mo>∇</mo><mi>θ</mi></msub>
+      <mi>L</mi>
+      <mo>(</mo><msub><mi>θ</mi><mi>t</mi></msub><mo>)</mo>
+      <mo>,</mo>
+      <mspace width="1.2em"/>
+      <msub><mi>θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>=</mo>
+      <msub><mi>θ</mi><mi>t</mi></msub>
+      <mo>−</mo>
+      <mi>η</mi>
+      <msub><mi>g</mi><mi>t</mi></msub>
+    </math>
+  </div>
+  <p>加一阶动量（Momentum，也叫 Heavy Ball）后，用「历史梯度的指数平均」替代当前梯度，可抑制震荡、加速穿过平坦区：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>v</mi><mi>t</mi></msub>
+      <mo>=</mo>
+      <mi>μ</mi>
+      <msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub>
+      <mo>+</mo>
+      <msub><mi>g</mi><mi>t</mi></msub>
+      <mo>,</mo>
+      <mspace width="1.2em"/>
+      <msub><mi>θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>=</mo>
+      <msub><mi>θ</mi><mi>t</mi></msub>
+      <mo>−</mo>
+      <mi>η</mi>
+      <msub><mi>v</mi><mi>t</mi></msub>
+    </math>
+  </div>
+  <p>特点：<b>所有参数共用同一个学习率 η</b>，且看不到各参数梯度的<b>量级差异</b>——某个参数梯度长期很大就会一直大步震荡，梯度长期很小就几乎不动。</p>
+
+  <h3 id="adam">② Adam（自适应矩估计）</h3>
+  <p>Adam = 一阶动量（像 Momentum）＋ 二阶动量（像 RMSProp）＋ 偏差修正。共四步。</p>
+  <p><b>第 1 步：一阶矩（梯度的指数滑动平均，即动量）</b></p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>m</mi><mi>t</mi></msub>
+      <mo>=</mo>
+      <msub><mi>β</mi><mn>1</mn></msub>
+      <msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub>
+      <mo>+</mo>
+      <mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>β</mi><mn>1</mn></msub><mo>)</mo>
+      <msub><mi>g</mi><mi>t</mi></msub>
+    </math>
+  </div>
+  <p><b>第 2 步：二阶矩（梯度平方的指数滑动平均，代表梯度量级）</b></p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>v</mi><mi>t</mi></msub>
+      <mo>=</mo>
+      <msub><mi>β</mi><mn>2</mn></msub>
+      <msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub>
+      <mo>+</mo>
+      <mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>β</mi><mn>2</mn></msub><mo>)</mo>
+      <msubsup><mi>g</mi><mi>t</mi><mn>2</mn></msubsup>
+    </math>
+  </div>
+  <p><b>第 3 步：偏差修正</b>（<i>m</i><sub>0</sub> = <i>v</i><sub>0</sub> = 0，若不修正，前几步的矩会严重偏小）</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mover><mi>m</mi><mo>∧</mo></mover><mi>t</mi></msub>
+      <mo>=</mo>
+      <mfrac>
+        <msub><mi>m</mi><mi>t</mi></msub>
+        <mrow><mn>1</mn><mo>−</mo><msubsup><mi>β</mi><mn>1</mn><mi>t</mi></msubsup></mrow>
+      </mfrac>
+      <mo>,</mo>
+      <mspace width="1.2em"/>
+      <msub><mover><mi>v</mi><mo>∧</mo></mover><mi>t</mi></msub>
+      <mo>=</mo>
+      <mfrac>
+        <msub><mi>v</mi><mi>t</mi></msub>
+        <mrow><mn>1</mn><mo>−</mo><msubsup><mi>β</mi><mn>2</mn><mi>t</mi></msubsup></mrow>
+      </mfrac>
+    </math>
+  </div>
+  <p><b>第 4 步：逐参数自适应更新</b>（每一步的步长 = η 除以该参数梯度的量级）</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>=</mo>
+      <msub><mi>θ</mi><mi>t</mi></msub>
+      <mo>−</mo>
+      <mi>η</mi>
+      <mfrac>
+        <msub><mover><mi>m</mi><mo>∧</mo></mover><mi>t</mi></msub>
+        <mrow>
+          <msqrt><msub><mover><mi>v</mi><mo>∧</mo></mover><mi>t</mi></msub></msqrt>
+          <mo>+</mo>
+          <mi>ϵ</mi>
+        </mrow>
+      </mfrac>
+    </math>
+  </div>
+  <p>
+    其中 <i>ϵ</i> 是防止除零的数值稳定项（默认 10<sup>−8</sup>，<b>与式 (21) 的平衡参数 ε 无关</b>）。本文取默认值 <i>β</i><sub>1</sub> = 0.9、<i>β</i><sub>2</sub> = 0.999、<i>η</i> = 0.001。
+  </p>
+
+  <table>
+    <tr><th>对比项</th><th>SGD</th><th>Adam</th></tr>
+    <tr><td>用到的信息</td><td>只用当前梯度 g<sub>t</sub></td><td>梯度的一阶矩 m<sub>t</sub> + 二阶矩 v<sub>t</sub></td></tr>
+    <tr><td>学习率</td><td>所有参数共用一个固定 η</td><td>逐参数自适应：η / (√v̂<sub>t</sub> + ϵ)</td></tr>
+    <tr><td>额外状态</td><td>无（带动量则多一个 v）</td><td>每个参数多存 m、v 两份（约 2× 显存）</td></tr>
+    <tr><td>对梯度量级差异</td><td>敏感，容易震荡或停滞</td><td>不敏感，被二阶矩归一化掉</td></tr>
+    <tr><td>调参难度</td><td>对 η 很敏感</td><td>默认参数通常就能用</td></tr>
+    <tr><td>适合场景</td><td>凸问题、大数据集、追求最优泛化</td><td>非凸、小预算、参数尺度差异大</td></tr>
+  </table>
+
+  <div class="note">
+    <b>本文为什么用 Adam 而不是 SGD：</b>① DIP 的目标式 (24) 关于 θ <b>非凸</b>，且预算很小（平均 775 步就早停）——SGD 在小预算下往往还没走稳，Adam 前几步就能有明显下降；② U-Net 各层参数尺度差异大（卷积核、偏置、批归一化参数），SGD 共用一个 η 很难兼顾，Adam 的逐参数归一化天然解决这一点；③ 作者直接用了 Adam 默认超参（β<sub>1</sub>=0.9、β<sub>2</sub>=0.999、η=0.001、ϵ=10<sup>−8</sup>），省去调参。<br>
+    <b>与「每轮 θ 置零」的配合：</b>θ 被重置时，Adam 的 <i>m</i>、<i>v</i> 与步数 <i>t</i> 也一并清零，所以每一轮 ADMM 的 θ 都从第 <i>t</i> = 1 步的偏差修正重新开始——这正是「每轮重新训练、避免停在上一轮局部最优」在优化器层面的落地。<br>
+    <b>与「早停」的配合：</b>这里的早停不是看验证集，而是<b>预设的固定步数 N<sub>k</sub></b>（平均 775，随 ADMM 轮次 k 递增）。跑满 N<sub>k</sub> 步就停、取当前 θ，因此不需要任何真实标签——这正是无监督的性质。
+  </div>
+
+</section>
+
+<section id="s11">
+  <h2>4. 仿真结果与分析</h2>
+  <p>
+    作者在合成数据集上验证 PG-SIP。使用 CAVE 与 ICVL 数据集，与 NSR、TV、PnP-DIP 等先进方法比较。选择 PnP-DIP 是因为它是与本文重建思路最接近的方法（基于 Plug-and-Play 与 DIP、无需额外训练数据）；其他方法需要大量训练数据，违背本文目的。同时选传统领域的 NSR、TV 以展示普适性。
+  </p>
+  <h3 id="s11a">4.1 实现细节</h3>
+  <p>
+    CAVE 与 ICVL 为公开数据集，主要由生活中的常见物体构成，包含 400–700 nm、31 个光谱通道的光谱数据；实验选取 450–650 nm 的图像，裁剪为 256 × 256 × 21。PG-SIP 使用<b>丢弃跳跃连接的 U-net</b>，以初始光谱数据 x̃ 为网络输入（与重建目标 x̂ 同尺寸）。为避免过拟合，每次迭代使用早停；随 ADMM 迭代次数增加，逐渐增加 SIP 迭代次数；每轮 ADMM 迭代都将网络参数 θ 重置为零，避免 SIP 陷入局部极小。Adam 优化器学习率设为 0.001。
+  </p>
+  <p>
+    取初始光谱数据 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mover><mi>x</mi><mo>~</mo></mover><mi>c</mi></msub></math> 为 CASSI 分支的结果，并设为与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>H</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>c</mi></msub></math> 同尺寸（x̃<sub>c</sub> 为 x̃ 经色散后的初始光谱数据立方体），则 T<sub>θ</sub>(x̃) 可表示为
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>T</mi><mi>θ</mi></msub><mo>(</mo><mover><mi>x</mi><mo>~</mo></mover><mo>)</mo>
+      <mo>=</mo>
+      <mn>0.97</mn><mi>s</mi><mo>(</mo><msub><mover><mi>x</mi><mo>~</mo></mover><mi>c</mi></msub><mo>)</mo>
+      <mo>+</mo><mn>0.01</mn><mo>(</mo><msubsup><mi>H</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>r</mi></msub><mo>)</mo>
+      <mo>+</mo><mn>0.01</mn><mo>(</mo><msubsup><mi>H</mi><mi>g</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>g</mi></msub><mo>)</mo>
+      <mo>+</mo><mn>0.01</mn><mo>(</mo><msubsup><mi>H</mi><mi>b</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>b</mi></msub><mo>)</mo>
+      <mo>,</mo>
+    </math>
+    <div class="formula-label">(36)</div>
+  </div>
+  <p>
+    其中 s(·) 表示色散棱镜的逆操作。RGB 引导滤波中，按特定波段 λ 下 RGB 相机响应曲线最大幅值对应的通道图像来滤波迭代数据；引导滤波窗口设为 10，正则化参数 τ = 5 × 10<sup>−8</sup>。方法基于 PyTorch 实现，运行于 Nvidia 3060Ti GPU；ADMM 外层循环 40 次，SIP 内层平均约 775 次，重建一个 256 × 256 × 21 的高光谱场景约需 <b>40 分钟</b>。
+  </p>
+  <h3 id="s11b">4.2 与方法比较</h3>
+  <p>
+    (a) 客观比较：采用四项指标——峰值信噪比（PSNR）、相对无量纲全局综合误差（ERGAS）、光谱角映射器（SAM）与结构相似性指数（SSIM）；其中 PSNR 与 SSIM 刻画空间质量，ERGAS 与 SAM 刻画光谱保真度。Table 2 给出 CAVE 数据集上的结果：与 NSR、TV、PnP-DIP 相比，PG-SIP 的 PSNR 分别提升 <b>3.06、7.05、6.99 dB</b>。NSR 通过图像周围相似块的加权和计算，对非局部相似性高的场景有利，因此少数场景下 NSR 的 SAM 更好；总体而言本文方法的 SAM 优于 NSR，空间质量与光谱保真度均显著优于其他先进方法。Table 3 给出 ICVL 数据集结果：PSNR 分别提升 <b>4.22、7.52、7.46 dB</b>。由于 ICVL 多数场景非局部相似性高，NSR 的结果优于 TV 与 PnP-DIP；TV 先验的分片平滑假设导致复杂场景重建效果较差。PG-SIP 在 ICVL 上的平均空间质量与光谱保真度同样显著优于其他先进方法，这也进一步证明了方法的有效性。
+  </p>
+  <div class="card">
+    <h3>Table 2：CAVE 数据集重建结果（PSNR / ERGAS / SAM / SSIM，平均值行）</h3>
+    <figure>
+      <img src="images/tab-2.png" style="max-width:100%">
+      <figcaption>原文 Table 2（论文原表，图内英文标注保持不动）：CAVE 数据集上各方法在 8 个场景的重建结果；下方为中文表头的可检索版（保留平均值行）。</figcaption>
+    </figure>
+    <table>
+      <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版（平均值行），完整 8 场景数据见上方原文 Table 2 裁图。</caption>
+      <tr><th>方法</th><th>PSNR ↑</th><th>ERGAS ↓</th><th>SAM ↓</th><th>SSIM ↑</th></tr>
+      <tr><td>NSR</td><td>33.90</td><td>13.14</td><td>0.1067</td><td>0.9323</td></tr>
+      <tr><td>TV</td><td>29.91</td><td>23.10</td><td>0.1457</td><td>0.8907</td></tr>
+      <tr><td>PnP-DIP</td><td>29.97</td><td>20.96</td><td>0.1579</td><td>0.8054</td></tr>
+      <tr><td><b>PG-SIP（本文）</b></td><td><b>36.96</b></td><td><b>8.96</b></td><td><b>0.0948</b></td><td><b>0.9705</b></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Table 3：ICVL 数据集重建结果（平均值）</h3>
+    <figure>
+      <img src="images/tab-3.png" style="max-width:100%">
+      <figcaption>原文 Table 3（论文原表，图内英文标注保持不动）：ICVL 数据集上各方法在 8 个场景的重建结果；下方为中文表头的可检索版（保留平均值行）。</figcaption>
+    </figure>
+    <table>
+      <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版（平均值行），完整 8 场景数据见上方原文 Table 3 裁图。</caption>
+      <tr><th>方法</th><th>PSNR ↑</th><th>ERGAS ↓</th><th>SAM ↓</th><th>SSIM ↑</th></tr>
+      <tr><td>NSR</td><td>36.19</td><td>4.65</td><td>0.0356</td><td>0.9717</td></tr>
+      <tr><td>TV</td><td>32.89</td><td>6.46</td><td>0.0500</td><td>0.9455</td></tr>
+      <tr><td>PnP-DIP</td><td>32.95</td><td>6.62</td><td>0.0396</td><td>0.8989</td></tr>
+      <tr><td><b>PG-SIP（本文）</b></td><td><b>40.41</b></td><td><b>2.87</b></td><td><b>0.0249</b></td><td><b>0.9906</b></td></tr>
+    </table>
+  </div>
+  <p>
+    作者研究了 RGB 图像与光谱反射图之间的局部结构相似性，创新性地提出 ISS 算法并首次优化了网络输入；并依据 ISS 方法所述的结构相似性特征，选择更准确的通道映射纳入重建过程，从而获得质量更好的重建结果。
+  </p>
+  <figure>
+    <img src="images/fig-4.png" style="max-width:100%">
+    <figcaption>原文 Fig. 4（论文原图，图内英文标注保持不动）：Pomp 场景在 510 nm、590 nm、650 nm 的重建图像。(a)~(e) 为各方法重建结果，(f)~(j) 为对应误差图，色条标示不同颜色代表的误差大小——误差图越蓝误差越小，本文方法的整体与细节误差均最小。</figcaption>
+  </figure>
+  <p>
+    (b) 主观视觉比较：为更直观地反映重建误差，作者绘制了不同重建结果的误差图并比较，结果见 Fig. 4。Fig. 4 选取 CAVE 的 Pomp 场景，误差图中蓝色越多表示重建误差越小，本文方法重建结果的整体与细节误差都更小，蓝色区域更接近参考图。(c) 时间消耗：作者在 Table 3 的测试场景中计算平均重建时间，结果见 Table 4——与 PnP-DIP 相比，本文方法效率提升 <b>42.53%</b>；TV 以全变分为正则项耗时较少但重建效果差；NSR 耗时略多且重建结果仍有差距。
+  </p>
+  <div class="card">
+    <h3>Table 4：不同方法的重建时间</h3>
+    <figure>
+      <img src="images/tab-4.png" style="max-width:100%">
+      <figcaption>原文 Table 4（论文原表，图内英文标注保持不动）：不同方法的重建时间；下方为中文表头的可检索版。</figcaption>
+    </figure>
+    <table>
+      <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 4 裁图。</caption>
+      <tr><th>方法</th><th>NSR</th><th>TV</th><th>PnP-DIP</th><th>PG-SIP（本文）</th></tr>
+      <tr><td>Time (s)</td><td>2785.68</td><td>144.40</td><td>4456.15</td><td><b>2560.78</b></td></tr>
+    </table>
+  </div>
+  <figure>
+    <img src="images/fig-5.png" style="max-width:100%">
+    <figcaption>原文 Fig. 5（论文原图，图内英文标注保持不动）：光谱精度评估——(a) 原高光谱图中选取的两个空间点 A、B；(b)(c) 为各方法在 A、B 两点重建的光谱曲线。</figcaption>
+  </figure>
+  <p>
+    (d) 光谱域比较：为验证方法在光谱域的有效性、直观比较光谱反射强度的误差，从 flowers 图中选取两个点（Fig. 5）。Table 5 给出不同方法重建光谱的均方根误差（RMSE）：本文方法在 A、B 两点分别为 0.0103 与 0.0065，均为各方法中最小，与 Fig. 5 的光谱曲线一致。
+  </p>
+  <div class="card">
+    <h3>Table 5：不同方法重建光谱的 RMSE 对比</h3>
+    <figure>
+      <img src="images/tab-5.png" style="max-width:100%">
+      <figcaption>原文 Table 5（论文原表，图内英文标注保持不动）：重建光谱的 RMSE 对比；下方为中文表头的可检索版。</figcaption>
+    </figure>
+    <table>
+      <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 5 裁图。</caption>
+      <tr><th></th><th>NSR</th><th>TV</th><th>PnP-DIP</th><th>PG-SIP（本文）</th></tr>
+      <tr><td>Point A</td><td>0.0341</td><td>0.0226</td><td>0.1387</td><td><b>0.0103</b></td></tr>
+      <tr><td>Point B</td><td>0.0084</td><td>0.0264</td><td>0.0193</td><td><b>0.0065</b></td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="s12">
+  <h2>5. 真实数据结果</h2>
+  <p>
+    作者在真实数据上验证 PG-SIP。搭建的双相机系统如 Fig. 6 所示，主要由灰度相机、RGB 相机、编码模板、滤光片、中继透镜与双阿米西（double Amici）棱镜组成：灰度相机为 PointGray FL2-20S4M，RGB 相机为 PointGray FL2-20S4C，像素尺寸 4.4 × 4.4 μm；编码模板可生成由 300 × 300 个单元构成的随机二值矩阵，单元尺寸 8.8 × 8.8 μm；滤光片允许 450–650 nm 的光通过；中继透镜型号为 Edmund C45762，双阿米西棱镜允许 550 nm 波长的光通过。
+  </p>
+  <figure>
+    <img src="images/fig-6.png" style="max-width:100%">
+    <figcaption>原文 Fig. 6（论文原图，图内英文标注保持不动）：实拍双相机系统，标注了分束器、物镜、编码孔径、中继透镜、双阿米西棱镜、灰度相机、两处 450–650 nm 带通滤光片与 RGB 相机。</figcaption>
+  </figure>
+  <p>
+    真实场景下，捕获的 2D 压缩编码图与参考 RGB 图如 Fig. 7 所示，各方法重建结果如 Fig. 8 所示，重建高光谱数据维度为 256 × 256 × 30。相比其他先进方法，PG-SIP 重建光谱图的空间信息更准确、纹理细节更精确——如 Fig. 8 中头发丝纹理明显更清晰；PnP-DIP 重建结果的空间结构信息偏差较大；TV 的空间纹理过于平滑导致复原不理想；与 NSR 相比本文细节还原度更高。
+  </p>
+  <figure>
+    <img src="images/fig-7.png" style="max-width:100%">
+    <figcaption>原文 Fig. 7（论文原图，图内英文标注保持不动）：两条分支的测量——(a) CASSI 分支的 2D 压缩编码图，(b) RGB 分支的参考 RGB 图。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-8.png" style="max-width:100%">
+    <figcaption>原文 Fig. 8（论文原图，图内英文标注保持不动）：真实 CASSI 数据的重建性能对比，(a)~(d) 分别为 PnP-DIP、NSR、TV 与本文方法在 530 nm、565 nm、620 nm 的重建结果及局部放大。</figcaption>
+  </figure>
+</section>
+
+<section id="s13">
+  <h2>6. 讨论</h2>
+  <h3 id="s13a">6.1 ISS 辅助约束网络</h3>
+  <p>
+    作者提出 ISS 快速初始化光谱数据，用初始光谱数据替代高斯噪声作为网络输入以更好约束网络——抬高网络迭代起点，从而减少重建时间，更符合快照式光谱重建的理念。由于初始光谱数据在几秒内生成，对重建时间的影响可忽略。
+  </p>
+  <p>
+    为说明 ISS 方法的有效性以及输入优化对抬高网络迭代起点的积极意义，作者比较了 PG-SIP 与 PnP-DIP <b>第一次迭代</b>的结果。特别地，为控制变量，让 PG-SIP 在迭代中不引入 RGB 图像（即去掉 RGB 分支），这一变体在此称为 <b>P-SIP</b> 方法。结果见 Table 6，采用 PSNR 与 ERGAS 两项指标评价。
+  </p>
+  <div class="card">
+    <h3>Table 6：第一次迭代的重建结果（PSNR / ERGAS）</h3>
+    <figure>
+      <img src="images/tab-6.png" style="max-width:100%">
+      <figcaption>原文 Table 6（论文原表，图内英文标注保持不动）：第一次迭代的重建结果；下方为中文表头的可检索版。</figcaption>
+    </figure>
+    <table>
+      <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 6 裁图。</caption>
+      <tr><th>方法</th><th>CAVE PSNR</th><th>CAVE ERGAS</th><th>ICVL PSNR</th><th>ICVL ERGAS</th></tr>
+      <tr><td>PnP-DIP</td><td>18.15</td><td>81.58</td><td>18.31</td><td>43.39</td></tr>
+      <tr><td>P-SIP</td><td><b>18.48</b></td><td><b>75.33</b></td><td><b>22.84</b></td><td><b>21.01</b></td></tr>
+    </table>
+    <p>在 CAVE 与 ICVL 数据集上，优化输入后迭代起点处的平均 PSNR 分别提升 <b>0.33 dB 与 4.53 dB</b>。由于网络每次迭代的提升非常有限，优化输入对减少迭代时间具有积极意义，验证了方法的有效性。</p>
+  </div>
+  <p>
+    为更直观展示 ISS 预处理的积极效果，选取 ICVL 的 Eve1551 场景比较：PnP-DIP 第 40 次迭代、PnP-DIP 第 60 次迭代、P-SIP 第 40 次迭代，结果如 Fig. 9 所示。经预处理后，从整体与局部细节看，P-SIP 第 40 次重建结果远优于 PnP-DIP 第 40 次，甚至优于 PnP-DIP 第 60 次；PnP-DIP 第 40 次迭代引入明显伪影（图中箭头标出的黑色伪影），本文方法重建更准确、伪影更少。作者认为，在迭代过程中引入 RGB 信息辅助重建后，PG-SIP 的重建效果会更好。
+  </p>
+  <figure>
+    <img src="images/fig-9.png" style="max-width:100%">
+    <figcaption>原文 Fig. 9（论文原图，图内英文标注保持不动）：重建结果细节对比——(a) 参考结果，(b) PnP-DIP 第 40 次迭代，(c) PnP-DIP 第 60 次迭代，(d) P-SIP 第 40 次迭代。</figcaption>
+  </figure>
+  <h3 id="s13b">6.2 噪声鲁棒性</h3>
+  <p>
+    通过添加不同信噪比（SNR）的高斯噪声验证鲁棒性，并在 Table 2 的测试场景上计算各方法的平均结果。Table 7 给出 SNR 为 25 dB 与 30 dB 时的结果：本文方法对噪声的鲁棒性强于其他方法。
+  </p>
+  <div class="card">
+    <h3>Table 7：不同 SNR 高斯噪声下的重建结果</h3>
+    <figure>
+      <img src="images/tab-7.png" style="max-width:100%">
+      <figcaption>原文 Table 7（论文原表，图内英文标注保持不动）：不同 SNR 高斯噪声下的重建结果；下方为中文表头的可检索版。</figcaption>
+    </figure>
+    <table>
+      <caption style="caption-side:bottom;text-align:left;font-size:12.5px;color:var(--mut);padding-top:6px;">中文表头可检索版，数据对应上方原文 Table 7 裁图。</caption>
+      <tr><th>噪声水平</th><th colspan="4">30 dB</th><th colspan="4">25 dB</th></tr>
+      <tr><th>方法</th><th>PSNR</th><th>ERGAS</th><th>SAM</th><th>SSIM</th><th>PSNR</th><th>ERGAS</th><th>SAM</th><th>SSIM</th></tr>
+      <tr><td>NSR</td><td>32.37</td><td>15.68</td><td>0.1425</td><td>0.9044</td><td>31.72</td><td>16.71</td><td>0.1623</td><td>0.8893</td></tr>
+      <tr><td>TV</td><td>28.97</td><td>25.06</td><td>0.2182</td><td>0.8379</td><td>27.72</td><td>28.44</td><td>0.2802</td><td>0.7652</td></tr>
+      <tr><td><b>PG-SIP（本文）</b></td><td><b>36.55</b></td><td><b>9.85</b></td><td><b>0.1076</b></td><td><b>0.9592</b></td><td><b>35.61</b></td><td><b>10.69</b></td><td><b>0.1193</b></td><td><b>0.9432</b></td></tr>
+    </table>
+  </div>
+  <div class="note">
+    <b>直觉（为什么 DIP 类方法天然抗噪）：</b>网络结构偏好平滑有结构的信号，在梯度下降早期优先拟合「信号成分」，噪声成分需要更多迭代才会被拟合——早停恰好把重建停在「信号已拟合、噪声未拟合」的甜区。这就是为什么无监督的 PG-SIP 在 25 dB 低信噪比下仍能保持 35.61 dB PSNR。
+  </div>
+</section>
+
+<section id="s14">
+  <h2>7. 结论（Conclusions）</h2>
+  <p>
+    本文提出了更高效的高光谱重建方法 PG-SIP：<b>首次</b>提出基于结构相似性的 ISS 快速光谱数据初始化算法，并<b>首次</b>用 ISS 算法优化 DIP 的输入；首次将 RGB 相机引入 PnP-DIP，在重建时间与重建质量上同时优化，具有开创性。RGB 图像具有更丰富的空间信息，既有助于快速生成初始光谱数据立方体、减少迭代次数，也提高了空间重建精度与光谱保真度。作者分别探索并验证了 ISS 约束网络与 RGB 图像辅助重建的有效性，PG-SIP 更符合快照压缩光谱成像的快照理念，并进一步探索了对噪声的鲁棒性。
+  </p>
+  <p>
+    未来工作：由于图像重建与视频重建的相似性，该方法可用于视频 SCI 重建；在时间维度上仍有优化空间——可对迭代过程加以优化，使网络参数无需每轮重新训练，并利用 GPU 并行加速缩短重建时间。
+  </p>
+  <div class="warnbox">
+    <b>读者视角的局限提醒：</b>(1) 重建一幅 256×256×21 的场景约 40 分钟，比 MST/DAUHST 这类前向网络慢几个数量级——免训练的代价是逐样本优化；(2) ISS 的最小二乘依赖「RGB 与窄带光谱图结构近似成倍数」这一假设，宽波段或强色变场景下基的质量会退化；(3) 论文未与训练式深度展开方法（如 MST）直接比 PSNR，对比对象均为免训练/传统方法，定位是「无数据条件下的最优路线」而非全面 SOTA。
+  </div>
+</section>
+
+<footer>
+  论文学习站 · Qu et al., "Compressive hyperspectral imaging based on Images Structure Similarity and deep image prior", Optics Communications 552 (2024) 130095 · 公式编号与原文一致 · 仅供学习交流
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var KEY = 'iss-dip-note-collapse-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  var blocks = document.querySelectorAll('.note, .warnbox');
+  Array.prototype.forEach.call(blocks, function(el, i){
+    var id = 'note-' + (i + 1);
+    var inner = el.innerHTML;
+    var probe = document.createElement('div');
+    probe.innerHTML = inner;
+    var text = (probe.textContent || '').replace(/\s+/g, ' ').trim();
+    var m = text.match(/^.*?[。！？!?]/);
+    var title = m ? m[0] : text;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cbtn';
+    btn.setAttribute('aria-controls', id);
+    var mark = document.createElement('span');
+    mark.className = 'cmark';
+    var lab = document.createElement('span');
+    lab.textContent = title;
+    btn.appendChild(mark);
+    btn.appendChild(lab);
+    var body = document.createElement('div');
+    body.className = 'cbody';
+    body.id = id;
+    body.innerHTML = inner;
+    el.innerHTML = '';
+    el.appendChild(btn);
+    el.appendChild(body);
+    function set(open){
+      body.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      mark.textContent = open ? '▾' : '▸';
+    }
+    set(state[id] === true);
+    btn.addEventListener('click', function(){
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      set(open);
+      state[id] = open;
+      save();
+    });
+  });
+})();
+</script>
+</body>
+</html>

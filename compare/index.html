@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSI · MATRIX — 高光谱重建 · 九篇对照底稿</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Noto+Serif+SC:wght@600;800&family=Noto+Sans+SC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#f4f7f3; --panel:rgba(255,255,255,.62);
+  --line:#c8d3d8; --line-2:#e2e9eb;
+  --ink:#152434; --dim:#415667; --faint:#6d8190;
+  --cy:#077f95; --cy-d:rgba(8,127,149,.075);
+  --am:#a85c00; --am-d:rgba(168,92,0,.075);
+  --vi:#674bc4; --ro:#c13a56; --ok:#12764f;
+  --mono:"IBM Plex Mono","Cascadia Code",Consolas,monospace;
+  --disp:"Unbounded","Noto Serif SC",serif;
+  --serif:"Noto Serif SC","Microsoft YaHei",serif;
+  --sans:"Noto Sans SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--void);color:var(--ink);font:13.5px/1.68 var(--sans);
+  -webkit-font-smoothing:antialiased;}
+::selection{background:rgba(8,127,149,.22);}
+a{color:inherit;text-decoration:none;}
+b,strong{color:var(--ink);}
+.ambience{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(1100px 420px at 72% -12%,rgba(8,127,149,.09),transparent 62%),
+    radial-gradient(800px 380px at 8% 108%,rgba(103,75,196,.07),transparent 60%),
+    radial-gradient(620px 320px at 96% 82%,rgba(168,92,0,.05),transparent 62%);}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:60;height:52px;display:flex;align-items:center;gap:16px;
+  padding:0 22px;background:rgba(244,247,243,.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);}
+.brand{display:flex;align-items:baseline;gap:10px;white-space:nowrap;}
+.brand .logo{font-family:var(--disp);font-weight:800;font-size:14px;letter-spacing:.06em;
+  background:linear-gradient(92deg,var(--cy),var(--vi) 56%,var(--am));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.brand .sub{font-size:11px;color:var(--faint);letter-spacing:.16em;}
+.sp{flex:1;}
+.backhome{font-family:var(--mono);font-size:11px;color:var(--dim);border:1px solid var(--line);
+  border-radius:7px;padding:4px 11px;transition:.2s;white-space:nowrap;}
+.backhome:hover{color:var(--cy);border-color:rgba(8,127,149,.45);}
+
+/* 分区导航 */
+.jump{position:sticky;top:52px;z-index:55;display:flex;gap:2px;overflow-x:auto;
+  padding:6px 22px;background:rgba(244,247,243,.95);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);scrollbar-width:none;}
+.jump::-webkit-scrollbar{display:none;}
+.jump a{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--dim);
+  padding:4px 10px;border-radius:6px;white-space:nowrap;transition:.18s;}
+.jump a:hover{background:var(--cy-d);color:var(--cy);}
+.jump a.on{background:var(--cy);color:#fff;}
+
+.wrap{max-width:1520px;margin:0 auto;padding:0 22px 26px;}
+
+/* 首屏 */
+.hero{padding:24px 0 18px;border-bottom:1px solid var(--line);}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,.5fr);gap:26px;align-items:start;}
+.kick{font-family:var(--mono);font-size:9.5px;letter-spacing:.34em;color:var(--cy);margin-bottom:8px;}
+.hero h1{font-family:var(--serif);font-size:clamp(25px,2.5vw,36px);line-height:1.26;
+  letter-spacing:.02em;font-weight:800;}
+.hero h1 em{font-style:normal;color:var(--cy);}
+.lead{margin-top:9px;font-size:13px;color:var(--dim);max-width:64em;}
+.stats{display:flex;margin-top:15px;border:1px solid var(--line);border-radius:9px;
+  overflow:hidden;background:var(--panel);width:max-content;max-width:100%;}
+.stat{padding:6px 17px;border-right:1px solid var(--line-2);}
+.stat:last-child{border-right:0;}
+.stat b{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--ink);}
+.stat b i{font-style:normal;font-size:11px;color:var(--cy);}
+.stat span{display:block;font-size:9.5px;color:var(--faint);letter-spacing:.12em;}
+.thesis{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:9px;
+  overflow:hidden;background:var(--panel);}
+.thesis>div{padding:8px 12px;border-bottom:1px solid var(--line-2);}
+.thesis>div:last-child{border-bottom:0;}
+.thesis b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.2em;
+  color:var(--cy);margin-bottom:1px;}
+.thesis p{font-size:12px;line-height:1.68;color:var(--dim);}
+.thesis p b{display:inline;font-family:inherit;font-size:inherit;letter-spacing:0;
+  color:var(--ink);margin:0;}
+
+/* 章节 */
+.sec{padding:22px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:104px;}
+.sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.sec-head .no{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--cy);
+  border:1px solid rgba(8,127,149,.35);border-radius:5px;padding:1px 6px;}
+.sec-head h2{font-family:var(--serif);font-size:21px;font-weight:800;letter-spacing:.02em;}
+.sec-head .en{font-family:var(--mono);font-size:9px;letter-spacing:.26em;color:var(--faint);}
+.sec-head .cnt{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--faint);}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:3px 26px;margin:6px 0 9px;
+  font-size:12px;color:var(--dim);}
+.ask b{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--cy);margin-right:7px;}
+.ask p:last-child b{color:var(--ok);}
+.hint{font-size:12px;color:var(--faint);margin:4px 0 9px;}
+
+/* 表格 */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--panel);}
+.tbl table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.1px;line-height:1.58;min-width:780px;}
+@media(min-width:820px){.tbl table{min-width:0;}}
+.tbl.ov table{min-width:1120px;}
+.tbl th{background:#ecf2f0;color:var(--dim);font-family:var(--mono);font-size:9px;
+  letter-spacing:.09em;font-weight:500;text-align:left;padding:6px 8px;
+  border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tbl td{padding:6px 8px;border-bottom:1px solid var(--line-2);vertical-align:top;
+  color:var(--dim);overflow-wrap:anywhere;}
+.tbl tbody tr:last-child td{border-bottom:0;}
+.tbl tbody tr:hover td{background:rgba(8,127,149,.035);}
+.tbl td.k a{font-weight:700;color:var(--ink);border-bottom:1px dashed rgba(8,127,149,.4);}
+.tbl td.k a:hover{color:var(--cy);}
+.tbl td.k em{display:block;font-family:var(--mono);font-size:9px;line-height:1.55;
+  color:var(--faint);font-style:normal;margin-top:1px;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tbl td.k em.w{max-width:100%;}
+.tbl.ov td:nth-child(2),.tbl.ov th:nth-child(2){white-space:nowrap;}
+.tbl.ov th:first-child,.tbl.ov td:first-child{position:sticky;left:0;z-index:2;
+  background:#f7faf7;box-shadow:1px 0 0 var(--line-2);}
+.tbl.ov th:first-child{background:#e7efec;z-index:3;}
+.tbl.ov tbody tr:hover td:first-child{background:#f0f7f4;}
+.tscroll{display:none;font-family:var(--mono);font-size:9px;color:var(--faint);
+  text-align:right;margin:0 2px 4px;}
+@media(max-width:1260px){.tscroll{display:block;}}
+.dt{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;}
+.dt.single{background:var(--cy);}
+.dt.dual{background:var(--am);}
+.dt.none{background:var(--faint);}
+.lb{font-family:var(--mono);font-size:9px;border:1px solid var(--line);border-radius:4px;
+  padding:0 4px;color:var(--dim);white-space:nowrap;}
+.lb.gap{border-style:dashed;color:var(--ro);border-color:rgba(193,58,86,.35);}
+.rel{display:inline-block;font-family:var(--mono);font-size:9px;border:1px solid var(--line);
+  border-radius:5px;padding:1px 5px;white-space:nowrap;}
+.rel.r0{color:#fff;background:var(--cy);border-color:var(--cy);}
+.rel.r1{color:var(--cy);border-color:rgba(8,127,149,.4);background:var(--cy-d);}
+.rel.r2{color:var(--vi);border-color:rgba(103,75,196,.35);background:rgba(103,75,196,.07);}
+.rel.r3{color:var(--am);border-color:rgba(168,92,0,.35);background:var(--am-d);}
+.rel.r4{color:var(--ro);border-color:rgba(193,58,86,.3);background:rgba(193,58,86,.06);}
+.rel.r5{color:#fff;background:var(--vi);border-color:var(--vi);}
+.rel.r6{color:#fff;background:var(--am);border-color:var(--am);}
+
+/* 总览附条 */
+.routebar{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);
+  border-radius:9px;margin-top:9px;overflow:hidden;background:var(--panel);}
+.routebar>div{padding:7px 11px;border-right:1px solid var(--line-2);
+  font-size:11px;line-height:1.6;color:var(--dim);}
+.routebar>div:last-child{border-right:0;}
+.routebar b{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;
+  color:var(--cy);margin-bottom:1px;font-weight:500;}
+.routebar code{font-family:var(--mono);font-size:10.5px;color:var(--ink);background:none;
+  border:0;padding:0;}
+.note{margin-top:8px;font-family:var(--mono);font-size:9.5px;line-height:1.8;color:var(--faint);}
+
+/* 结论 / 陷阱 */
+.duo{display:grid;grid-template-columns:1.55fr 1fr;gap:8px;margin:9px 0 3px;}
+.syn,.trap{padding:8px 11px;border-radius:8px;font-size:11.6px;line-height:1.72;color:var(--dim);}
+.syn{background:var(--cy-d);border-left:2px solid var(--cy);}
+.trap{background:var(--am-d);border-left:2px solid var(--am);}
+.syn b,.trap b{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;
+  margin-bottom:2px;color:var(--cy);font-weight:500;}
+.trap b{color:var(--ro);}
+
+/* 档案 */
+.dossiers{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px;}
+.card{border:1px solid var(--line);border-radius:8px;background:var(--panel);
+  scroll-margin-top:108px;overflow:hidden;}
+.card summary{list-style:none;cursor:pointer;padding:7px 11px;display:flex;
+  align-items:center;gap:7px;font-size:12px;min-height:34px;}
+.card summary::-webkit-details-marker{display:none;}
+.card summary b{font-weight:700;}
+.card summary em{font-family:var(--mono);font-style:normal;font-size:9px;color:var(--faint);}
+.card summary .sumtags{margin-left:auto;display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;}
+.sumtags span{font-family:var(--mono);font-size:8px;color:var(--dim);
+  border:1px solid var(--line-2);border-radius:4px;padding:0 4px;
+  background:rgba(255,255,255,.7);white-space:nowrap;}
+.chev{font-family:var(--mono);font-size:11px;color:var(--faint);transition:transform .2s;}
+details[open] .chev{transform:rotate(45deg);}
+.card[open]{grid-column:1/-1;border-color:rgba(8,127,149,.38);
+  box-shadow:0 5px 20px rgba(38,57,68,.07);}
+.dbody{padding:2px 13px 11px;border-top:1px dashed var(--line);}
+.dbody h6{font-family:var(--mono);font-size:8.5px;letter-spacing:.16em;color:var(--cy);
+  margin:9px 0 3px;font-weight:500;}
+.dbody p{font-size:11.8px;line-height:1.72;color:var(--dim);}
+.role{margin:7px 0 2px;padding:6px 9px;border-radius:6px;background:var(--cy-d);
+  color:var(--ink)!important;font-size:12px!important;}
+.venue{font-family:var(--mono);font-size:9.5px;color:var(--faint);margin:5px 0 0;}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;}
+.dbody ul{margin:3px 0 3px 17px;}
+.dbody li{font-size:11.5px;color:var(--dim);line-height:1.72;margin:3px 0;}
+.dbody blockquote{border-left:2px solid var(--am);background:var(--am-d);
+  padding:5px 9px;margin:4px 0;font-size:11.2px;color:var(--dim);
+  border-radius:0 6px 6px 0;}
+.src{font-family:var(--mono);font-size:9px;color:var(--faint);margin-top:9px;
+  padding-top:5px;border-top:1px dotted var(--line);}
+.flash{animation:flash 1.1s ease;}
+@keyframes flash{0%,100%{box-shadow:none;}18%{box-shadow:0 0 0 3px rgba(8,127,149,.28);}}
+
+/* 页脚 */
+.foot{padding:16px 0 4px;display:flex;justify-content:space-between;gap:18px;
+  flex-wrap:wrap;font-family:var(--mono);font-size:9.5px;line-height:1.9;color:var(--faint);}
+.foot a{color:var(--cy);}
+
+/* 响应式 */
+@media(max-width:1150px){
+  .hero-grid{grid-template-columns:1fr;}
+  .thesis{flex-direction:row;}
+  .thesis>div{border-right:1px solid var(--line-2);border-bottom:0;}
+  .thesis>div:last-child{border-right:0;}
+  .routebar{grid-template-columns:1fr 1fr;}
+  .routebar>div:nth-child(2n){border-right:0;}
+  .routebar>div:nth-child(-n+2){border-bottom:1px solid var(--line-2);}
+  .duo{grid-template-columns:1fr;}
+}
+@media(max-width:760px){
+  .brand .sub,.tmeta{display:none;}
+  .hero h1{font-size:24px;}
+  .stats{width:100%;}
+  .stat{flex:1;padding:6px 10px;}
+  .thesis{flex-direction:column;}
+  .thesis>div{border-right:0;border-bottom:1px solid var(--line-2);}
+  .ask{grid-template-columns:1fr;}
+  .dossiers{grid-template-columns:1fr;}
+  .dgrid{grid-template-columns:1fr;}
+  .routebar{grid-template-columns:1fr;}
+  .routebar>div{border-right:0;border-bottom:1px solid var(--line-2);}
+  .routebar>div:last-child{border-bottom:0;}
+}
+@media print{
+  .topbar,.jump,.ambience,.chev{display:none!important;}
+  body{background:#fff;}
+  .wrap{max-width:none;padding:0;}
+  .sec,.card{break-inside:avoid;}
+  .tbl{overflow:visible;}
+  .card[open]{box-shadow:none;}
+}
+</style>
+</head>
+<body>
+<div class="ambience"></div>
+
+<header class="topbar">
+  <div class="brand"><span class="logo">HSI·MATRIX</span><span class="sub">高光谱重建 · 九篇对照底稿</span></div>
+  <div class="sp"></div>
+  <a class="backhome" href="../index.html">← 总目录</a>
+</header>
+
+<nav class="jump" id="jump">
+  <a href="#s0" class="on">00 总览</a>
+  <a href="#s1">01 背景</a>
+  <a href="#s2">02 现状</a>
+  <a href="#s3">03 创新</a>
+  <a href="#s4">04 定位</a>
+  <a href="#s5">05 注意</a>
+  <a href="#s6">06 关系</a>
+  <a href="#s7">07 档案</a>
+</nav>
+
+<main class="wrap">
+  <section class="hero" id="top">
+    <div class="hero-grid">
+      <div>
+        <div class="kick">HSI · RECONSTRUCTION · LITERATURE MATRIX</div>
+        <h1>九篇论文，<em>一张能对照的底稿</em></h1>
+        <p class="lead">不画星图，只做矩阵：先用一张总览表看清每篇的坐标，再把六个维度全部铺开逐项对照，最后按需展开原文档案。所有格子以各篇原文与译文为准；原文没给的，明确标出。</p>
+        <div class="stats">
+          <div class="stat"><b>9<i> 篇</i></b><span>本地精读</span></div>
+          <div class="stat"><b>6<i> 维</i></b><span>逐项对照</span></div>
+          <div class="stat"><b>6<i> 层</i></b><span>求解范式</span></div>
+          <div class="stat"><b>2008<i>–</i>2025</b><span>时间跨度</span></div>
+        </div>
+      </div>
+      <aside class="thesis">
+        <div><b>KEY 01 · 体制</b><p><b>只跳了两次。</b>CASSI 2008 立方程，DCCHI 2015 加一路不编码相机；之后没人再动硬件。</p></div>
+        <div><b>KEY 02 · 先验</b><p><b>最拥挤的一条线。</b>DSPP → MST → DAUHST → In2SET 都在换先验：低秩 → 光谱注意力 → 退化感知 → 跨模态相似性。</p></div>
+        <div><b>KEY 03 · 求解</b><p><b>只重构过一次。</b>双相机让闭式解失效：In2SET 用 CG 近似，AD-Unfolding 2025 直接把数据子问题拆开。</p></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="sec" id="s0">
+    <div class="sec-head">
+      <span class="no">00</span><h2>总览：九篇一张表</h2><span class="en">OVERVIEW</span>
+      <span class="cnt">9 篇 × 8 列 · 体制 / 层 / 路线 / 方法 / 求解 / 监督 / 创新</span>
+    </div>
+    <p class="hint">按「体制 → 范式层 → 路线」横向扫一遍，先建立坐标；点论文名跳到 07 档案。</p>
+    <div id="ov"></div>
+  </section>
+
+  <div id="dims"></div>
+
+  <section class="sec" id="s7">
+    <div class="sec-head">
+      <span class="no">07</span><h2>论文档案速查</h2><span class="en">DOSSIERS</span>
+      <span class="cnt">10 条 · 点开看原文细节</span>
+    </div>
+    <p class="hint">每条含：它批评的缺陷、核心做法、关键机制、分类框架、论文里的现状分层、原文摘录、数据集与出处。默认折叠，点开即读。</p>
+    <div class="dossiers" id="dossiers"></div>
+  </section>
+
+  <footer class="foot">
+    <div>口径：<b>地层只按求解范式单轴分层</b>（L01 模型迭代 → L06 测试时优化）；单 / 双相机、骨干、监督方式只作为标签，不参与分层。L02 无本地精读，标「素材缺口」。<br>
+    依据：九篇论文中文精读与原文；六维对应研究背景、国内外研究现状、创新点、体系定位、阅读注意、论文关系。</div>
+    <div>最后更新 2026-11-20 · <a href="#top">回到顶部 ↑</a></div>
+  </footer>
+</main>
+
+<script>
+const PAPERS = [
+{id:'cassi',name:'CASSI',yy:2008,cam:'single',era:1,x:14,chips:['单相机','迭代求解'],
+ venue:'2008 · Applied Optics 47(10) · 杜克大学',
+ role:'<b>体制开山</b>：确立整条路线的成像方程，是所有后续工作的物理前提',
+ route:'硬件 + 传统迭代',mech:'编码孔径 + 色散 + 单次曝光',
+ crit:'扫描式成像（推扫 / 滤光片）耗时，无法拍摄动态场景',
+ how:'单分散器 + 编码孔径，一次快照得 2D 测量，用 GPSR 迭代求解',
+ frame:'扫描式 → 多路复用 → 断层扫描（按<b>成像体制</b>分 · 硬件史）',
+ layers:[
+  '<b>① 扫描式</b>：扫帚式 [5]、推扫式 [6]、可调滤波器 [7]。只捕获数据立方体的一维或二维子集，需要对剩余维度做时间扫描；且对非相干光源收集效率低，信噪比差。',
+  '<b>② 多路复用</b>：扫描迈克尔逊傅里叶变换 [8]、哈达玛编码推扫 [10]。提升了光通量，但<b>仍然依赖扫描</b>，难以用于非静态场景；后者还需昂贵的空间光调制器。',
+  '<b>③ 断层扫描</b>：Mooney 直接视图 [11]、计算断层成像光谱仪 CTIS [13]。光收集效率高，但几何结构限制了投影角度范围，因傅里叶切片定理产生「缺失锥」问题；CTIS 可真正一次快照。'],
+ quotes:['这些仪器捕获数据立方体的一维或二维子集，因此需要对剩余维度进行时间扫描以获得完整的数据立方体。此外，它们对于非相干光源的光收集效率较低，导致信噪比（SNR）较差。'],
+ data:'',src:'出处：CASSI_中文.md 第 24–28 行（引言第 2–4 段）'},
+
+{id:'dcchi',name:'DCCHI',yy:2015,cam:'dual',era:1,x:58,chips:['双相机','TV 迭代'],
+ venue:'2015 · Applied Optics 54(4) · 西电 / 微软亚研 / 空军工程大学 / 中科大',
+ role:'<b>硬件分支起点</b>：用一路「不编码」的图缓解欠定，但引入了新的数学困难',
+ route:'双相机架构',mech:'分束器 + 未编码灰度相机',
+ crit:'重建严重欠定致质量有限；多帧 CASSI 能提质但牺牲了快照优势',
+ how:'物镜前加分束器引一路灰度相机，未编码图与编码测量联合重建',
+ frame:'扫描式 → 计算成像 / CASSI → 多帧 CASSI（按<b>测量次数</b>分 · 快照 vs 多帧）',
+ layers:[
+  '<b>① 传统扫描式</b> [5,6]：沿某维度依次扫描，非常耗时，不适合动态场景。',
+  '<b>② 计算成像</b> [7-9]，其中 <b>CASSI</b> [10-15] 最受关注。其依据是自然场景光谱数据本质稀疏，可用压缩采样（CS）理论处理 [16,17]。',
+  '<b>③ 多帧 CASSI</b> [18-21]：用不同编码孔径多次拍摄以提高质量，<b>但牺牲了快照优势</b>。',
+  '<b>旁支批评</b>：混合相机设计（全色锐化 [22,23]、Ma 等的光谱视频系统 [24-26]）要么无法快照，要么依赖后处理传播算法。'],
+ quotes:['虽然增加测量次数可以提高重建质量，但这种解决方案牺牲了 CASSI 独特的快照优势。本文提出了一种新颖的双相机设计，在保持 CASSI 快照优势的同时提高其性能。'],
+ data:'',src:'出处：DCCHI_中文.md 第 23–25 行、第 37 行'},
+
+{id:'dspp',name:'DSPP · SSP-net',yy:2022,cam:'dual',era:4,x:56,chips:['双相机','深度子空间','HQS'],
+ venue:'2022 · IEEE GRSL 19 · 南京理工大学',
+ role:'<b>展开范式在双相机上的落地</b>：用数据驱动先验替掉手工 TV',
+ route:'深度展开',mech:'深度子空间（低秩）先验 + HQS 展开',
+ crit:'手工先验表达力有限；TwIST 等迭代法重建时间长；端到端忽略 HSI 内部结构',
+ how:'深度子空间投影先验（低秩）+ 半二次分裂展开成网络',
+ frame:'TWIST / TV → 手工先验正则 → 端到端学习（按<b>先验来源</b>分）',
+ layers:[
+  '<b>① 传统迭代</b>：TWIST [7] 是最早用于 DCCHI 的重建算法，用 TV 正则约束空间平滑性；后续引入非局部相似 [8]、低秩 [9,10] 等手工先验。<b>缺陷：依赖迭代，重建时间长。</b>',
+  '<b>② 端到端学习</b> [12]–[16]：在质量与速度上均有显著改进，<b>但粗暴地学习压缩图到 HSI 的映射，忽略了 HSI 的内部结构</b>，缺乏跨系统灵活性。',
+  '<b>③ 折中尝试</b>：自编码器 [12] 用预训练网络充当非线性先验，却<b>没利用低秩先验</b>；HSCNN [13] 先用 TWIST 再喂 CNN，<b>无法端到端训练</b>，效果不理想。'],
+ quotes:[],
+ data:'数据集：CAVE、哈佛（Harvard）、ICVL、EO-1；指标：RMSE、PSNR、SAM、SSIM。',
+ src:'出处：DSPP_中文.md 第 14–20 行、第 139–148 行'},
+
+{id:'dauhst',name:'DAUHST',yy:2022,cam:'single',era:4,x:22,chips:['单相机','Transformer','闭式解'],
+ venue:'2022 · NeurIPS（第 36 届）· 清华深研院 / 西湖大学 / ETH / 维尔茨堡大学',
+ role:'<b>交叉点</b>：展开框架里首次放入 Transformer，并显式估计退化程度',
+ route:'展开 + Transformer',mech:'退化感知展开 + 双域注意力',
+ crit:'基于模型需手调参数、PnP 网络固定、端到端忽略物理模型、CNN 缺长距依赖',
+ how:'双域（空域 + 频域）注意力嵌入展开框架',
+ frame:'基于模型 / PnP / 端到端 / 深度展开（按<b>求解范式</b>分 · 最通用的四分法）',
+ layers:[
+  '<b>(i) 基于模型</b> [18,26-32]：靠手工先验（TV [30]、稀疏 [18,26]、低秩 [27]）。理论可解释，<b>但需手动调参拖慢重建，且表示能力与泛化能力有限</b>。',
+  '<b>(ii) PnP</b> [33-38]：把预训练去噪网络插入传统模型。<b>但网络固定不重训，限制性能</b>。',
+  '<b>(iii) 端到端</b> [12,24,40,41]：CNN 直接学测量到 HSI 的映射。<b>属暴力映射，忽略 CASSI 工作原理</b>，缺可解释性与跨硬件灵活性。',
+  '<b>(iv) 深度展开</b> [43-49]：可解释 + 有深度学习的性能，<b>但存在两问题</b>：(a) 未估计 CASSI 的退化模式与不适定程度；(b) 主要基于 CNN，难捕捉非局部自相似与长距依赖。',
+  '<b>外加一层</b>：Transformer 的两难——全局 Transformer 复杂度随空间维二次增长；局部 Transformer 感受野受窗口限制。'],
+ quotes:['为了解决上述问题，本文首先基于最大后验（MAP）理论提出了一个原则性的退化感知展开框架（DAUF）……'],
+ data:'',src:'出处：DAUHST_中文.md 第 57–72 行（第 1–2 页）'},
+
+{id:'mst',name:'MST',yy:2022,cam:'single',era:3,x:14,chips:['单相机','Transformer','端到端'],
+ venue:'2022 · CVPR · 清华深研院 / 西湖大学 / ETH',
+ role:'<b>范式确立</b>：把 token 从像素改成波段，使注意力矩阵降到 28×28',
+ route:'光谱维 Transformer',mech:'光谱维自注意力（token = 波段）+ 掩膜引导 MM',
+ crit:'空间自注意力的 token 数随分辨率平方增长，直接用于 HSI 算不动',
+ how:'每个波段的整图当作一个 token（注意力仅 28×28）+ 掩膜引导 MM',
+ frame:'手工先验 → CNN 端到端 → 空间 / 光谱 Transformer（按<b>骨干网络</b>分）',
+ layers:[
+  '<b>① 手工先验</b>：TV、稀疏、低秩等，靠迭代求解。',
+  '<b>② CNN 端到端</b>：学习测量到 HSI 的映射，缺物理可解释性。',
+  '<b>③ Transformer</b>：把自注意力引入 HSI 重建，但空间自注意力的 token 数随分辨率平方增长，直接用于高光谱算不动。',
+  '<b>它批评的两点</b>：已有方法在<b>光谱相似性建模</b>与<b>掩膜引导效应</b>两方面存在不足——前者对应 Spectral-wise MSA，后者对应 Mask-guided Mechanism。'],
+ quotes:[],data:'',
+ src:'出处：MST 中文学习站（MST/website/index.html）中文概述部分；PDF 原文未逐句核对'},
+
+{id:'in2set',name:'In2SET',yy:2024,cam:'dual',era:5,x:58,chips:['双相机','Transformer','CG 近似'],
+ venue:'2023–2024 · 北京理工大学 / 北京师范大学（译文未标注卷期）',
+ role:'<b>Transformer 补齐双相机</b>：把 PAN 当先验源，双重利用',
+ route:'Transformer + 展开',mech:'内部相似性代理 + 外部相似性对齐',
+ crit:'PAN 引导方法只从单一角度建模跨模态相关性',
+ how:'用 PAN 内部相似性作 HSI 内部相似性的代理先验 + 外部相似性做跨模态对齐',
+ frame:'手工先验 / 数据驱动先验 / PAN 引导重建（按<b>先验建模方式</b>分 · 双相机专属）',
+ layers:[
+  '<b>2.1 手工设计先验</b>：TV [39,54,55]（会抑制重要高频细节）、稀疏表示 [3,41,52]、低秩 [30,47,56]。<b>缺点：需大量手动调参，难以有效表示复杂场景。</b>',
+  '<b>2.2 数据驱动先验</b>：HyperReconNet [44]、λ-net [33]、TSA-Net [31]、DNU [46]、DGSMP [23]。<b>早期仍依赖一般图像先验，忽略了 PAN 图像连续完整的空间特性。</b>',
+  '<b>2.3 PAN 引导重建</b>：ANSR [42,45]、PFusion [21]、PIDS [13]。<b>两大限制</b>：一是依赖手工先验约束、需手动调参；二是<b>只从单一角度</b>建模跨模态相关性，未利用结构、纹理、亮度、对比度、语义的多方面一致性。'],
+ quotes:['总之，准确地利用 PAN 图像引导的先验建模是进一步提高重建质量的关键。'],
+ data:'',src:'出处：In2SET_中文.md 第 56–67 行（相关工作 2.1–2.3）'},
+
+{id:'dgf',name:'DCCHI-DIP-GF',yy:2023,cam:'dual',era:6,x:54,chips:['双相机','DIP','免训练'],
+ venue:'2023 · Applied Optics 62(14) · 杭州电子科技大学',
+ role:'<b>无监督进入双相机</b>：摆脱训练集依赖',
+ route:'无监督 DIP',mech:'DIP 自监督 + PAN 分支 + 引导滤波',
+ crit:'基于模型要手调参数；有监督方法泛化差；单 CASSI 的 PnP-DIP 丢空间细节',
+ how:'PAN 分支估空间细节 + CASSI 分支保光谱 + DIP 自监督 + 引导滤波',
+ frame:'快照系统 → 双相机传统重建 → 端到端 → DIP（按<b>是否需训练</b>分）',
+ layers:[
+  '<b>① 快照成像系统</b>：CASSI 以牺牲空间信息换取光谱信息。',
+  '<b>② 双相机重建</b>：加 PAN / RGB 分支补偿空间信息，但<b>传统方法（TV / 非局部 / 低秩）依赖手工先验、需要调参</b>。',
+  '<b>③ 端到端深度方法</b>：性能强，<b>但依赖训练数据</b>，跨数据域泛化差。',
+  '<b>④ DIP 类</b>：免训练，但已有的 PnP-DIP 面向单 CASSI，<b>空间细节不足</b>。'],
+ quotes:[],
+ data:'数据集：CAVE、ICVL；指标：PSNR、SSIM、ERGAS；对照组含 DCCHI-TV、TSA-Net、ANSR、DCCHI-DeSCI。',
+ src:'出处：DCCHI-GF_中文.md 第 19–26 行、第 42–50 行、第 192–204 行'},
+
+{id:'adu',name:'AD-Unfolding',yy:2025,cam:'dual',era:5,x:82,chips:['双相机','跨光谱注意力','分块交替'],
+ venue:'2025 · IEEE TIP 34 · 西安电子科技大学',
+ role:'<b>范式边界的开拓者</b>：明确宣告「依赖闭式解的展开在双相机上行不通」，并给出替代',
+ route:'免闭式解展开',mech:'拆子问题交替求解 + 跨光谱注意力',
+ crit:'双相机结构破坏 A<sup>T</sup>A 对角性，闭式解算不动，模型法与依赖闭式解的展开网络双双受阻',
+ how:'拆成 CASSI 子问题与 PAN 子问题交替求解 + 跨光谱 Transformer（GQA 控参数）',
+ frame:'基于模型 / PnP / DUNs，再按「梯度下降 or 闭式解」二次切分（按<b>数据子问题怎么解</b>分）',
+ layers:[
+  '<b>① 基于模型</b>：TV [4,11,55]、低秩 [20,27]。<b>理论保证强、可解释，但手工先验表示能力有限，重建质量往往较差。</b>',
+  '<b>② PnP</b> [9,10,29,33,52,56]：用预训练去噪器隐式表达先验子问题，在可解释性与性能间取得平衡。',
+  '<b>③ DUNs</b> [7,16,17,22,23,46,50]：每阶段用独立可训练去噪器，而非全程共享一个预训练网络。'],
+ quotes:[
+  '所有上述方法都需要使用梯度下降或闭式解来解决数据子问题。与梯度下降相比，闭式解通常更准确且收敛更快。',
+  '高效获得闭式解高度依赖于传感矩阵与其转置的乘积是对角矩阵这一性质。然而，DCCHI 系统的双相机结构破坏了这种对角性质，使得难以高效且准确地以闭式解形式解决数据子问题，从而阻碍了依赖此类闭式解的方法的应用。'],
+ data:'',src:'出处：AD-Unfolding_中文.md 第 26–35 行（相关工作 II-A）'},
+
+{id:'issdip',name:'ISS-DIP',yy:2024,cam:'dual',era:6,x:74,chips:['双相机','DIP','免训练'],
+ venue:'2024 · Optics Communications 552 · 杭州电子科技大学',
+ role:'<b>无监督的改良</b>：解决 DIP 随机初值导致的不稳定',
+ route:'无监督 DIP',mech:'RGB-光谱结构相似性初值 + DIP',
+ crit:'TV 先验会丢细节且需按场景调参；有监督依赖大训练集、泛化不理想',
+ how:'RGB 与光谱的结构相似性求初值 + DIP 迭代 + RGB 三通道引导滤波',
+ frame:'扫描 → CASSI → 双相机 → 有监督深度 → 无监督深度（按<b>技术代际</b>分 · 五段式演进）',
+ layers:[
+  '<b>① 传统扫描式</b>：逐点 / 逐行采集，耗时。',
+  '<b>② CASSI 快照</b>：一次曝光得 2D 测量。',
+  '<b>③ RGB 双相机</b>：引入 RGB 分支提升重建速度与质量。',
+  '<b>④ 有监督深度学习</b>：性能强，<b>但依赖大量训练数据、泛化差</b>。',
+  '<b>⑤ 无监督 / 自监督</b>：DIP 兴起，用网络结构本身当正则，摆脱数据集依赖。',
+  '<b>另批评</b>：传统 TV 类先验<b>会丢失细节且需按场景调参</b>。'],
+ quotes:[],
+ data:'数据集：CAVE、ICVL；指标：PSNR、ERGAS、SAM、SSIM。',
+ src:'出处：ISS-DIP_中文.md 第 23–27 行、第 48–55 行、第 362–378 行'},
+
+{id:'unet',name:'U-Net',yy:2015,cam:'none',era:0,x:50,chips:['通用骨干'],
+ venue:'2015 · MICCAI · 通用骨干',
+ role:'<b>通用骨干</b>：本身不做 HSI 重建，而是被上表中的网络当作骨架借用',
+ route:'编解码 + 跳跃连接',mech:'编解码 + 跳跃连接',
+ crit:'不属本体系',how:'作为骨干网络被各重建网络借用',
+ frame:'—',layers:[],quotes:[],data:'',src:'编外节点 · 不属本体系'}
+];
+/* ============================================================
+   DATA · 地层 / 空白信标
+   ============================================================ */
+const ORDER=['cassi','dcchi','dspp','dauhst','mst','dgf','in2set','issdip','adu'];
+const DIMS=[
+{no:'01',k:'研究背景',sub:'BACKGROUND',
+ ask:'它出现时，现实卡在哪一步？',
+ ok:'能用一句具体约束说清它为什么必须被提出，而不是「效果不够好」',
+ cols:['当时的成像与数据条件','它要解决的现实痛点','不做会怎样'],
+ rows:{
+  cassi:['摆扫 / 推扫 / 滤光片轮为主流，采集靠「时间换光谱」','动态场景拍不了、狭缝挡光导致 SNR 差、速度被扫描方式锁死','只能拍静止目标，通量与时间分辨率都上不去'],
+  dcchi:['单相机 CASSI 已能快照，但重建质量被单次测量的欠定性压住','一次编码测量信息不足，空间细节与光谱都容易糊','只能靠更强先验硬撑，算法越来越重'],
+  dspp:['双相机 CASSI 已有，先验多为 TV / 稀疏等手工正则','手工先验表达力有限，换场景就要重调参','重建上限被先验形式锁死，跨数据集泛化差'],
+  dauhst:['展开网络已成熟，但普遍假设退化程度已知且固定','真实场景的噪声与模糊随波段、随场景变化','一套参数对付所有退化，真实数据上掉点'],
+  mst:['CASSI 展开网络的去噪器仍是 CNN，感受野受限','像素级 token 让注意力复杂度到 (HW)²，算力吃不消','全局光谱相关性用不上，长程依赖建模不足'],
+  dgf:['有监督方法依赖大规模配对训练集','真实场景拿不到干净的高光谱真值','换场景就要重训，落地成本高'],
+  in2set:['双相机已能提供 PAN，但 PAN 只被当成额外约束','PAN 与 HSI 在结构、纹理、亮度上的多方面一致没被用上','空间细节补不进去，双相机的第二路被浪费'],
+  issdip:['DIP 类方法已能免训练重建，但初值靠随机','初值随机导致结果不稳、收敛慢、每次跑都不一样','无法复现，实用性受限'],
+  adu:['双相机展开网络依赖数据子问题的闭式解','加 PAN 后 ΦᵀΦ 不再对角，闭式解不存在或代价过高','只能近似求逆，精度与速度互相拖累']},
+ synth:'九篇的背景其实是四个阶段的痛点：拍不到（CASSI）→ 拍到了但太欠定（DCCHI）→ 先验太手工（DSPP / MST / DAUHST）→ 双相机下先验与求解都不适配（In2SET / ADU）。看背景就是看它接的是哪一代的坑。',
+ trap:'别把「性能不够好」当背景。背景必须是一个可指认的现实约束（拍不了、拿不到真值、闭式解不存在），否则后面的 gap 一定站不住。'},
+
+{no:'02',k:'国内外研究现状',sub:'LANDSCAPE',
+ ask:'它把自己放在哪条线上？认为前人做到哪一步？',
+ ok:'能说出它对标的两三个具体前人工作，以及那些工作卡在哪个环节',
+ cols:['它归入哪条研究线','它对标的主要前人工作','它认为前人到哪一步'],
+ rows:{
+  cassi:['快照光谱成像 · 成像体制','CTIS、多路复用成像、各类扫描式方案','能快照了，但要牺牲空间或光谱分辨率'],
+  dcchi:['成像体制 · 双相机','单相机 CASSI、混合相机方案','单相机欠定性强，重建条件差'],
+  dspp:['先验建模 · 低秩 / 子空间','TV、稀疏、非局部相似、手工低秩','手工先验有表达上限，推理也慢'],
+  dauhst:['展开网络 · 退化感知','MST 等 Transformer 展开网络','都假设退化已知，真实数据不稳'],
+  mst:['展开网络 · Transformer 先验','CNN 去噪器的展开网络（如 DGSMP）','受限于局部感受野与算力'],
+  dgf:['无监督 / 免训练重建','DCCHI-TV、TSA-Net、ANSR、DeSCI','免训练方法的精度仍落后有监督'],
+  in2set:['双相机重建 · 跨模态融合','ANSR、PFusion、PIDS、DCCHI-DIP-GF','PAN 只做单向引导，没用到相似性'],
+  issdip:['无监督 · DIP 改进','原始 DIP 及其高光谱变体','初值随机，结果不稳定'],
+  adu:['双相机展开 · 求解器设计','依赖闭式解的展开网络（含 In2SET）','闭式解在双相机下不再成立']},
+ synth:'现状的差异，本质是它们站在不同的线上：体制线只有前两篇，先验线最拥挤（DSPP / MST / DAUHST / In2SET），监督线是 DGF 与 ISS-DIP，求解线几乎只有 ADU。',
+ trap:'别把「前人效果差」写成现状。现状要写清前人做到了哪一步、卡在哪个具体环节，否则创新点像是凭空来的。'},
+
+{no:'03',k:'创新点',sub:'CONTRIBUTION',
+ ask:'它到底新在哪？这个新属于哪一类？',
+ ok:'能用一句话说出来，且这句话能解释它为什么非要引入那个关键设计',
+ cols:['一句话创新','创新类型','强度判断'],
+ rows:{
+  cassi:['用编码孔径 + 单色散把 3D 立方体压成一次 2D 曝光','体制 / 观测模型','从 0 到 1，奠基级'],
+  dcchi:['在 CASSI 之外并一路不编码相机，多一组空间测量','体制','强，但本质是加测量'],
+  dspp:['把低秩先验写成可学习投影块，嵌进 HQS 展开','先验','强，先验从手工变可学习'],
+  dauhst:['从测量里估退化，再用空域 + 频域双域注意力去噪','假设 + 模块','中，同骨干上的补强'],
+  mst:['token 由像素改为整幅波段图，注意力降到 C×C','模块 / 结构','强，改变了注意力的建模对象'],
+  dgf:['把 DIP 与引导滤波结合，双相机下免训练重建','监督方式','中，组合创新'],
+  in2set:['用 PAN 的空间相似性 + 跨模态一致性替代单向引导','先验 / 模块','强，改变了 PAN 的使用方式'],
+  issdip:['用 RGB 与光谱的结构相似性来定初值','假设 / 训练策略','弱到中，补丁型'],
+  adu:['把数据子问题拆成 CASSI / PAN 交替，绕开闭式解','求解器','强，动的是解法本身']},
+ synth:'六个创新里真正改变问题结构的是 CASSI（体制）、MST（token 对象）、In2SET（PAN 用法）、ADU（求解器）；DCCHI 是加测量，DAUHST 与 ISS-DIP 是补丁，DGF 是组合。写综述要区分这三级。',
+ trap:'别把「加模块涨点」都算创新。判断标准很简单：去掉它，方法还成不成立；成立就是补丁，不成立才是结构创新。'},
+
+{no:'04',k:'体系定位',sub:'POSITION',
+ ask:'它是这个体系里的哪一类方法？',
+ ok:'四列都能填满，且能指出这一格里还有谁、彼此差在哪',
+ cols:['体制','方法类型','求解方式','监督'],
+ rows:{
+  cassi:['单相机 CASSI','压缩感知 + 手工先验','迭代优化（GPSR 等）','无监督（无训练）'],
+  dcchi:['双相机 DCCHI','压缩感知 + 手工先验','迭代优化','无监督'],
+  dspp:['双相机','深度展开 + 可学习低秩','HQS 展开','有监督'],
+  dauhst:['单相机','深度展开 + Transformer','退化感知展开','有监督'],
+  mst:['单相机','端到端 + 光谱 Transformer','端到端回归','有监督'],
+  dgf:['双相机','DIP + 引导滤波','逐图优化（免训练）','自监督'],
+  in2set:['双相机','深度展开 + 双相似性 Transformer','HQS 展开 + CG','有监督'],
+  issdip:['单相机（PG-SIP 框架）','DIP 改进','逐图优化','自监督'],
+  adu:['双相机','深度展开 + 跨光谱 Transformer','交替展开（免闭式解）','有监督']},
+ synth:'四列一起看，九篇刚好铺满一张网格：单 / 双相机 × 手工先验 / 展开网络 / DIP × 迭代 / 展开 / 逐图优化 × 无监督 / 自监督 / 有监督。分层只看第三列：DSPP 与 DAUHST 都在「展开 + 闭式解」，In2SET 与 ADU 落到「展开 + 免闭式解」，MST 是「端到端」，DGF 与 ISS-DIP 是「逐图优化」。',
+ trap:'别用「SOTA」当定位。定位要能回答：换掉体制、换掉求解器、换掉监督方式，它还成不成立？四列里有一列变了，方法通常就不能直接搬。'},
+
+{no:'05',k:'阅读注意',sub:'READING',
+ ask:'读这篇时哪里最容易误解、必须核对什么？',
+ ok:'能列出至少一个「名字与实现不符」和一个「原文没给」的点',
+ cols:['最容易误解的地方','必须核对的公式 / 表','原文没给的'],
+ rows:{
+  cassi:['以为它是单像素成像；实际是编码孔径 + 色散，输出仍是 2D 测量','式 (1) 的 y = Φx，Φ 由掩膜与色散共同决定','重建迭代的具体参数与停止准则'],
+  dcchi:['以为两路共用同一编码；实际 PAN 支路不编码','两路测量方程与相干性 μ(Φ) 的分析','分束光损与配准误差的定量影响'],
+  dspp:['以为 B 是固定低秩基；实际 B 由各 stage 的 H₁ 现算','P = B(BᵀB)⁻¹Bᵀ 与 c = 5','c 的选取依据；SSP 输出是否仍严格低秩'],
+  dauhst:['以为退化估计是额外的监督分支；实际从测量里推','退化表示与双域注意力的衔接方式','退化估计误差如何向后传播'],
+  mst:['以为 token 是像素块；实际是整幅波段图','光谱注意力的 Q/K/V 形状','头数与层数的完整配置'],
+  dgf:['以为完全不用先验；实际用了引导滤波与 PAN','DIP 损失与引导滤波的耦合方式','迭代轮数与停止条件'],
+  in2set:['以为 intra 是两个分支；实际 MHA-C 与 MHA-S 并联才叫 intra','式 (11)(12) 与 CRW 的余弦门控；Table 2 的相关性','NPL 的分块参数 M、注意力头数'],
+  issdip:['以为它换掉了 DIP 的网络；实际主要改初值','初值构造方式与损失函数','初值权重与融合系数'],
+  adu:['以为只是把 CG 换成 ADMM；实际是拆子问题结构','交替更新的两个子问题与 GQA','交替轮数与收敛判据']},
+ synth:'九篇的坑集中在三类：名字与实现不符（NPL 的 P、CASSI 不是单像素）、假设被当成定理（PAN 代理、退化已知）、原文缺参数（M、头数、权重）。读之前先列这三类清单，效率会高很多。',
+ trap:'别只看正文。这类论文的关键信息常在补充材料、图表标题和官方代码里；凡正文写「详见补充材料」的地方，往往正是复现的关键。'},
+
+{no:'06',k:'论文关系',sub:'ROUTES',
+ ask:'这九篇之间是谁接了谁、各自动了哪一维？',
+ ok:'能画出继承链，并说清每处改动的性质：换体制 / 换先验 / 换求解 / 换监督',
+ cols:['接着谁做 / 对照谁','动了哪一维','关系性质'],
+ rows:{
+  cassi:['对标整类扫描式与快照方案（扫帚式、推扫、可调滤光片、多路复用、CTIS）','01 背景 + 03 创新：体制从 0 到 1','奠基'],
+  dcchi:['接 CASSI 的算子，再并一路不编码的 PAN','04 定位：体制扩展','体制扩展'],
+  dspp:['接 DCCHI 的重建任务，接低秩 / 子空间先验线','02 现状：先验线；03 创新：手工 → 可学习','先验升级'],
+  dauhst:['接 MST 的 Transformer 展开网络，补退化感知','01 背景：真实退化；03 创新：补强','同骨干补丁'],
+  mst:['接 CASSI 展开网络，替换其中的 CNN 去噪器','03 创新：token 对象重定义','结构创新'],
+  dgf:['接 DCCHI + DIP 两条线，把无监督搬到双相机','04 定位：监督换轨','监督换轨'],
+  in2set:['接 DCCHI 体制，借 MST 的光谱自注意力','03 创新：PAN 用法；06 关系：单向 → 双向','先验融合'],
+  issdip:['接 DIP 类方法，补初值不稳定这个洞','03 创新：初值构造','补丁型'],
+  adu:['接双相机展开网络（含 In2SET），不再求逆','04 定位：求解器；03 创新：拆子问题','求解器重构']},
+ synth:'九篇不是一条直线，而是「两处体制跳变 + 一串先验替换 + 一次解法重构」：CASSI → DCCHI 换硬件，此后再没人动体制；DSPP、MST、DAUHST、In2SET 反复换先验；到 ADU 才回头动求解器。',
+ trap:'别把「同一骨干上加模块」当继承。DAUHST 之于 MST、ISS-DIP 之于 DIP 都是补丁；In2SET 也不是 DAUHST 的续作，两者体制不同。'}
+];
+
+
+/* ============================================================
+   RENDER · 总览 / 六维 / 档案 / 导航
+   ============================================================ */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const CAMN={single:'单相机',dual:'双相机',none:'编外'};
+const byId=id=>PAPERS.find(p=>p.id===id);
+const link=p=>`<a href="#d-${p.id}" onclick="openPaperById('${p.id}');return false;">${p.name}</a>`;
+const venueOf=p=>p.venue.replace(/^\d{4}(?:[–-]\d{4})?\s*·\s*/,'').split(' · ')[0];
+
+function relCls(t){
+  if(/奠基/.test(t))return 'r0';
+  if(/体制/.test(t))return 'r1';
+  if(/先验/.test(t))return 'r2';
+  if(/补丁/.test(t))return 'r3';
+  if(/监督/.test(t))return 'r4';
+  if(/求解|重构/.test(t))return 'r5';
+  if(/结构/.test(t))return 'r6';
+  return '';
+}
+
+function renderOverview(){
+  const rows=ORDER.map(id=>{
+    const p=byId(id), pos=DIMS[3].rows[id]||[], inn=(DIMS[2].rows[id]||[])[0]||'';
+    return `<tr>
+      <td class="k">${link(p)}<em class="w" title="${p.venue}">${venueOf(p)}</em></td>
+      <td><span class="dt ${p.cam}"></span>${CAMN[p.cam]}</td>
+      <td><span class="lb">L0${p.era}</span></td>
+      <td>${p.route}</td>
+      <td>${pos[1]||''}</td>
+      <td>${pos[2]||''}</td>
+      <td>${pos[3]||''}</td>
+      <td>${inn}</td>
+    </tr>`;
+  }).join('');
+  $('#ov').innerHTML=`
+    <div class="tscroll">← 横向滑动可看全部 8 列 →</div>
+    <div class="tbl ov"><table>
+      <colgroup>
+        <col style="width:13.5%"><col style="width:5.5%"><col style="width:5%"><col style="width:9%">
+        <col style="width:15%"><col style="width:14.5%"><col style="width:8%"><col>
+      </colgroup>
+      <thead><tr><th>论文 / 出处</th><th>体制</th><th>范式层</th><th>路线</th><th>方法类型</th><th>求解方式</th><th>监督</th><th>一句话创新</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="routebar">
+      <div><b>体制线</b><code>CASSI → DCCHI</code><br>换硬件，之后停手</div>
+      <div><b>先验线</b><code>DSPP → MST → DAUHST → In2SET</code></div>
+      <div><b>求解线</b><code>In2SET（CG）→ AD-Unfolding（拆子问题）</code></div>
+      <div><b>监督线</b><code>DCCHI-DIP-GF / ISS-DIP</code><br>DIP 免训练</div>
+    </div>
+    <p class="note">体系外参考：U-Net（2015，MICCAI）不是 HSI 重建方法，只作为被借用的通用骨干，未计入九篇与六维表格。</p>`;
+}
+
+function sectionHTML(d,i){
+  const rows=ORDER.map(id=>{
+    const p=byId(id), c=(d.rows[id]||[]);
+    const cells=c.map((x,j)=>{
+      const last=(d.no==='06'&&j===c.length-1);
+      return `<td>${last?`<span class="rel ${relCls(x)}">${x}</span>`:x}</td>`;
+    }).join('');
+    return `<tr><td class="k">${link(p)}<em>${p.yy}</em></td>${cells}</tr>`;
+  }).join('');
+  return `<section class="sec" id="s${i+1}">
+    <div class="sec-head">
+      <span class="no">${d.no}</span><h2>${d.k}</h2><span class="en">${d.sub}</span>
+      <span class="cnt">9 篇 × ${d.cols.length} 列</span>
+    </div>
+    <div class="ask">
+      <p><b>这一维要回答</b>${d.ask}</p>
+      <p><b>验收标准</b>${d.ok}</p>
+    </div>
+    <div class="tbl"><table>
+      <colgroup><col style="width:13.5%">${d.cols.map(()=>'<col>').join('')}</colgroup>
+      <thead><tr><th>论文</th>${d.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="duo">
+      <p class="syn"><b>横向结论</b>${d.synth}</p>
+      <p class="trap"><b>最容易漏的点</b>${d.trap}</p>
+    </div>
+  </section>`;
+}
+
+function renderDims(){
+  $('#dims').innerHTML=DIMS.map(sectionHTML).join('');
+}
+
+function dossier(p){
+  const chips=(p.chips||[]).map(c=>`<span>${c}</span>`).join('');
+  return `<details class="card" id="d-${p.id}">
+    <summary><span class="dt ${p.cam}"></span><b>${p.name}</b><em>${p.yy}</em>
+      <span class="sumtags">${chips}</span><span class="chev">+</span></summary>
+    <div class="dbody">
+      <p class="venue">${p.venue}</p>
+      <p class="role">${p.role}</p>
+      <div class="dgrid">
+        <div><h6>它批评的缺陷</h6><p>${p.crit}</p></div>
+        <div><h6>核心做法</h6><p>${p.how}</p></div>
+        <div><h6>关键机制</h6><p>${p.mech}</p></div>
+        <div><h6>分类框架</h6><p>${p.frame}</p></div>
+      </div>
+      ${p.layers.length?`<h6>论文里的现状分层</h6><ul>${p.layers.map(l=>`<li>${l}</li>`).join('')}</ul>`:''}
+      ${p.quotes.length?`<h6>原文摘录</h6>${p.quotes.map(q=>`<blockquote>${q}</blockquote>`).join('')}`:''}
+      ${p.data?`<h6>数据集与指标</h6><p>${p.data}</p>`:''}
+      <p class="src">${p.src}</p>
+    </div>
+  </details>`;
+}
+
+function renderDossiers(){
+  const all=ORDER.map(byId);
+  const un=PAPERS.find(p=>p.id==='unet');
+  if(un)all.push(un);
+  $('#dossiers').innerHTML=all.map(dossier).join('');
+}
+
+window.openPaperById=id=>{
+  const el=document.getElementById('d-'+id);
+  if(!el)return;
+  el.open=true;
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+};
+
+function spy(){
+  const links=[...$$('.jump a')];
+  const secs=[...$$('main section[id]')];
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting)return;
+      links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));
+    });
+  },{rootMargin:'-104px 0px -70% 0px',threshold:0});
+  secs.forEach(s=>io.observe(s));
+}
+
+renderOverview();
+renderDims();
+renderDossiers();
+spy();
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(/^[0-7]$/.test(e.key)){
+    const el=document.getElementById('s'+e.key);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+});
+</script>
+</body>
+</html>

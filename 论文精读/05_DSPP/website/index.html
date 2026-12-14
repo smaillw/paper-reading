@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSPP 论文学习站 · 面向双相机压缩高光谱成像的深度子空间投影先验</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  /* ===== 可折叠批注 ===== */
+  details.note, details.warnbox{padding:0;}
+  details.note > summary, details.warnbox > summary{
+    cursor:pointer; list-style:none; display:flex; gap:8px; align-items:flex-start;
+    padding:10px 16px; font-size:14.5px; font-weight:600; color:var(--ink); outline:none;
+  }
+  details.note > summary::-webkit-details-marker,
+  details.warnbox > summary::-webkit-details-marker{display:none;}
+  details.note > summary::before,
+  details.warnbox > summary::before{
+    content:"▸"; flex:0 0 auto; color:var(--acc2); font-size:13px; line-height:1.75;
+  }
+  details.warnbox > summary::before{color:var(--warn);}
+  details.note[open] > summary::before,
+  details.warnbox[open] > summary::before{content:"▾";}
+  details.note > summary:focus-visible,
+  details.warnbox > summary:focus-visible{box-shadow:inset 0 0 0 2px rgba(36,86,200,.35); border-radius:6px;}
+  details.note > summary .fold-lead,
+  details.warnbox > summary .fold-lead{
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  }
+  details.note > .fold-body,
+  details.warnbox > .fold-body{padding:0 16px 10px 34px;}
+  details.note > .fold-body > :first-child,
+  details.warnbox > .fold-body > :first-child{margin-top:0;}
+  .tabcap{font-size:13px; color:var(--mut); text-align:center; margin:6px 0 18px;}
+  @media print{
+    details.note > .fold-body,
+    details.warnbox > .fold-body{display:block !important;}
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .concept-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin:14px 0;
+  }
+  .concept-card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .concept-card h4{color:var(--acc); font-size:15px; margin-bottom:6px;}
+  .concept-card p{font-size:14px; margin:0;}
+  /* ===== 2.3.2 SSP 块数据流示意 ===== */
+  .sspflow{width:100%; height:auto; font-family:"Segoe UI","Microsoft YaHei",sans-serif;}
+  .sspflow rect{stroke-width:1.2;}
+  .sspflow .bb{fill:var(--code); stroke:#c9d8f2;}
+  .sspflow .bg2{fill:#e8f6f1; stroke:#c8e8dd;}
+  .sspflow .bw{fill:var(--card); stroke:var(--line);}
+  .sspflow .grp{fill:none; stroke:var(--acc); stroke-width:1.3; stroke-dasharray:6 4;}
+  .sspflow text{fill:var(--ink2);}
+  .sspflow .t1{fill:var(--acc); font-weight:700; font-size:13px;}
+  .sspflow .t2{fill:var(--ink); font-weight:600; font-size:12px;}
+  .sspflow .t3{fill:var(--mut); font-size:11px;}
+  .sspflow .ar{fill:none; stroke:var(--mut); stroke-width:1.4; stroke-linejoin:round;}
+  .sspflow .ar2{fill:none; stroke:var(--acc2); stroke-width:1.4; stroke-linejoin:round; stroke-dasharray:5 4;}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><span class="cur" title="DSPP：深度子空间投影先验">DSPP</span><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：双相机数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>DSPP 学习站</b>
+  <nav class="topnav">
+    <a href="#s1">摘要</a><a href="#s2">引言</a><a href="#s3">DCCHI 模型</a>
+    <a href="#s4">优化与展开</a><a href="#s5">SSP 先验</a><a href="#s6">训练细节</a>
+    <a href="#s7">实验</a><a href="#s8">结论</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s1">0 标题与摘要</a>
+  <a href="#s2">1 引言</a>
+  <a href="#s3">2.1 DCCHI 成像模型</a>
+  <a href="#s4">2.2 优化算法与展开网络</a>
+  <a href="#s5">2.3 深度子空间投影先验</a>
+  <a href="#s6">2.4 训练细节</a>
+  <a href="#s7">3 实验</a>
+  <a href="#s8">4 结论</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ==================== s1 标题与摘要 ==================== -->
+<section id="s1">
+  <h1>Learning Deep Subspace Projection Prior for Dual-Camera Compressive Hyperspectral Imaging</h1>
+  <p class="lead"><b>中文题名：</b>学习深度子空间投影先验用于双相机压缩高光谱成像（简称 <b>DSPP</b> / 网络名 <b>SSP-net</b>）</p>
+  <div class="badges">
+    <span class="badge">IEEE GRSL · Vol.19 · 2022 · 5 页短文</span>
+    <span class="badge g">Chen Xiaoyang · Yang Jingxiang · Xiao Liang（南京理工大学）</span>
+    <span class="badge o">关键词：压缩感知 / 深度展开网络 / 高光谱成像 / 子空间投影</span>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">摘要翻译</h3>
+    <p>编码孔径快照光谱成像（CASSI）以 2D 编码图像的形式采集 3D 高光谱图像（HSI）。<b>双相机压缩高光谱成像（DCCHI）</b>通过增加一路并行的互补全色相机，能有效提升重建质量。已有若干基于正则化的方法被提出用于双相机重建，然而这些方法的<b>手工先验</b>在刻画 HSI 复杂内在结构方面能力有限。本文提出为双相机压缩重建<b>学习深度子空间投影先验</b>：首先设计一个由深度子空间投影先验正则化的双相机压缩重建模型，并用交替优化求解；随后把优化过程<b>展开成网络</b>。具体而言，深度子空间投影先验的学习会产生具有<b>低秩特性</b>的特征，从而高效利用 HSI 的光谱相关性。整个双相机压缩重建网络以端到端方式训练。大量实验证实了该方法相对其他最新算法的性能与效率。</p>
+    <details class="note fold" data-fold="dspp-01"><summary><span class="fold-lead"><b>一句话总览：</b>HSI 的几十个波段之间存在强相关性——每个波段图像其实可以由少数几个"基图像"线性组合而成。</span></summary><div class="fold-body"><b>一句话总览：</b>HSI 的几十个波段之间存在强相关性——每个波段图像其实可以由少数几个"基图像"线性组合而成。DSPP 不再手写 TV、稀疏等先验，而是让网络自己<b>学出一个低维子空间，并把特征投影进去</b>，把这个"学到的先验"当作 HQS 展开网络里的近端算子，用于 DCCHI 重建。</div></details>
+  </div>
+</section>
+
+<!-- ==================== s2 引言 ==================== -->
+<section id="s2">
+  <h2>1 引言（Introduction）</h2>
+  <p>HSI 是含有几十到几百个波段的 3D 张量数据，光谱信息丰富，在遥感与各类计算机视觉任务中应用广泛。传统高光谱成像需要分块扫描采集 3D 数据，耗时且无法用于动态场景，因此快照式光谱成像系统受到关注。其中基于压缩感知理论的 <b>CASSI</b> 最受瞩目；但 CASSI 相机专注于采集光谱信息，存在成像质量低、难以实用的问题。近期提出的 <b>DCCHI</b> 利用分光镜引入一台全色相机来采集空间信息，与 CASSI 形成互补，显著提升成像质量。</p>
+
+  <p>然而 DCCHI 的重建方法尚不能令人满意：</p>
+  <ul>
+    <li><b>TwIST</b>：最早用于 DCCHI 的重建算法，用 TV 正则项利用 HSI 的空间平滑性；</li>
+    <li><b>手工先验正则化方法</b>：如非局部相似、低秩特性等，能提升质量，但依赖迭代，重建时间长；</li>
+    <li><b>学习类方法</b>：端到端学习压缩图像到 HSI 的映射，快且质量好，但"暴力学映射"，忽视 HSI 内部结构，对不同成像系统缺乏灵活性；</li>
+    <li><b>自编码器（AE）</b>：拟合 HSI 到自身的映射作为非线性图像先验，但没有利用 HSI 的低秩先验；</li>
+    <li><b>HSCNN</b>：先用 TwIST 初步重建，再以 CNN 精修，但无法端到端训练，效果不理想。</li>
+  </ul>
+
+  <p>本文提出用于双相机重建的<b>深度子空间投影网络（SSP-net）</b>：</p>
+  <ul>
+    <li>不用手工正则项，改用<b>数据驱动先验</b>正则化模型，并用 <b>HQS（半二次分裂）</b>求解；</li>
+    <li>把迭代优化算法展开为深度展开网络；</li>
+    <li>设计一个能学习 HSI <b>低秩先验</b>的深度先验网络；为利用光谱相关性，设计了<b>子空间投影（SSP）块</b>：学习一个低维子空间，并把特征投影到该空间；</li>
+    <li>模型的全部超参数与深度先验网络的参数均由端到端学习获得。</li>
+  </ul>
+
+  <details class="note fold" data-fold="dspp-02"><summary><span class="fold-lead"><b>为什么"光谱低秩"是对的？</b></span></summary><div class="fold-body"><b>为什么"光谱低秩"是对的？</b>自然场景的光谱曲线变化平缓、波段间高度相关：一个含几十个波段的 HSI，其光谱维真正的自由度远小于波段数。数学上说，把所有波段图（每张拉成长度 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi></math> 的向量）排成矩阵，这个矩阵可以用少数 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>≪</mo><mi>C</mi></math> 个基的线性组合近似——也就是说几十张波段图其实"躺"在一个 5 维左右的低维子空间上。本文实验中子空间维度只取 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>=</mo><mn>5</mn></math>，远小于波段数 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math>。把这个结构性事实变成可学习的投影操作，就是 SSP 块的全部动机。</div></details>
+
+  <details class="note fold" data-fold="dspp-03"><summary><span class="fold-lead"><b>"学习先验"相对"手工先验"的升级意义：</b>TV 只懂"空间平滑"、稀疏只懂"少数系数非零"、经典低秩只懂"核范数最小"——它们都是人写死的通用假设，遇到真实 HSI 的复杂光谱—空间耦合结构就力不从心。</span></summary><div class="fold-body"><b>"学习先验"相对"手工先验"的升级意义：</b>TV 只懂"空间平滑"、稀疏只懂"少数系数非零"、经典低秩只懂"核范数最小"——它们都是人写死的通用假设，遇到真实 HSI 的复杂光谱—空间耦合结构就力不从心。学习先验则把"什么样的 HSI 才是真实的"这件事交给数据：网络在大量 HSI 上训练后，子空间基向量本身就是从数据里学出来的，能表达手工先验无法描述的复杂结构；同时由于展开自优化模型，它保留了模型驱动方法的可解释性与对系统的适应性（换相机只需换感知矩阵，不用重新设计先验）。</div></details>
+
+</section>
+
+<!-- ==================== s3 DCCHI 模型 ==================== -->
+<section id="s3">
+  <h2>2.1 双相机压缩高光谱成像（DCCHI 观测模型）</h2>
+  <p>如图 1 所示，CASSI 相机的编码图像由色散元件和编码孔径得到，保留光谱信息；全色图像不经过编码，保留空间信息。双相机成像模型的矩阵形式为：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mtable>
+        <mtr><mtd>
+          <msub><mi>Y</mi><mi>C</mi></msub>
+          <mo>=</mo>
+          <msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub>
+          <mi>X</mi>
+          <mo>+</mo>
+          <msub><mi>n</mi><mi>C</mi></msub>
+        </mtd></mtr>
+        <mtr><mtd>
+          <msub><mi>Y</mi><mi>P</mi></msub>
+          <mo>=</mo>
+          <msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub>
+          <mi>X</mi>
+          <mo>+</mo>
+          <msub><mi>n</mi><mi>P</mi></msub>
+        </mtd></mtr>
+      </mtable>
+    </math>
+    <div class="formula-label">(1)</div>
+  </div>
+
+  <p>其中
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Y</mi><mi>C</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mo>(</mo><mi>M</mi><mo>+</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>N</mi></mrow></msup></math>、
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Y</mi><mi>P</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>M</mi><mi>N</mi></mrow></msup></math> 与
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>M</mi><mi>N</mi><mi>C</mi></mrow></msup></math>
+  分别是压缩图像、全色图像与对应 HSI 的向量化表示；
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>n</mi><mi>C</mi></msub></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>n</mi><mi>P</mi></msub></math> 为两路成像噪声；
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mo>(</mo><mi>M</mi><mo>+</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>N</mi><mo>×</mo><mi>M</mi><mi>N</mi><mi>C</mi></mrow></msup></math> 与
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>M</mi><mi>N</mi><mo>×</mo><mi>M</mi><mi>N</mi><mi>C</mi></mrow></msup></math>
+  分别为 CASSI 相机与全色相机的感知矩阵，可分别由编码孔径图案与相机的光谱响应获得。</p>
+
+  <details class="note fold" data-fold="dspp-04"><summary><span class="fold-lead"><b>直觉：</b>对熟悉单相机 CASSI 的读者，式 (1) 只是把观测方程抄了两遍：<b>同一个 HSI 信号 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math> 被两个不同的"压缩视角"同时观测</b>。</span></summary><div class="fold-body"><b>直觉：</b>对熟悉单相机 CASSI 的读者，式 (1) 只是把观测方程抄了两遍：<b>同一个 HSI 信号 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math> 被两个不同的"压缩视角"同时观测</b>。<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub></math> 行数 <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><mi>M</mi><mo>+</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo>)</mo><mi>N</mi></math> 体现了色散错位：每个波段相对前一波段平移一个像素，所以编码图在色散方向变长；<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub></math> 则相当于把所有波段按光谱响应加权相加（谱积分），空间上不压缩。一路"有光谱没空间分辨率"，一路"有空间没光谱"，信息恰好互补。</div></details>
+
+  <p><b>分块训练策略：</b>HSI 谱—空信息量巨大，整图训练计算量过大，需要切成 patch。Wang 等人注意到：CASSI 图像中的一个 patch 对应 HSI 中的一个<b>斜平行六面体</b>（因色散错位）；而全色图像中的一个 patch 对应 HSI 中的一个<b>长方体</b>。为此本文沿 CASSI 相机的像素位移方向把图像切成若干<b>长条（long strips）</b>，从而实现双相机重建的端到端训练（见图 1）。</p>
+
+  <details class="note fold" data-fold="dspp-05"><summary><span class="fold-lead"><b>为什么沿位移方向切长条？</b></span></summary><div class="fold-body"><b>为什么沿位移方向切长条？</b>色散导致 CASSI 图像中一个像素位置混入了来自 HSI 斜向一列体素的贡献。若按常规方块切 patch，CASSI patch 与全色 patch 对应的 HSI 区域对不上；沿位移方向取长条，两种观测对应的 HSI 区域就能配准，两路数据项才能在同一批体素上共同约束 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math>。</div></details>
+  <figure>
+    <img src="images/fig-1.png" alt="原文 Fig. 1：双相机压缩高光谱成像系统的成像过程">
+    <figcaption>原文 Fig. 1（论文原图，图内英文标注保持不动）：双相机压缩高光谱成像系统的成像过程。入射光经分光镜分为两路：一路进入 CASSI 支路，经编码孔径与色散元件得到保留光谱信息的二维编码图（coded image）；另一路进入全色相机，不编码、保留空间信息（panchromatic image）。</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== s4 优化与展开 ==================== -->
+<section id="s4">
+  <h2>2.2 优化算法与展开网络</h2>
+
+  <h3>2.2.1 正则化模型（式 2）</h3>
+  <p>根据观测模型 (1)，从 CASSI 图像与全色图像重建 HSI 可视为一个优化问题。本文采用如下正则化模型：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>X</mi><mo>^</mo></mover>
+      <mo>=</mo>
+      <munder><mi>arg</mi><mi>X</mi></munder>
+      <mi>min</mi>
+      <msubsup><mrow><mo>‖</mo><msub><mi>Y</mi><mi>C</mi></msub><mo>−</mo><msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub><mi>X</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mi>τ</mi>
+      <msubsup><mrow><mo>‖</mo><msub><mi>Y</mi><mi>P</mi></msub><mo>−</mo><msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub><mi>X</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mi>λ</mi>
+      <mi>R</mi>
+      <mo>(</mo>
+      <mi>X</mi>
+      <mo>)</mo>
+    </math>
+    <div class="formula-label">(2)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> 为平衡参数。前两项是<b>数据保真项</b>，最后一项是<b>正则项</b>。本文不使用手工先验，而是用一个<b>深度先验网络</b>充当 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi><mo>(</mo><mi>X</mi><mo>)</mo></math>，对该问题进行<b>隐式正则化</b>。</p>
+
+  <details class="note fold" data-fold="dspp-06"><summary><span class="fold-lead"><b>直觉：</b>这是标准的 MAP 框架：第一项要求重建的 HSI 经 CASSI 前向模型能复现观测 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Y</mi><mi>C</mi></msub></math>；第二项同理约束全色观测，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 权衡两路相机的可信程度；<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi><mo>(</mo><mi>X</mi><mo>)</mo></math> 负责把解拉向"像真实 HSI"的集合。</span></summary><div class="fold-body"><b>直觉：</b>这是标准的 MAP 框架：第一项要求重建的 HSI 经 CASSI 前向模型能复现观测 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Y</mi><mi>C</mi></msub></math>；第二项同理约束全色观测，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi></math> 权衡两路相机的可信程度；<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi><mo>(</mo><mi>X</mi><mo>)</mo></math> 负责把解拉向"像真实 HSI"的集合。关键区别在于：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math> 不是 TV、不是核范数，而是一个神经网络——我们永远写不出它的显式表达式，这正是"隐式/学习先验"的含义。</div></details>
+
+  <h3>2.2.2 HQS 分裂（式 3）</h3>
+  <p>对该优化模型，引入 HQS（半二次分裂）方法，把问题转化为若干简单子问题。引入辅助变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math>，式 (2) 改写为：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mover><mi>X</mi><mo>^</mo></mover>
+      <mo>=</mo>
+      <munder><mi>arg</mi><mi>X</mi></munder>
+      <mi>min</mi>
+      <msubsup><mrow><mo>‖</mo><msub><mi>Y</mi><mi>C</mi></msub><mo>−</mo><msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub><mi>X</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mi>τ</mi>
+      <msubsup><mrow><mo>‖</mo><msub><mi>Y</mi><mi>P</mi></msub><mo>−</mo><msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub><mi>X</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup>
+      <mo>+</mo>
+      <mi>λ</mi>
+      <mi>R</mi>
+      <mo>(</mo>
+      <mi>V</mi>
+      <mo>)</mo>
+      <mo>+</mo>
+      <mi>μ</mi>
+      <msubsup><mrow><mo>‖</mo><mi>X</mi><mo>−</mo><mi>V</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup>
+    </math>
+    <div class="formula-label">(3)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math> 为惩罚参数。式 (3) 可交替拆成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math> 两个子问题。</p>
+
+  <details class="note fold" data-fold="dspp-07"><summary><span class="fold-lead"><b>HQS 在做什么？</b></span></summary><div class="fold-body"><b>HQS 在做什么？</b>数据项里混着感知矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Φ</mi></math>，先验项里藏着神经网络，直接联合优化无从下手。引入副本 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math> 并用二次惩罚 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><msubsup><mrow><mo>‖</mo><mi>X</mi><mo>−</mo><mi>V</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup></math> 把两者"粘"在一起：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math> 子问题只含二次项（好解），<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math> 子问题只含先验（变成近端算子）。随着迭代 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math> 增大，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>≈</mo><mi>V</mi></math>，回到原问题。</div></details>
+
+  <h3>2.2.3 X-子问题（式 4、5）</h3>
+  <p><b>闭式解：</b><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math>-子问题对 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math> 求导并令梯度为零，得到正规方程的解：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>=</mo>
+      <msup><mrow><mo>(</mo>
+        <msubsup><mi mathvariant="normal">Φ</mi><mi>C</mi><mi>T</mi></msubsup>
+        <msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub>
+        <mo>+</mo>
+        <mi>τ</mi>
+        <msubsup><mi mathvariant="normal">Φ</mi><mi>P</mi><mi>T</mi></msubsup>
+        <msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub>
+        <mo>+</mo>
+        <mi>μ</mi>
+        <mi>I</mi>
+      <mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <mo>(</mo>
+      <msubsup><mi mathvariant="normal">Φ</mi><mi>C</mi><mi>T</mi></msubsup>
+      <msub><mi>Y</mi><mi>C</mi></msub>
+      <mo>+</mo>
+      <mi>τ</mi>
+      <msubsup><mi mathvariant="normal">Φ</mi><mi>P</mi><mi>T</mi></msubsup>
+      <msub><mi>Y</mi><mi>P</mi></msub>
+      <mo>+</mo>
+      <mi>μ</mi>
+      <msub><mi>V</mi><mi>k</mi></msub>
+      <mo>)</mo>
+    </math>
+    <div class="formula-label">(4)</div>
+  </div>
+
+  <p>考虑到大矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi mathvariant="normal">Φ</mi><mi>C</mi><mi>T</mi></msubsup><msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub><mo>+</mo><mi>τ</mi><msubsup><mi mathvariant="normal">Φ</mi><mi>P</mi><mi>T</mi></msubsup><msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub><mo>+</mo><mi>μ</mi><mi>I</mi></math> 求逆的计算代价极高，本文改用<b>梯度下降</b>一步近似：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>=</mo>
+      <mi mathvariant="normal">Ψ</mi>
+      <mo>(</mo>
+      <mi>τ</mi>
+      <mo>,</mo>
+      <mi>μ</mi>
+      <mo>,</mo>
+      <mi>ε</mi>
+      <mo>)</mo>
+      <msub><mi>X</mi><mi>k</mi></msub>
+      <mo>+</mo>
+      <mi>ε</mi>
+      <msubsup><mi mathvariant="normal">Φ</mi><mi>C</mi><mi>T</mi></msubsup>
+      <msub><mi>Y</mi><mi>C</mi></msub>
+      <mo>+</mo>
+      <mi>ε</mi>
+      <mi>τ</mi>
+      <msubsup><mi mathvariant="normal">Φ</mi><mi>P</mi><mi>T</mi></msubsup>
+      <msub><mi>Y</mi><mi>P</mi></msub>
+      <mo>+</mo>
+      <mi>ε</mi>
+      <mi>μ</mi>
+      <msub><mi>V</mi><mi>k</mi></msub>
+    </math>
+    <div class="formula-label">(5)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ε</mi></math> 为梯度下降步长，且为书写方便定义
+  <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+    <mi mathvariant="normal">Ψ</mi>
+    <mo>(</mo><mi>τ</mi><mo>,</mo><mi>μ</mi><mo>,</mo><mi>ε</mi><mo>)</mo>
+    <mo>=</mo>
+    <mo>(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mi>ε</mi><mo>)</mo>
+    <mi>I</mi>
+    <mo>−</mo>
+    <mi>ε</mi>
+    <mo>(</mo>
+    <msubsup><mi mathvariant="normal">Φ</mi><mi>C</mi><mi>T</mi></msubsup>
+    <msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub>
+    <mo>+</mo>
+    <mi>τ</mi>
+    <msubsup><mi mathvariant="normal">Φ</mi><mi>P</mi><mi>T</mi></msubsup>
+    <msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub>
+    <mo>)</mo>
+  </math>。</p>
+
+  <details class="note fold" data-fold="dspp-08"><summary><span class="fold-lead"><b>推导一步不跳：</b>对式 (3) 中关于 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math> 的二次函数做一步梯度下降。</span></summary><div class="fold-body"><b>推导一步不跳：</b>对式 (3) 中关于 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math> 的二次函数做一步梯度下降。梯度为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mo>∇</mo><mi>X</mi></msub><mo>=</mo><mn>2</mn><msubsup><mi mathvariant="normal">Φ</mi><mi>C</mi><mi>T</mi></msubsup><mo>(</mo><msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub><mi>X</mi><mo>−</mo><msub><mi>Y</mi><mi>C</mi></msub><mo>)</mo><mo>+</mo><mn>2</mn><mi>τ</mi><msubsup><mi mathvariant="normal">Φ</mi><mi>P</mi><mi>T</mi></msubsup><mo>(</mo><msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub><mi>X</mi><mo>−</mo><msub><mi>Y</mi><mi>P</mi></msub><mo>)</mo><mo>+</mo><mn>2</mn><mi>μ</mi><mo>(</mo><mi>X</mi><mo>−</mo><msub><mi>V</mi><mi>k</mi></msub><mo>)</mo></math>，取 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>X</mi><mi>k</mi></msub><mo>−</mo><mfrac><mi>ε</mi><mn>2</mn></mfrac><msub><mo>∇</mo><mi>X</mi></msub></math> 并合并同类项，即得式 (5)（系数 2 被吸收进步长 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>ε</mi></math>）。结构上：第一项是"带泄漏的上一迭代值"，中间两项把两路观测沿各自感知矩阵转置<b>搬回</b>图像域，最后一项向先验侧当前的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>V</mi><mi>k</mi></msub></math> 靠拢。</div></details>
+
+  <h3>2.2.4 V-子问题（式 6、7）</h3>
+  <p><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math>-子问题可视为先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi></math> 的<b>近端算子</b>：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>V</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>=</mo>
+      <msub><mi>prox</mi><mrow><mo>(</mo><mi>λ</mi><mo>/</mo><mn>2</mn><mi>μ</mi><mo>)</mo><mi>R</mi></mrow></msub>
+      <msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+    </math>
+    <div class="formula-label">(6)</div>
+  </div>
+
+  <p>由于 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi><mo>(</mo><mi>V</mi><mo>)</mo></math> 是潜在 HSI 的图像先验，式 (6) 的作用是利用 HSI 的结构特性约束 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></math>，使其更像真实图像。本文用一个深度神经网络学习 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></math> 到 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>V</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></math> 的映射 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi><mo>(</mo><mo>·</mo><mo>;</mo><mi>θ</mi><mo>)</mo></math> 来求解式 (6)：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>V</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>=</mo>
+      <mi>f</mi>
+      <mo>(</mo>
+      <msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+      <mo>;</mo>
+      <mi>θ</mi>
+      <mo>)</mo>
+    </math>
+    <div class="formula-label">(7)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>f</mi><mo>(</mo><msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>;</mo><mi>θ</mi><mo>)</mo></math> 即<b>深度先验网络</b>，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>θ</mi></math> 为网络参数。</p>
+
+  <details class="note fold" data-fold="dspp-09"><summary><span class="fold-lead"><b>这就是"即插即用去噪器"思想：</b>先写下近端算子的标准定义，再证明它就是"对含噪图像做一次 MAP 去噪"（噪声方差 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi><mo>/</mo><mn>2</mn><mi>μ</mi></math>）。</span></summary><div class="fold-body"><b>这就是"即插即用去噪器"思想：</b>近端算子的标准定义是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>prox</mi><mrow><mi>τ</mi><mi>R</mi></mrow></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>=</mo><munder><mi>arg</mi><mi>x</mi></munder><mi>min</mi><mrow><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>τ</mi></mrow></mfrac><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup></mrow></math>。把 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math>-子问题两边除以 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math>，得 <math xmlns="http://www.w3.org/1998/Math/MathML"><munder><mi>arg</mi><mi>V</mi></munder><mi>min</mi><mfrac><mi>λ</mi><mi>μ</mi></mfrac><mi>R</mi><mo>(</mo><mi>V</mi><mo>)</mo><mo>+</mo><msubsup><mrow><mo>‖</mo><mi>V</mi><mo>−</mo><msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup></math>，与定义逐项对齐即 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi><mo>=</mo><mi>λ</mi><mo>/</mo><mn>2</mn><mi>μ</mi></math>，所以式 (6) 就是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>prox</mi><mrow><mo>(</mo><mi>λ</mi><mo>/</mo><mn>2</mn><mi>μ</mi><mo>)</mo><mi>R</mi></mrow></msub><mo>(</mo><msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></math>。换成概率语言：设观测 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>=</mo><mi>V</mi><mo>+</mo><mi>n</mi></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>n</mi><mo>∼</mo><mi mathvariant="normal">N</mi><mo>(</mo><mn>0</mn><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>I</mi><mo>)</mo></math>、先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>(</mo><mi>V</mi><mo>)</mo><mo>∝</mo><mi>exp</mi><mo>(</mo><mo>−</mo><mi>R</mi><mo>(</mo><mi>V</mi><mo>)</mo><mo>)</mo></math>，MAP 去噪为 <math xmlns="http://www.w3.org/1998/Math/MathML"><munder><mi>arg</mi><mi>V</mi></munder><mi>min</mi><mfrac><msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>V</mi><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mi>R</mi><mo>(</mo><mi>V</mi><mo>)</mo></math>，两式对照得 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mi>λ</mi><mo>/</mo><mn>2</mn><mi>μ</mi></math>。也就是说，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math>-子问题就是<b>以噪声方差 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi><mo>/</mo><mn>2</mn><mi>μ</mi></math> 对 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub></math> 做一次标准 MAP 去噪</b>：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math> 越大，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>σ</mi></math> 越小，去噪越轻，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>V</mi></math> 越贴近 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi></math>。手工先验时代这一步是软阈值、TV 去噪；现在直接换成一个学过 HSI 分布的 CNN——<b>把解投影回"真实 HSI 流形"附近</b>。本文的巧思在于：这个去噪器内部专门塞了一个子空间投影块（见 2.3 节），让"去噪"同时还完成"低秩化"。</div></details>
+
+  <h3>2.2.5 展开为网络</h3>
+  <p>如图 2 所示，把式 (5) 与式 (7) 的迭代过程展开成一个具有层级结构的完整神经网络：每次迭代视为网络的一个<b>阶段（stage）</b>，HSI 的重建即整个网络的一次前向计算，因而重建速度快。对算子 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Ψ</mi><mo>(</mo><mi>τ</mi><mo>,</mo><mi>μ</mi><mo>,</mo><mi>ε</mi><mo>)</mo></math>，可预先计算 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi mathvariant="normal">Φ</mi><mi>C</mi><mi>T</mi></msubsup><msub><mi mathvariant="normal">Φ</mi><mi>C</mi></msub></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi mathvariant="normal">Φ</mi><mi>P</mi><mi>T</mi></msubsup><msub><mi mathvariant="normal">Φ</mi><mi>P</mi></msub></math> 的值。迭代过程中的所有超参数（<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi><mo>,</mo><mi>μ</mi><mo>,</mo><mi>ε</mi></math>）与深度先验网络参数均由端到端学习获得。初始化取</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>X</mi><mn>0</mn></msub>
+      <mo>=</mo>
+      <msubsup><mi mathvariant="normal">Φ</mi><mi>C</mi><mi>T</mi></msubsup>
+      <msub><mi>Y</mi><mi>C</mi></msub>
+      <mo>+</mo>
+      <msubsup><mi mathvariant="normal">Φ</mi><mi>P</mi><mi>T</mi></msubsup>
+      <msub><mi>Y</mi><mi>P</mi></msub>
+    </math>
+  </div>
+
+  <p>根据式 (5) 和式 (7)，每一阶段把上一阶段的输出分别送入深度先验网络与算子 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Ψ</mi></math>，本阶段输出为上述两部分与初始化值的加权和。整个网络共含 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math> 个这样的阶段（实验取 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi><mo>=</mo><mn>12</mn></math>）。</p>
+
+  <details class="note fold" data-fold="dspp-10"><summary><span class="fold-lead"><b>展开网络的读法：</b>初始化 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mn>0</mn></msub></math> 是"两路观测各自搬回图像域再相加"的粗糙估计；每个 stage = <b>一次梯度步（数据项，式 5）+ 一次深度近端（先验项，式 7）</b>，与 HQS 交替一一对应。</span></summary><div class="fold-body"><b>展开网络的读法：</b>初始化 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mn>0</mn></msub></math> 是"两路观测各自搬回图像域再相加"的粗糙估计；每个 stage = <b>一次梯度步（数据项，式 5）+ 一次深度近端（先验项，式 7）</b>，与 HQS 交替一一对应。区别于普通 CNN 黑箱：这里的每一层都有明确的优化语义；区别于传统迭代：步长、惩罚、平衡系数全都可学，且只跑固定的 12 步，速度由前向传播保证。</div></details>
+
+  <figure>
+    <img src="images/fig-2.png" alt="原文 Fig. 2：SSP-net 的整体展开架构">
+    <figcaption>原文 Fig. 2（论文原图，图内英文标注保持不动）：SSP-net 的整体展开架构。每阶段由线性梯度算子 Ψ 与深度先验网络（Deep Prior）组成，输出为两部分与初始化值的加权组合，共 K 个阶段堆叠。</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== s5 SSP 先验 ==================== -->
+<section id="s5">
+  <h2>2.3 深度子空间投影先验（本文核心）</h2>
+  <p>本节为求解式 (7)，设计一个专门用于学习 HSI <b>低秩先验</b>的深度先验网络。</p>
+
+  <h3>2.3.1 先验网络主体（式 8、9）</h3>
+  <p>首先用一个 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>3</mn><mo>×</mo><mn>3</mn></math> 残差卷积块初步提取空间特征（含两个卷积核与一个激活函数），输出 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>1</mn></msub></math>：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>H</mi><mn>1</mn></msub>
+      <mo>=</mo>
+      <msub><mi>X</mi><mi>k</mi></msub>
+      <mo>+</mo>
+      <mi>conv</mi>
+      <mo>(</mo>
+      <mi>σ</mi>
+      <mo>(</mo>
+      <mi>conv</mi>
+      <mo>(</mo>
+      <msub><mi>X</mi><mi>k</mi></msub>
+      <mo>)</mo>
+      <mo>)</mo>
+      <mo>)</mo>
+    </math>
+    <div class="formula-label">(8)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>σ</mi><mo>(</mo><mo>·</mo><mo>)</mo></math> 为缩放指数线性单元 <b>SELU</b>；相比 ReLU 它保留负值特征信息，因此在深度先验网络中采用。特征 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>1</mn></msub></math> 再经 SSP 块得到低秩特征，于是近端算子的计算写为：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>V</mi><mi>k</mi></msub>
+      <mo>=</mo>
+      <msub><mi>X</mi><mi>k</mi></msub>
+      <mo>+</mo>
+      <mi>SSP</mi>
+      <mo>(</mo>
+      <msub><mi>H</mi><mn>1</mn></msub>
+      <mo>)</mo>
+    </math>
+    <div class="formula-label">(9)</div>
+  </div>
+
+  <details class="note fold" data-fold="dspp-11"><summary><span class="fold-lead"><b>两处残差都是故意的：</b>式 (8) 与式 (9) 都以 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mi>k</mi></msub></math> 为捷径——先验网络只学习"需要修正的残差量"。</span></summary><div class="fold-body"><b>两处残差都是故意的：</b>式 (8) 与式 (9) 都以 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mi>k</mi></msub></math> 为捷径——先验网络只学习"需要修正的残差量"。这既稳定训练（恒等映射兜底），也符合近端算子的直觉：去噪器不该重画整张图，只该去掉不符合 HSI 结构的部分。</div></details>
+
+  <h3>2.3.2 SSP 块：学习子空间基（式 10）</h3>
+  <p>SSP 块的思想是：<b>学习一个低维子空间，并把原始特征投影进去</b>，从而得到低秩特征。由于 HSI 的谱间相关性，低秩特征可以被高效地用于重建 HSI。具体地，为生成子空间，先从输入特征学一组基向量，再把特征投影到该子空间。对输入特征 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>1</mn></msub></math>，用一个卷积块学习其子空间基向量
+  <math xmlns="http://www.w3.org/1998/Math/MathML"><mo>[</mo><msub><mi>b</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>b</mi><mi>c</mi></msub><mo>]</mo><mo>=</mo><mi>B</mi><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>W</mi><mi>H</mi><mo>×</mo><mi>c</mi></mrow></msup></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>≪</mo><mi>C</mi></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>b</mi><mi>c</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>W</mi><mi>H</mi></mrow></msup></math> 为一个基向量：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>B</mi>
+      <mo>=</mo>
+      <mi>conv</mi>
+      <mo>{</mo>
+      <mi>σ</mi>
+      <mo>[</mo>
+      <mi>conv</mi>
+      <mo>(</mo>
+      <msub><mi>H</mi><mn>1</mn></msub>
+      <mo>)</mo>
+      <mo>]</mo>
+      <mo>}</mo>
+    </math>
+    <div class="formula-label">(10)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>W</mi><mo>×</mo><mi>H</mi><mo>×</mo><mi>c</mi></mrow></msup></math> 将被 reshape 成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi><mo>×</mo><mi>c</mi></math>。</p>
+
+  <details class="note fold" data-fold="dspp-12"><summary><span class="fold-lead"><b>注意子空间建在哪个维度上：</b>这里的基向量长度是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi></math>（空间维），共 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 个。</span></summary><div class="fold-body"><b>注意子空间建在哪个维度上：</b>这里的基向量长度是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi></math>（空间维），共 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 个。把 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>1</mn></msub></math> reshape 成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi><mo>×</mo><mi>C</mi></math> 后，它的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math> 列就是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math> 个通道的"波段图向量"。下一步的投影会让这 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math> 个向量全部落进由 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math> 张成的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 维子空间——<b>每个通道图都只是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 张基图的线性组合</b>，这正是"光谱低秩"在网络特征层的表达（实验取 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>=</mo><mn>5</mn></math>，远小于波段数 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math>）。</div></details>
+
+  <figure>
+    <svg class="sspflow" viewBox="0 0 720 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SSP 块数据流示意：从 H_1 经学基卷积得到 B，reshape 后与 B^T B、(B^T B)^-1、B^T H_1 相乘得到 H_S，再与 1×1 旁路相加得 H_SSP，最后加 X_k 得 V_k">
+      <defs>
+        <marker id="sfAh" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 z" fill="#8a94a6"/>
+        </marker>
+      </defs>
+
+      <!-- 两处残差捷径（走外圈，避免与主链交叉） -->
+      <path class="ar2" d="M290,43 H180 V180 H345" marker-end="url(#sfAh)"/>
+      <path class="ar2" d="M430,43 H700 V670 H375" marker-end="url(#sfAh)"/>
+
+      <!-- 主链连线 -->
+      <path class="ar" d="M360,66 V90" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,152 V165" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,193 V204" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,252 V278"/>
+      <path class="ar" d="M110,278 H360"/>
+      <path class="ar" d="M110,278 V298" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,278 V298" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,352 V382" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M340,432 H346" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M478,432 H484" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,464 V482" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,538 V559" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M110,352 V574 H345" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,587 V598" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,652 V657" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M360,683 V692" marker-end="url(#sfAh)"/>
+      <path class="ar" d="M510,720 H524" marker-end="url(#sfAh)"/>
+
+      <!-- 节点：输入与特征提取 -->
+      <rect class="bb" x="290" y="20" width="140" height="46" rx="8"/>
+      <text class="t2" x="360" y="41" text-anchor="middle">X_k</text>
+      <text class="t3" x="360" y="57" text-anchor="middle">W × H × C（stage 输入）</text>
+
+      <rect class="bb" x="210" y="94" width="300" height="58" rx="8"/>
+      <text class="t2" x="360" y="118" text-anchor="middle">3×3 conv → SELU → 3×3 conv</text>
+      <text class="t3" x="360" y="137" text-anchor="middle">残差块，通道回到 C</text>
+
+      <circle cx="360" cy="180" r="13" fill="#ffffff" stroke="#8a94a6" stroke-width="1.4"/>
+      <path class="ar" d="M347,180 H373 M360,167 V193"/>
+
+      <rect class="bb" x="290" y="206" width="140" height="46" rx="8"/>
+      <text class="t2" x="360" y="227" text-anchor="middle">H_1</text>
+      <text class="t3" x="360" y="245" text-anchor="middle">W × H × C</text>
+
+      <!-- 节点：学基卷积 -->
+      <rect class="bb" x="210" y="300" width="300" height="52" rx="8"/>
+      <text class="t2" x="360" y="322" text-anchor="middle">学基卷积 conv{σ[conv(H_1)]}</text>
+      <text class="t3" x="360" y="340" text-anchor="middle">输出 c 个通道（c ≪ C）</text>
+      <text class="t3" x="370" y="372">reshape 成 WH × c</text>
+
+      <!-- 节点：投影三小步（式 11 的矩阵链） -->
+      <rect class="grp" x="200" y="384" width="440" height="80" rx="10"/>
+      <text class="t1" x="212" y="403">式 (11)：投影到 c 维子空间</text>
+      <rect class="bb" x="212" y="412" width="128" height="40" rx="7"/>
+      <text class="t2" x="276" y="430" text-anchor="middle">BᵀB</text>
+      <text class="t3" x="276" y="445" text-anchor="middle">c × c</text>
+      <rect class="bb" x="350" y="412" width="128" height="40" rx="7"/>
+      <text class="t2" x="414" y="430" text-anchor="middle">(BᵀB)⁻¹</text>
+      <text class="t3" x="414" y="445" text-anchor="middle">c × c（唯一求逆）</text>
+      <rect class="bb" x="488" y="412" width="128" height="40" rx="7"/>
+      <text class="t2" x="552" y="430" text-anchor="middle">BᵀH_1</text>
+      <text class="t3" x="552" y="445" text-anchor="middle">c × C（取坐标）</text>
+
+      <!-- 节点：低秩特征 -->
+      <rect class="bg2" x="210" y="486" width="300" height="52" rx="8"/>
+      <text class="t2" x="360" y="507" text-anchor="middle">H_S = B(BᵀB)⁻¹BᵀH_1</text>
+      <text class="t3" x="360" y="525" text-anchor="middle">WH × C，秩 ≤ c → reshape 回 W×H×C</text>
+
+      <!-- 节点：1×1 旁路 -->
+      <rect class="bw" x="30" y="300" width="160" height="52" rx="8"/>
+      <text class="t2" x="110" y="322" text-anchor="middle">conv 1×1 旁路</text>
+      <text class="t3" x="110" y="340" text-anchor="middle">W × H × C（全秩）</text>
+
+      <circle cx="360" cy="574" r="13" fill="#ffffff" stroke="#8a94a6" stroke-width="1.4"/>
+      <path class="ar" d="M347,574 H373 M360,561 V587"/>
+
+      <rect class="bb" x="210" y="600" width="300" height="52" rx="8"/>
+      <text class="t2" x="360" y="621" text-anchor="middle">H_SSP = conv1×1(H_1) + H_S</text>
+      <text class="t3" x="360" y="639" text-anchor="middle">式 (12)：W × H × C</text>
+
+      <circle cx="360" cy="670" r="13" fill="#ffffff" stroke="#8a94a6" stroke-width="1.4"/>
+      <path class="ar" d="M347,670 H373 M360,657 V683"/>
+
+      <rect class="bb" x="210" y="694" width="300" height="52" rx="8"/>
+      <text class="t2" x="360" y="715" text-anchor="middle">V_k = X_k + H_SSP</text>
+      <text class="t3" x="360" y="733" text-anchor="middle">W × H × C（与 X_k 同尺寸）</text>
+
+      <!-- 旁注 -->
+      <text class="t3" x="174" y="112" text-anchor="end">式 (8) 捷径</text>
+      <text class="t3" x="174" y="126" text-anchor="end">+ X_k</text>
+      <text class="t3" x="694" y="352" text-anchor="end">式 (9) 捷径</text>
+      <text class="t3" x="694" y="366" text-anchor="end">+ X_k</text>
+      <text class="t2" x="532" y="714">→ 式 (9) 的 V_k</text>
+      <text class="t3" x="532" y="730">即式 (5) 中 εμ 一项</text>
+    </svg>
+    <figcaption>图：SSP 块从 <b>H_1</b> 到 <b>V_k</b> 的数据流（本文档 2.3.2–2.3.4 的合并示意）。本小节（2.3.2）对应「学基卷积 → B」这一段；2.3.3 对应虚线框内式 (11) 的投影（<b>BᵀB</b> 与求逆均只有 c×c，<b>BᵀH_1</b> 为 c×C，最后左乘 <b>B</b> 还原成 WH×C，秩不超过 c）；2.3.4 对应式 (12) 的 1×1 旁路相加。以 W×H=40×40、C=31、c=5 为例：B 为 40×40×5 → reshape 成 1600×5，BᵀB 为 5×5，BᵀH_1 为 5×31，H_S 为 1600×31，与旁路相加后回到 40×40×31，形状与 X_k 一致，故可直接代入式 (9)。</figcaption>
+  </figure>
+
+  <h3>2.3.3 正交投影与低秩化（式 11）</h3>
+  <p>用基向量构造<b>正交投影矩阵</b>
+  <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+    <mi>P</mi>
+    <mo>=</mo>
+    <mi>B</mi>
+    <msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+    <msup><mi>B</mi><mi>T</mi></msup>
+    <mo>∈</mo>
+    <msup><mi mathvariant="normal">R</mi><mrow><mi>W</mi><mi>H</mi><mo>×</mo><mi>W</mi><mi>H</mi></mrow></msup>
+  </math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 起归一化作用。最后将输入特征乘以投影矩阵，投影到所学子空间：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>H</mi><mi>S</mi></msub>
+      <mo>=</mo>
+      <mi>P</mi>
+      <msub><mi>H</mi><mn>1</mn></msub>
+      <mo>=</mo>
+      <mi>B</mi>
+      <msup><mrow><mo>(</mo>
+        <msup><mi>B</mi><mi>T</mi></msup>
+        <mi>B</mi>
+      <mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      <msup><mi>B</mi><mi>T</mi></msup>
+      <msub><mi>H</mi><mn>1</mn></msub>
+    </math>
+    <div class="formula-label">(11)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>S</mi></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>W</mi><mi>H</mi><mo>×</mo><mi>C</mi></mrow></msup></math> 可视为两个矩阵之积：<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>W</mi><mi>H</mi><mo>×</mo><mi>c</mi></mrow></msup></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>B</mi><mi>T</mi></msup><msub><mi>H</mi><mn>1</mn></msub><mo>∈</mo><msup><mi mathvariant="normal">R</mi><mrow><mi>c</mi><mo>×</mo><mi>C</mi></mrow></msup></math>。因此 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>S</mi></msub></math> 的秩<b>以 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 为上界</b>，是严格的低秩矩阵。随后把 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>S</mi></msub></math> reshape 回 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mo>×</mo><mi>H</mi><mo>×</mo><mi>C</mi></math> 作为低秩特征。</p>
+
+  <details class="note fold" data-fold="dspp-13"><summary><span class="fold-lead"><b>数学直觉三连：</b>① <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>B</mi><mi>T</mi></msup><msub><mi>H</mi><mn>1</mn></msub></math> 是"坐标提取"——把每个通道向量向 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 个基上投影，得到 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 维系数；② <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 负责按这些系数<b>重建</b>回向量（<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 修正基不正交带来的串扰）；③ 合起来 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math> 是幂等对称的正交投影，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>S</mi></msub></math> 是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>1</mn></msub></math> 在所学子空间中的"影子"。</span></summary><div class="fold-body"><b>数学直觉三连：</b>① <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>B</mi><mi>T</mi></msup><msub><mi>H</mi><mn>1</mn></msub></math> 是"坐标提取"——把每个通道向量向 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 个基上投影，得到 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 维系数；② <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 负责按这些系数<b>重建</b>回向量（<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 修正基不正交带来的串扰）；③ 合起来 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math> 是幂等对称的正交投影，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>S</mi></msub></math> 是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mn>1</mn></msub></math> 在所学子空间中的"影子"。凡是子空间外的成分（噪声、不符合光谱相关性的伪影）<b>被投影直接清零</b>——这就是 SSP 块充当先验的机理：它把解强制压回数据学出的低秩流形上。秩不超过 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>=</mo><mn>5</mn></math>，等于用 5 个自由度概括全部光谱变化。</div></details>
+
+  <h3>2.3.4 残差聚合输出（式 12）</h3>
+  <p>为便于训练、让光谱特征学习更容易，采用残差学习聚合原始特征与低秩特征：原始特征经一个 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>1</mn><mo>×</mo><mn>1</mn></math> 卷积后与低秩特征相加。SSP 块的输出为：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <msub><mi>H</mi><mi>S</mi><mi>S</mi><mi>P</mi></msub>
+      <mo>=</mo>
+      <msub><mi>conv</mi><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow></msub>
+      <mo>(</mo>
+      <msub><mi>H</mi><mn>1</mn></msub>
+      <mo>)</mo>
+      <mo>+</mo>
+      <msub><mi>H</mi><mi>S</mi></msub>
+    </math>
+    <div class="formula-label">(12)</div>
+  </div>
+
+  <details class="note fold" data-fold="dspp-14"><summary><span class="fold-lead"><b>为什么不直接用 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>S</mi></msub></math>？</b></span></summary><div class="fold-body"><b>为什么不直接用 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>H</mi><mi>S</mi></msub></math>？</b>硬投影会丢掉子空间外的全部信息，训练早期子空间还没学好时损失太大；<math xmlns="http://www.w3.org/1998/Math/MathML"><mn>1</mn><mo>×</mo><mn>1</mn></math> 卷积提供一条"全秩旁路"，网络自己决定保留多少低秩成分、补充多少原始成分——低秩先验是<b>软约束</b>而非硬截断，这是它比经典低秩方法更灵活的地方。</div></details>
+
+  <figure>
+    <img src="images/fig-3.png" alt="原文 Fig. 3：求解深度先验的网络">
+    <figcaption>原文 Fig. 3（论文原图，图内英文标注保持不动）：求解深度先验的网络。先做初步特征提取（Conv + Selu + Conv 残差块），再经 SSP 块得到低秩特征。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/fig-4.png" alt="原文 Fig. 4：SSP 块结构">
+    <figcaption>原文 Fig. 4（论文原图，图内英文标注保持不动）：SSP 块结构。由输入特征 H<sub>in</sub> 学出基向量（Basis），经 Projection 把特征投影到低维子空间得到 H<sub>S</sub>，再与 1×1 卷积旁路相加得到 H<sub>out</sub>。</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== s6 训练细节 ==================== -->
+<section id="s6">
+  <h2>2.4 训练细节</h2>
+  <h3>2.4.1 损失函数（式 13）</h3>
+  <p>训练过程采用<b>平均绝对误差（MAE）</b>作为损失函数：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mi>L</mi>
+      <mo>(</mo>
+      <mi>θ</mi>
+      <mo>,</mo>
+      <mi>τ</mi>
+      <mo>,</mo>
+      <mi>μ</mi>
+      <mo>,</mo>
+      <mi>ε</mi>
+      <mo>)</mo>
+      <mo>=</mo>
+      <mfrac>
+        <mn>1</mn>
+        <mi>N</mi>
+      </mfrac>
+      <munderover>
+        <mo>∑</mo>
+        <mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>
+        <mi>N</mi>
+      </munderover>
+      <mrow>
+        <mo>|</mo>
+        <mi>G</mi>
+        <mo>(</mo><mi>i</mi><mo>)</mo>
+        <mo>−</mo>
+        <mi>SSPnet</mi>
+        <mo>(</mo>
+        <msub><mi>Y</mi><mi>C</mi></msub>
+        <mo>,</mo>
+        <msub><mi>Y</mi><mi>P</mi></msub>
+        <mo>,</mo>
+        <mi>θ</mi>
+        <mo>)</mo>
+        <mo>(</mo><mi>i</mi><mo>)</mo>
+        <mo>|</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(13)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>G</mi><mo>(</mo><mi>i</mi><mo>)</mo></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>SSPnet</mi><mo>(</mo><msub><mi>Y</mi><mi>C</mi></msub><mo>,</mo><msub><mi>Y</mi><mi>P</mi></msub><mo>,</mo><mi>θ</mi><mo>)</mo><mo>(</mo><mi>i</mi><mo>)</mo></math> 分别为真值 HSI 与重建 HSI 的第 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>i</mi></math> 个像素，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>N</mi></math> 为 HSI 的像素总数，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>θ</mi><mo>,</mo><mi>τ</mi><mo>,</mo><mi>μ</mi><mo>,</mo><mi>ε</mi></math> 为网络待训练参数。</p>
+
+  <details class="note fold" data-fold="dspp-15"><summary><span class="fold-lead"><b>注意可学参数清单：</b>损失对 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>θ</mi></math>（先验网络）<b>和</b> <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi><mo>,</mo><mi>μ</mi><mo>,</mo><mi>ε</mi></math>（原来是手工调的超参数）一起优化——展开网络把"调参"也变成了训练的一部分，这是深度展开相对传统迭代的直接红利。</span></summary><div class="fold-body"><b>注意可学参数清单：</b>损失对 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>θ</mi></math>（先验网络）<b>和</b> <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>τ</mi><mo>,</mo><mi>μ</mi><mo>,</mo><mi>ε</mi></math>（原来是手工调的超参数）一起优化——展开网络把"调参"也变成了训练的一部分，这是深度展开相对传统迭代的直接红利。</div></details>
+
+  <h3>2.4.2 实现细节</h3>
+  <ul>
+    <li>基于 PyTorch 实现，Adam 优化器；训练 40 个 epoch，初始学习率 0.001，batch size 为 8；学习率每 10 个 epoch 衰减为原来的 70%；</li>
+    <li>展开阶段数经验取 <b>12</b>；子空间维度 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>=</mo><mn>5</mn></math>；其余卷积层通道数均为 64；深度先验网络内用 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>3</mn><mo>×</mo><mn>3</mn></math> 卷积核提特征；</li>
+    <li>仿真实验用 Bernoulli 分布（<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>p</mi><mo>=</mo><mn>0.5</mn></math>）随机矩阵作为编码孔径生成编码图像；<b>训练与测试使用完全不同的编码孔径</b>——真实场景中相机的编码孔径往往难以确知，这样更贴近实际；</li>
+    <li>实验平台：Intel i7 9700 + NVIDIA 2080Ti。</li>
+  </ul>
+</section>
+
+<!-- ==================== s7 实验 ==================== -->
+<section id="s7">
+  <h2>3 实验</h2>
+
+  <h3>3.1 数据集与评价指标</h3>
+  <p>在四个公开 HSI 数据集上做仿真实验：</p>
+  <ul>
+    <li><b>CAVE</b>：随机取 10 张测试，其余 22 张训练；</li>
+    <li><b>Harvard</b>：随机取 10 张测试，其余 40 张训练；</li>
+    <li><b>ICVL</b>：随机取 40 张测试，其余 161 张训练；</li>
+    <li><b>EO-1</b>（Hyperion 传感器实拍 HSI）：随机取 5 张测试、10 张训练。</li>
+  </ul>
+  <p>训练时沿 CASSI 相机位移方向每 40 个像素切块。评价指标四个：<b>RMSE、PSNR、SAM（光谱角映射器）、SSIM</b>。</p>
+
+  <h3>3.2 性能分析与对比</h3>
+  <p>对比方法包括三个模型驱动方法（<b>TwIST、GPSR、DeSCI</b>）与两个学习类方法（<b>HSCNN、AE</b>），所有对比算法均为作者公开或私下提供，并尽量调到最佳。表 I 给出 CAVE、ICVL、Harvard、EO-1 四个数据集上的指标均值：本文方法在四项指标上均为最优，四组 PSNR 分别为 <b>38.17、41.28、40.02、39.12 dB</b>；ICVL 上单幅重建仅 <b>1.64 s</b>，而 TwIST、GPSR、DeSCI 分别需 1535、2479、5829 s，AE 需 552 s，HSCNN 为 2.07 s。原文 Fig. 5 给出 CAVE 数据集上 490/590/690 nm（第 9/19/29 通道）的重建误差图，本文方法误差最小；原文 Fig. 7 给出 ICVL 图像上两点 (200,700) 与 (800,800) 处的重建光谱曲线，本文方法最接近真实光谱，光谱重建性能更好；四个数据集的训练损失曲线见原文 Fig. 6。</p>
+
+  <figure>
+    <img src="images/tab-1.png" alt="原文 Table I：不同方法在四个数据集上的重建指标均值">
+    <figcaption>原文 Table I（论文原图，图内英文标注保持不动）：不同方法在 CAVE、ICVL、Harvard、EO-1 四个数据集上的重建指标均值与运行时间；中文表头的可检索版见下方表。</figcaption>
+  </figure>
+
+  <table>
+    <thead>
+      <tr><th>数据集</th><th>指标</th><th>TwIST</th><th>GPSR</th><th>HSCNN</th><th>AE</th><th>DeSCI</th><th>本文</th></tr>
+    </thead>
+    <tbody>
+      <tr><td rowspan="4"><b>CAVE</b></td><td>PSNR (dB)</td><td>36.04</td><td>34.37</td><td>34.81</td><td>33.72</td><td>36.71</td><td class="ok">38.17</td></tr>
+      <tr><td>SSIM</td><td>0.9517</td><td>0.9415</td><td>0.9434</td><td>0.9362</td><td>0.9589</td><td class="ok">0.9640</td></tr>
+      <tr><td>RMSE</td><td>0.0157</td><td>0.0191</td><td>0.0181</td><td>0.0205</td><td>0.0146</td><td class="ok">0.0117</td></tr>
+      <tr><td>SAM (°)</td><td>4.72</td><td>5.01</td><td>5.04</td><td>5.32</td><td>4.35</td><td class="ok">4.03</td></tr>
+      <tr><td rowspan="4"><b>ICVL</b></td><td>PSNR (dB)</td><td>34.39</td><td>32.69</td><td>37.28</td><td>37.68</td><td>36.78</td><td class="ok">41.28</td></tr>
+      <tr><td>SSIM</td><td>0.9454</td><td>0.9246</td><td>0.9311</td><td>0.9570</td><td>0.9501</td><td class="ok">0.9856</td></tr>
+      <tr><td>RMSE</td><td>0.0191</td><td>0.0232</td><td>0.0136</td><td>0.0131</td><td>0.0144</td><td class="ok">0.0081</td></tr>
+      <tr><td>SAM (°)</td><td>4.90</td><td>5.35</td><td>2.66</td><td>2.45</td><td>3.46</td><td class="ok">2.07</td></tr>
+      <tr><td rowspan="4"><b>Harvard</b></td><td>PSNR (dB)</td><td>31.48</td><td>30.09</td><td>37.48</td><td>38.81</td><td>35.57</td><td class="ok">40.02</td></tr>
+      <tr><td>SSIM</td><td>0.8887</td><td>0.8769</td><td>0.9491</td><td>0.9635</td><td>0.9187</td><td class="ok">0.9801</td></tr>
+      <tr><td>RMSE</td><td>0.0287</td><td>0.0313</td><td>0.0144</td><td>0.0113</td><td>0.0166</td><td class="ok">0.0091</td></tr>
+      <tr><td>SAM (°)</td><td>8.48</td><td>8.90</td><td>6.01</td><td>5.36</td><td>7.24</td><td class="ok">3.06</td></tr>
+      <tr><td rowspan="4"><b>EO-1</b></td><td>PSNR (dB)</td><td>30.17</td><td>28.54</td><td>34.58</td><td>36.79</td><td>35.69</td><td class="ok">39.12</td></tr>
+      <tr><td>SSIM</td><td>0.9279</td><td>0.9143</td><td>0.9457</td><td>0.9643</td><td>0.9510</td><td class="ok">0.9864</td></tr>
+      <tr><td>RMSE</td><td>0.0310</td><td>0.0374</td><td>0.0187</td><td>0.0145</td><td>0.0164</td><td class="ok">0.0111</td></tr>
+      <tr><td>SAM (°)</td><td>10.57</td><td>11.80</td><td>7.93</td><td>6.02</td><td>6.97</td><td class="ok">5.19</td></tr>
+      <tr><td colspan="2"><b>运行时间 (s，ICVL)</b></td><td>1535</td><td>2479</td><td>2.07</td><td>552</td><td>5829</td><td class="ok">1.64</td></tr>
+    </tbody>
+  </table>
+
+  <p class="tabcap">本表为上方原文 Table I 裁图的中文表头可检索版，数值与图内一一对应，便于检索与复制。</p>
+
+  <details class="note fold" data-fold="dspp-16"><summary><span class="fold-lead"><b>结果怎么读：</b>对模型驱动方法（TwIST/GPSR/DeSCI），DSPP 赢在质量与数量级式的时间优势（前向传播 vs 成百上千次迭代）；对学习类方法（HSCNN/AE），DSPP 赢在<b>先验的结构化</b>——AE 学到的是笼统非线性先验，HSCNN 只是后处理，而 SSP 块显式把光谱相关性编码成低秩投影，重建光谱曲线自然更贴合真值（SAM 指标受益最直接）。</span></summary><div class="fold-body"><b>结果怎么读：</b>对模型驱动方法（TwIST/GPSR/DeSCI），DSPP 赢在质量与数量级式的时间优势（前向传播 vs 成百上千次迭代）；对学习类方法（HSCNN/AE），DSPP 赢在<b>先验的结构化</b>——AE 学到的是笼统非线性先验，HSCNN 只是后处理，而 SSP 块显式把光谱相关性编码成低秩投影，重建光谱曲线自然更贴合真值（SAM 指标受益最直接）。</div></details>
+
+  <figure>
+    <img src="images/fig-5.png" alt="原文 Fig. 5：CAVE 数据集 490/590/690 nm 重建视觉对比">
+    <figcaption>原文 Fig. 5（论文原图，图内英文标注保持不动）：CAVE 数据集在 490、590、690 nm 处的重建视觉对比。(a) 真值；(b) GPSR；(c) HSCNN；(d) 自编码器；(e) TwIST；(f) DeSCI；(g) 本文方法。</figcaption>
+  </figure>
+
+  <h3>3.3 时间复杂度分析</h3>
+  <p>本文方法的时间复杂度由深度先验网络中卷积层与投影运算的<b>乘法次数</b>决定。单个卷积层的乘法次数为
+  <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+    <mi>W</mi>
+    <mo>×</mo>
+    <mi>H</mi>
+    <mo>×</mo>
+    <msup><mi>K</mi><mn>2</mn></msup>
+    <mo>×</mo>
+    <msub><mi>C</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub>
+    <mo>×</mo>
+    <msub><mi>C</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub>
+  </math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>K</mi></math> 为卷积核尺寸，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>C</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub></math> 为输入/输出特征通道数。整个网络所需乘法总数为
+  <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline">
+    <mn>3.8</mn>
+    <mo>×</mo>
+    <mi>W</mi>
+    <mo>×</mo>
+    <mi>H</mi>
+    <mo>×</mo>
+    <msup><mn>10</mn><mn>5</mn></msup>
+  </math>。各方法在 ICVL 数据集上的重建时间见表 I。</p>
+
+  <figure>
+    <img src="images/fig-6.png" alt="原文 Fig. 6：四个数据集的训练损失曲线">
+    <figcaption>原文 Fig. 6（论文原图，图内英文标注保持不动）：四个数据集（Cave、ICVL、Harvard、EO-1）的训练损失曲线。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/fig-7.png" alt="原文 Fig. 7：不同方法重建的光谱曲线对比">
+    <figcaption>原文 Fig. 7（论文原图，图内英文标注保持不动）：不同方法重建的光谱曲线对比，两个点的坐标分别为 (200,700) 与 (800,800)。(a) 点 1；(b) 点 2。</figcaption>
+  </figure>
+</section>
+
+<!-- ==================== s8 结论 ==================== -->
+<section id="s8">
+  <h2>4 结论</h2>
+  <p>本文提出了一个用于双相机压缩重建的<b>可解释神经网络</b>，并以大量实验验证其优越性：</p>
+  <ol>
+    <li>设计<b>深度子空间投影块（SSP）</b>学习 HSI 的低秩先验——通过学习一个低维子空间并把原始特征投影到该空间，提取 HSI 的谱间相关性；</li>
+    <li>把 SSP 块集成进深度先验，再将双相机重建模型（HQS 交替优化）<b>展开</b>为深度学习网络；</li>
+    <li>超参数与深度先验通过<b>端到端训练</b>共同学习。</li>
+  </ol>
+
+  <details class="note fold" data-fold="dspp-17"><summary><span class="fold-lead"><b>带走的一句话：</b>DSPP 的全部创新可以压缩成"把经典子空间低秩先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>≈</mo><mi>B</mi><mi>A</mi></math> 里的基 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math> 换成卷积网络从特征里学出来的基，再用正交投影 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi><mo>=</mo><mi>B</mi><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mi>T</mi></msup></math> 实现低秩化，最后把这个投影块当作 HQS 展开网络里的可学习近端算子"。</span></summary><div class="fold-body"><b>带走的一句话：</b>DSPP 的全部创新可以压缩成"把经典子空间低秩先验 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>≈</mo><mi>B</mi><mi>A</mi></math> 里的基 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>B</mi></math> 换成卷积网络从特征里学出来的基，再用正交投影 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi><mo>=</mo><mi>B</mi><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>T</mi></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>B</mi><mi>T</mi></msup></math> 实现低秩化，最后把这个投影块当作 HQS 展开网络里的可学习近端算子"。模型驱动给了它骨架（可解释、适配系统），数据驱动给了它血肉（表达复杂 HSI 结构）——这正是 2022 年前后压缩感知重建从"手工先验"走向"学习先验"的典型范式。</div></details>
+
+  <details class="warnbox fold" data-fold="dspp-18"><summary><span class="fold-lead"><b>局限与思考（供进一步阅读）：</b>① 子空间建在空间维（基向量长度 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi></math>），对大幅面 HSI 内存中需构造 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi><mo>×</mo><mi>W</mi><mi>H</mi></math> 量级的中间运算，实际实现通常按式 (11) 右到左结合避免显式形成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math>；② <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>=</mo><mn>5</mn></math> 是固定经验值，不同场景的最优子空间维度可能不同；③ 与后续的 Transformer 类展开网络（如 MST、DAUHST）相比，本文先验网络仅由卷积构成，空间长程依赖建模有限，但其"显式子空间投影"的思想更直接、更轻量。</span></summary><div class="fold-body"><b>局限与思考（供进一步阅读）：</b>① 子空间建在空间维（基向量长度 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi></math>），对大幅面 HSI 内存中需构造 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>W</mi><mi>H</mi><mo>×</mo><mi>W</mi><mi>H</mi></math> 量级的中间运算，实际实现通常按式 (11) 右到左结合避免显式形成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math>；② <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi><mo>=</mo><mn>5</mn></math> 是固定经验值，不同场景的最优子空间维度可能不同；③ 与后续的 Transformer 类展开网络（如 MST、DAUHST）相比，本文先验网络仅由卷积构成，空间长程依赖建模有限，但其"显式子空间投影"的思想更直接、更轻量。</div></details>
+</section>
+
+<footer>
+  DSPP 论文学习站 · 原文：X. Chen, J. Yang, L. Xiao, "Learning Deep Subspace Projection Prior for Dual-Camera Compressive Hyperspectral Imaging," IEEE Geosci. Remote Sens. Lett., vol. 19, 2022 · 页面仅用于学习交流
+</footer>
+
+</div>
+<script>
+(function(){
+  var STORE = 'fold:dspp:';
+  var blocks = Array.prototype.slice.call(document.querySelectorAll('details.fold'));
+  blocks.forEach(function(d){
+    var id = d.getAttribute('data-fold');
+    var s = d.querySelector('summary');
+    if(!id || !s) return;
+    function sync(){ s.setAttribute('aria-expanded', d.open ? 'true' : 'false'); }
+    try{ if(localStorage.getItem(STORE + id) === '1'){ d.open = true; } }catch(e){}
+    sync();
+    d.addEventListener('toggle', function(){
+      sync();
+      try{ localStorage.setItem(STORE + id, d.open ? '1' : '0'); }catch(e){}
+    });
+  });
+  window.addEventListener('beforeprint', function(){
+    blocks.forEach(function(d){
+      d.setAttribute('data-print-closed', d.open ? '0' : '1');
+      d.open = true;
+    });
+  });
+  window.addEventListener('afterprint', function(){
+    blocks.forEach(function(d){
+      if(d.getAttribute('data-print-closed') === '1'){ d.open = false; }
+      d.removeAttribute('data-print-closed');
+    });
+  });
+})();
+</script>
+</body>
+</html>

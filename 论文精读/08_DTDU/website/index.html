@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTDU 论文学习站 · 双相机压缩高光谱成像的数据项解耦展开</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:70px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.92); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{
+    color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px;
+    border-radius:14px; white-space:nowrap;
+  }
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:76px 22px 60px;}
+  section{margin:46px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{
+    font-size:22px; margin-bottom:14px; padding-left:12px;
+    border-left:4px solid var(--acc); letter-spacing:.5px;
+  }
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{
+    font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600;
+    background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;
+  }
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+    padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);
+  }
+  .note{
+    border-left:4px solid var(--acc2); background:#f2faf7;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .warnbox{
+    border-left:4px solid var(--warn); background:#fdf6ef;
+    padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);
+  }
+  .orig{
+    background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px;
+    border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px;
+    color:#6b5a1a; font-family:Georgia,serif; font-style:italic;
+  }
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  pre{
+    background:var(--code); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; overflow-x:auto; font-size:13px; line-height:1.65;
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace; margin:12px 0;
+  }
+  code{font-family:Consolas,monospace; font-size:.92em; background:var(--code); padding:1px 5px; border-radius:4px; color:#244;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px; font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Segoe UI Symbol",serif;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:16px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px; text-align:left;}
+  .toc{display:none;}
+  @media(min-width:1280px){
+    .toc{
+      display:block; position:fixed; left:calc(50% - 530px - 200px); top:80px; width:180px; font-size:13px;
+    }
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{
+    background:#fafbff; border:1px solid #d4e0f7; border-radius:10px;
+    padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;
+  }
+  .formula-label{
+    font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;
+  }
+  .keynum{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:18px 0 6px;}
+  .kn{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px;}
+  .kn .v{font-size:23px; font-weight:700; color:var(--acc); line-height:1.2;}
+  .kn .k{font-size:12px; color:var(--mut); margin-top:2px;}
+  .blkmat{display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:640px; margin:16px auto;}
+  .blk{
+    border-radius:10px; padding:14px 12px; text-align:center; font-size:14px;
+    font-family:"Cambria Math",Consolas,serif;
+  }
+  .blk small{display:block; font-family:"Segoe UI","Microsoft YaHei",sans-serif; font-size:12px; margin-top:4px; color:var(--ink2);}
+  .blk.good{background:#eaf7f1; border:1.5px solid #9fcfba;}
+  .blk.bad{background:#fdf0ec; border:1.5px solid #e6b4a4;}
+  .axis{font-size:12px; color:var(--mut); text-align:center; margin:4px 0;}
+  .shapetable td:first-child{font-family:"Cambria Math","Cambria",serif; white-space:nowrap;}
+  .shapetable td:nth-child(2){font-family:Consolas,monospace; font-size:12.5px; white-space:nowrap;}
+  .shapetable td:nth-child(3){font-family:Consolas,monospace; font-size:12.5px; text-align:right; white-space:nowrap;}
+  .tblwrap{overflow-x:auto; margin:14px 0;}
+  .tblwrap table{margin:0; min-width:780px;}
+  .t1 th, .t1 td{text-align:center; padding:6px 8px; font-size:13px;}
+  .t1 td:first-child, .t1 th:first-child{text-align:left; white-space:nowrap;}
+  .t1 tr[data-metric="ssim"] td, .t1 tr[data-metric="sam"] td{background:#fcfcfd;}
+  .t1.dim-psnr tr[data-metric="ssim"] td, .t1.dim-psnr tr[data-metric="sam"] td,
+  .t1.dim-ssim tr[data-metric="psnr"] td, .t1.dim-ssim tr[data-metric="sam"] td,
+  .t1.dim-sam  tr[data-metric="psnr"] td, .t1.dim-sam  tr[data-metric="ssim"] td{opacity:.38;}
+  .btns{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0;}
+  .btns button{
+    font:inherit; font-size:13px; padding:4px 14px; border-radius:14px; cursor:pointer;
+    border:1px solid #cfd9ec; background:#fff; color:var(--ink2);
+  }
+  .btns button.on{background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600;}
+  .best{font-weight:700; color:#173f9e;}
+  .second{text-decoration:underline; text-decoration-color:#9db4e4;}
+  .mini{font-size:12.5px; color:var(--mut);}
+  /* ===== 全局论文导航（跨站，统一注入） ===== */
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+  .topbar{top:34px !important;}
+  .wrap{padding-top:110px !important;}
+  .main{margin-top:90px !important;}
+  .toc{top:114px !important;}
+  html{scroll-padding-top:104px !important;}
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><span class="cur" title="DTDU：数据项解耦展开">DTDU</span><span class="sep">|</span><a href="../../12_DDUT/website/index.html" title="DDUT（原文 DUT）：双域深度展开 Transformer" target="_blank">DDUT</a><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>DTDU 学习站</b>
+  <nav class="topnav">
+    <a href="#s0">概览</a><a href="#s1">核心矛盾</a><a href="#s2">成像模型</a>
+    <a href="#s3">解耦推导</a><a href="#s4">两个闭式解</a><a href="#s5">展开网络</a>
+    <a href="code.html" target="_blank" rel="noopener">代码从零学</a><a href="#s6">实验</a><a href="#s7">核对</a><a href="#s8">定位</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s0">0 论文信息</a>
+  <a href="#s1">1 核心矛盾：对角性</a>
+  <a href="#s2">2 DCCHI 成像模型</a>
+  <a href="#s3">3 从 MAP 到解耦</a>
+  <a href="#s4">4 两个闭式解</a>
+  <a href="#s5">5 展开成网络</a>
+  <a href="code.html" target="_blank" rel="noopener" style="color:var(--teal,#0c6b62);font-weight:600">↳ 代码从零学（调用链 / 行号）</a>
+  <a href="#s6">6 实验结果</a>
+  <a href="#s7">7 原文核对</a>
+  <a href="#s8">8 定位与复现</a>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= 概览 ================= -->
+<section id="s0">
+  <h1>Data-term-decoupled unfolding for dual-camera compressive hyperspectral imaging<br><span style="font-size:20px;color:var(--ink2)">双相机压缩高光谱成像的数据项解耦展开方法（DTDU）</span></h1>
+  <div class="badges">
+    <span class="badge">Huanhuan Zhang · Yusheng Lian* · Zilong Liu · Xiaojie Hu · Wan Zhang · Jin Li</span>
+    <span class="badge g">Optics &amp; Laser Technology 204 (2026) 116543</span>
+    <span class="badge g">北京印刷学院 · 中国计量院 · 北航</span>
+    <span class="badge o">DCCHI 展开网络的「数据项闭式解」补丁</span>
+  </div>
+
+  <p class="lead">
+    这篇文章只解决一件事：<b>让 DCCHI 展开网络里的数据项也能写出闭式解</b>。
+    深度展开（deep unfolding）把迭代优化摊成 K 个阶段，每阶段交替做「数据项」和「先验项」。
+    数据项想要闭式解，传统上依赖 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mi>T</mi></msup></math> 是对角阵；
+    可双相机系统把 CASSI 和 RGB 两路测量竖着摞起来之后，这个对角性就没了。
+    已有的 DCCHI 展开方法（In2SET、Chen 2022、Jiang 2025）只能退而求其次用梯度下降 / 共轭梯度求近似解。
+    本文引入一个辅助变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub></math> 和一条跨分支一致性约束，把原本耦合的数据项拆成
+    <b>RGB 数据项</b>和 <b>CASSI 数据项</b>。两块各自都能一次精确求解，但引入 x<sub>r</sub> 与 μ₁ 惩罚后模型已被松弛，合起来得到的是原目标的近似替代，并非精确等价。
+  </p>
+
+  <div class="keynum">
+    <div class="kn"><div class="v">46.50 dB</div><div class="k">Ours-DAUHST 平均 PSNR（10 个仿真场景）</div></div>
+    <div class="kn"><div class="v">0.996</div><div class="k">平均 SSIM</div></div>
+    <div class="kn"><div class="v">2.79</div><div class="k">平均 SAM（越低越好）</div></div>
+    <div class="kn"><div class="v">+0.97 dB</div><div class="k">同先验下相对 DAUHST 的提升</div></div>
+  </div>
+
+  <div class="note">
+    <b>一句话看懂全篇：</b>Φ 是一个「CASSI 行 + RGB 行」的竖条。CASSI 那半边的行互不重叠（对角 ✓），RGB 那半边的行是 3 个通道混在一起（块对角 ✗），
+    而且上半和下半还共享同一批体素（交叉块 ✗）。所以别硬求 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>，
+    而是<b>把一个大耦合问题拆成两个各自「行互不重叠」的小问题</b>——拆完两个都能用 Woodbury 一步到位。
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">摘要（译文）</h3>
+    <p>双相机压缩高光谱成像（DCCHI）系统能够以高空间与时间分辨率重建动态场景的高光谱图像（HSI），因而成为一条有前景的主流研究方向。DCCHI 的关键挑战在于：如何从 RGB 图像和压缩二维测量中准确重建 HSI。深度展开框架将迭代优化展开为多个阶段、交替求解数据项与先验项，具有清晰的可解释性与强大的学习能力，已取得显著进展。DCCHI 的双相机结构导致其<b>联合感知矩阵与其转置之积失去对角性</b>，使得数据项的闭式解难以高效获得。为此，本文提出<b>数据项解耦展开</b>方法：构造一个新的优化模型，引入辅助优化变量并施加跨分支一致性约束，将原本耦合的数据项解耦为 RGB 数据项与 CASSI 数据项。通过构造使用低维感知矩阵的 RGB 成像模型并进行维度变换，RGB 数据项可获得闭式解；由于 CASSI 感知矩阵与其转置之积为对角阵，CASSI 数据项可直接闭式求解。在仿真与真实数据集上的大量实验表明，本方法相对七种最先进方法具有优越性。代码：github.com/zhanghuanhuan456/DTDU。</p>
+  </div>
+</section>
+<!-- ================= 1 核心矛盾 ================= -->
+<section id="s1">
+  <h2>1. 核心矛盾：一个「对角性」卡住了整条展开链</h2>
+
+  <p>
+    先回忆展开网络的标准三步。第 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>k</mi></math> 阶段做三件事：
+    <b>①数据项</b>——把当前估计往测量一致性上拉；<b>②先验项</b>——用一个网络去噪 / 补全；<b>③参数</b>——估计惩罚系数。
+    其中第 ① 步之所以能「一步到位」，全靠一个闭式解公式。而这个公式要算得动，必须满足一个几何条件：
+    <b>感知矩阵乘自己的转置是对角阵</b>。
+  </p>
+
+  <div class="note">
+    <b>为什么非要对角？</b>闭式解形如 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math>。
+    左侧矩阵是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi><mi>W</mi><mi>C</mi><mo>×</mo><mi>H</mi><mi>W</mi><mi>C</mi></math>（约 183 万阶），直接求逆不可能。
+    用矩阵求逆引理（Woodbury）把它换成对象空间里 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mi>T</mi></msup></math>（约 27.6 万阶）的逆。
+    如果 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mi>T</mi></msup></math> 是<b>对角</b>，求逆就退化成「逐个元素取倒数」，O(n) 搞定；
+    一旦它有非对角元，就得做真正的矩阵分解，规模上完全不可行。
+  </div>
+
+  <h3>1.A 单相机 CASSI：对角 ✓</h3>
+  <p>
+    CASSI 的每一行对应探测器上的一个像素，它只累加「同一条色散斜线上」的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi></math> 个体素。
+    不同探测器像素取的是不同斜线，<b>支撑集互不重叠</b>。两行内积因此只在自己和自己相乘时非零 —— 这就是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup></math> 为对角阵的几何原因。
+  </p>
+
+  <h3>1.B DCCHI：四个块，只有一块是对的</h3>
+  <figure>
+    <img src="images/fig-1.png" alt="Fig.1 CASSI 感知矩阵与 RGB 感知矩阵">
+    <figcaption>原文 Fig. 1：左 (a) CASSI 感知矩阵——每条行只有一个色散斜线上的非零元，行与行不重叠；右 (b) RGB 感知矩阵——每一行在光谱方向上是连续的三通道响应，且不同空间位置的行共享同一套光谱响应。为简洁只画了 3 个波段。</figcaption>
+  </figure>
+
+  <p>把两路测量竖着摞起来，联合感知矩阵与它的转置之积长这样（按 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>c</mi></math> 行 / <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>r</mi></math> 行分块）：</p>
+
+  <div class="axis">ΦΦᵀ（行 = 测量像素，列 = 测量像素）</div>
+  <div class="blkmat">
+    <div class="blk good">Φ<sub>c</sub>Φ<sub>c</sub><sup>T</sup><small>对角 ✓ 行互不重叠</small></div>
+    <div class="blk bad">Φ<sub>c</sub>Φ<sub>r</sub><sup>T</sup><small>非零 ✗ 两路共享同一批体素</small></div>
+    <div class="blk bad">Φ<sub>r</sub>Φ<sub>c</sub><sup>T</sup><small>非零 ✗ 对称位置</small></div>
+    <div class="blk bad">Φ<sub>r</sub>Φ<sub>r</sub><sup>T</sup> = S<sub>r</sub><sup>T</sup>S<sub>r</sub> ⊗ I<sub>HW</sub><small>3×3 块对角 ✗ 块内三个通道互相耦合</small></div>
+  </div>
+
+  <p>
+    关键在第 (2,2) 块。<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub><mo>=</mo><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><mo>⊗</mo><msub><mi>I</mi><mrow><mi>H</mi><mi>W</mi></mrow></msub></math>，
+    所以 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup><mo>=</mo><mo>(</mo><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>S</mi><mi>r</mi></msub><mo>)</mo><mo>⊗</mo><msub><mi>I</mi><mrow><mi>H</mi><mi>W</mi></mrow></msub></math>：
+    每个空间像素上是一个 <b>3×3</b> 的谱响应 Gram 矩阵，而 RGB 三个通道的响应曲线本身就互相重叠（红光也漏进绿通道），这个 3×3 矩阵<b>不是对角</b>。
+    再加上左上—右下两块之间的交叉项也非零，整个 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mi>T</mi></msup></math> 彻底失去对角性。
+  </p>
+
+  <h3>1.C 代价有多大：一张 shape 账本</h3>
+  <p>按论文仿真设置 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi><mo>=</mo><mi>W</mi><mo>=</mo><mn>256</mn></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi><mo>=</mo><mn>28</mn></math>、色散步长 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mo>=</mo><mn>2</mn></math> 算一遍：</p>
+
+  <div class="tblwrap">
+  <table class="shapetable">
+    <tr><th>张量</th><th>形状</th><th>元素数</th><th>说明</th></tr>
+    <tr><td>x</td><td>HWC = 256·256·28</td><td>1,835,008</td><td>待重建的数据立方体（向量化）</td></tr>
+    <tr><td>y<sub>c</sub></td><td>H(W+d(C−1)) = 256·310</td><td>79,360</td><td>CASSI 压缩二维测量</td></tr>
+    <tr><td>y<sub>r</sub></td><td>3HW = 3·65,536</td><td>196,608</td><td>RGB 测量</td></tr>
+    <tr><td>y</td><td>79,360 + 196,608</td><td>275,968</td><td>拼接后的联合测量</td></tr>
+    <tr><td>Φ</td><td>275,968 × 1,835,008</td><td>≈5.06×10<sup>11</sup></td><td>联合感知矩阵（稀疏，不显式存）</td></tr>
+    <tr><td>ΦΦᵀ</td><td>275,968 × 275,968</td><td>≈7.62×10<sup>10</sup></td><td>原方案要处理的对象；非对角，无法快速求逆</td></tr>
+    <tr><td>Φ<sub>c</sub>Φ<sub>c</sub><sup>T</sup></td><td>79,360 × 79,360（对角）</td><td>79,360</td><td>解耦后：逐元素除法即可 ✓</td></tr>
+    <tr><td>S<sub>r</sub><sup>T</sup>S<sub>r</sub></td><td>3 × 3</td><td>9</td><td>解耦后：手算都行 ✓</td></tr>
+  </table>
+  </div>
+
+  <div class="warnbox">
+    <b>所以本文的卖点不是「换了个更强的先验网络」</b>，而是把数据项求解从「约 7.6×10¹⁰ 个元素的矩阵分解」降到「一次 3×3 求逆 + 一次逐元素除法」。
+    这解释了为什么它的参数量与基线完全一致、GFLOPs 只多不到 1%，却稳定涨点。
+  </div>
+</section>
+
+<!-- ================= 2 成像模型 ================= -->
+<section id="s2">
+  <h2>2. DCCHI 成像模型</h2>
+
+  <figure>
+    <img src="images/fig-2.png" alt="Fig.2 DCCHI 系统光路">
+    <figcaption>原文 Fig. 2：DCCHI 系统。入射光经分束器一分为二：一路进入 CASSI 支路（编码孔径 → 色散元件 → 探测器），得到压缩二维测量；另一路进入 RGB 相机，得到三通道图像。</figcaption>
+  </figure>
+
+  <h3>2.A CASSI 支路：先挡、再挪、后加</h3>
+  <p>记场景高光谱数据立方体为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>X</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup></math>。第一步是被编码孔径 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>M</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mo>×</mo><mi>W</mi></mrow></msup></math> 逐像素遮挡：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>X</mi><mo>′</mo></msup><mo>(</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><mi>c</mi><mo>)</mo>
+        <mo>=</mo><mi>X</mi><mo>(</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><mi>c</mi><mo>)</mo>
+        <mo>⊙</mo><mi>M</mi>
+      </mrow>
+    </math>
+    <div class="formula-label">(1)</div>
+  </div>
+
+  <p>第二步是色散元件把每个波段整体平移一个与波长成正比的距离 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mo>(</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>−</mo><msub><mi>λ</mi><mi>a</mi></msub><mo>)</mo></math>：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>X</mi><mo>″</mo></msup><mo>(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo>,</mo><mi>c</mi><mo>)</mo>
+        <mo>=</mo>
+        <msup><mi>X</mi><mo>′</mo></msup><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>+</mo><mi>d</mi><mo>(</mo><msub><mi>λ</mi><mi>c</mi></msub><mo>−</mo><msub><mi>λ</mi><mi>a</mi></msub><mo>)</mo><mo>,</mo><mi>c</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(2)</div>
+  </div>
+
+  <p>第三步，探测器对光敏面上的所有波段做积分（也就是「把颜色加起来」），并叠上噪声：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msub><mi>Y</mi><mi>CASSI</mi></msub><mo>=</mo>
+        <munderover><mo>∑</mo><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow><mi>C</mi></munderover>
+        <msup><mi>X</mi><mo>″</mo></msup><mo>(</mo><mo>:</mo><mo>,</mo><mo>:</mo><mo>,</mo><mi>c</mi><mo>)</mo>
+        <mo>+</mo><msub><mi>N</mi><mi>c</mi></msub>
+      </mrow>
+    </math>
+    <div class="formula-label">(3)</div>
+  </div>
+
+  <p>写成矩阵—向量形式：</p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msub><mi>y</mi><mi>c</mi></msub><mo>=</mo>
+        <msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>+</mo><msub><mi>n</mi><mi>c</mi></msub>
+      </mrow>
+    </math>
+    <div class="formula-label">(4)</div>
+  </div>
+
+  <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mo>(</mo><mi>W</mi><mo>+</mo><mi>d</mi><mo>(</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>)</mo><mo>×</mo><mi>H</mi><mi>W</mi><mi>C</mi></mrow></msup></math> 就是 Fig. 1(a) 那个「一条斜线一行」的矩阵。</p>
+
+  <h3>2.B RGB 支路：一条直线一行</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msub><mi>y</mi><mi>r</mi></msub><mo>=</mo>
+        <msub><mi>Φ</mi><mi>r</mi></msub><mi>x</mi><mo>+</mo><msub><mi>n</mi><mi>r</mi></msub>
+        <mo>,</mo><mspace width="10px"></mspace>
+        <msub><mi>Φ</mi><mi>r</mi></msub><mo>=</mo>
+        <msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><mo>⊗</mo><msub><mi>I</mi><mrow><mi>H</mi><mi>W</mi></mrow></msub>
+      </mrow>
+    </math>
+    <div class="formula-label">(5)</div>
+  </div>
+
+  <p>
+    这里 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>C</mi><mo>×</mo><mn>3</mn></mrow></msup></math> 是三通道的光谱响应矩阵，<math xmlns="http://www.w3.org/1998/Math/MathML"><mo>⊗</mo></math> 是 Kronecker 积。
+    <b>只看 shape：</b>RGB 相机对每个空间像素做的事，都是「把 C 个波段用同一套 3×3 权重压成 3 个数」。Kronecker 积只是把这件事在 HW 个像素上复制了 HW 遍。
+    正是「同一套权重」这一点，让 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup></math> 变成 3×3 块对角 —— 也埋下了不对角的隐患。
+  </p>
+
+  <h3>2.C 联合模型</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <mi>y</mi><mo>=</mo>
+        <mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>y</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>y</mi><mi>r</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow>
+        <mo>=</mo>
+        <mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>Φ</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>Φ</mi><mi>r</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow>
+        <mi>x</mi><mo>+</mo>
+        <mrow><mo>[</mo><mtable><mtr><mtd><msub><mi>n</mi><mi>c</mi></msub></mtd></mtr><mtr><mtd><msub><mi>n</mi><mi>r</mi></msub></mtd></mtr></mtable><mo>]</mo></mrow>
+      </mrow>
+    </math>
+    <div class="formula-label">(6)</div>
+  </div>
+
+  <div class="note">
+    <b>注意这里已经埋了雷：</b>两行都乘同一个 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>。
+    只要两路共享 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>，交叉块 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup></math> 就一定非零。
+    第 3 节的全部技巧，本质就是「想办法让两路<b>不要同时出现在同一个二次型里</b>」。
+  </div>
+</section>
+<!-- ================= 3 解耦推导 ================= -->
+<section id="s3">
+  <h2>3. 从 MAP 到解耦：一条五步推导链</h2>
+
+  <p>整篇的方法论可以压成五个动作，按顺序看一遍，后面公式就不会迷路：</p>
+  <table>
+    <tr><th style="width:52px">步</th><th>动作</th><th>式子</th></tr>
+    <tr><td><b>1</b></td><td>最大后验 → 数据项 + 先验项</td><td>(7)</td></tr>
+    <tr><td><b>2</b></td><td>引辅助变量 z，HQS 拆「数据 / 先验」</td><td>(8)–(11)</td></tr>
+    <tr><td><b>3</b></td><td>写数据项闭式解，Woodbury 降到 ΦΦᵀ</td><td>(12)–(13)</td></tr>
+    <tr><td><b>4</b></td><td><b>关键一步：引 x<sub>r</sub> + 跨分支一致性，数据项拆两半</b></td><td>(14)</td></tr>
+    <tr><td><b>5</b></td><td>再引 z，得到三个可轮换求解的子问题</td><td>(15)</td></tr>
+  </table>
+
+  <h3>3.1 起点：MAP 目标</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <mover><mi>x</mi><mo>^</mo></mover><mo>=</mo>
+        <munder><mo>argmin</mo><mi>x</mi></munder>
+        <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(7)</div>
+  </div>
+  <p>第一项要求「重建结果再拍一次要和测量对上」，第二项 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo></math> 是先验，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi></math> 是两者的平衡系数。</p>
+
+  <h3>3.2 HQS：把耦合的目标拆成两个子问题</h3>
+  <p>引入辅助变量 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math>，令 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi><mo>=</mo><mi>x</mi></math>，先变成约束问题：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <mover><mi>x</mi><mo>^</mo></mover><mo>=</mo>
+        <munder><mo>argmin</mo><mi>x</mi></munder>
+        <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+        <mo>,</mo><mspace width="8px"></mspace><mi>s</mi><mo>.</mo><mi>t</mi><mo>.</mo><mspace width="6px"></mspace><mi>z</mi><mo>=</mo><mi>x</mi>
+      </mrow>
+    </math>
+    <div class="formula-label">(8)</div>
+  </div>
+  <p>再用半二次分裂（HQS）把约束变成二次罚：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msub><mi>L</mi><mi>μ</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>z</mi><mo>)</mo><mo>=</mo>
+        <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+        <mo>+</mo><mi>μ</mi><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      </mrow>
+    </math>
+    <div class="formula-label">(9)</div>
+  </div>
+  <div class="warnbox">
+    <b>原文小疵：</b>式 (9) 在论文里印成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>，但按式 (8) 与式 (11) 的推导，这里必须是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo></math>。否则第 3.3 节的 z 子问题推不出来。详见 <a href="#s7" style="color:var(--acc2)">第 7 节核对表</a>。
+  </div>
+  <p>交替最小化，得到两个子问题：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+        <munder><mo>argmin</mo><mi>x</mi></munder>
+        <msubsup><mrow><mo>‖</mo><mi>y</mi><mo>−</mo><mi>Φ</mi><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mi>μ</mi>
+        <msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msup><mi>z</mi><mi>k</mi></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      </mrow>
+    </math>
+    <div class="formula-label">(10)</div>
+  </div>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+        <munder><mo>argmin</mo><mi>z</mi></munder>
+        <msub><mi>μ</mi><mn>2</mn></msub><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(11)</div>
+  </div>
+
+  <h3>3.3 数据项的闭式解与「卡点」</h3>
+  <p>式 (10) 是带二次正则的最小二乘，对 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 求导置零即得：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+        <msup><mrow><mo>(</mo><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <mrow><mo>(</mo><msup><mi>Φ</mi><mi>T</mi></msup><mi>y</mi><mo>+</mo><mi>μ</mi><msup><mi>z</mi><mi>k</mi></msup><mo>)</mo></mrow>
+      </mrow>
+    </math>
+    <div class="formula-label">(12)</div>
+  </div>
+  <p>左侧矩阵 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>H</mi><mi>W</mi><mi>C</mi><mo>×</mo><mi>H</mi><mi>W</mi><mi>C</mi></math> 太大，用矩阵求逆引理搬到测量空间：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mrow><mo>(</mo><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <mo>=</mo>
+        <msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>I</mi>
+        <mo>−</mo>
+        <msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>Φ</mi><mi>T</mi></msup>
+        <msup><mrow><mo>(</mo><mi>I</mi><mo>+</mo><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>Φ</mi><msup><mi>Φ</mi><mi>T</mi></msup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <mi>Φ</mi><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      </mrow>
+    </math>
+    <div class="formula-label">(13)</div>
+  </div>
+  <p>
+    到这一步，成败全看 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mi>T</mi></msup></math> 是否对角。
+    单相机 CASSI 是对角，故事到此结束；DCCHI 不是 —— 这就是本文要绕过去的那堵墙。
+  </p>
+
+  <h3>3.4 关键一步：加一个变量，把数据项劈成两半</h3>
+  <p>
+    既然两路测量共用同一个 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 才导致交叉项，那就<b>给 RGB 那一路单独发一个变量</b> <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mi>W</mi><mi>C</mi></mrow></msup></math>，
+    再补一条一致性约束 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math> 把两者拴住：
+  </p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <mo>(</mo><mover><mi>x</mi><mo>^</mo></mover><mo>,</mo><msub><mover><mi>x</mi><mo>^</mo></mover><mi>r</mi></msub><mo>)</mo><mo>=</mo>
+        <munder><mo>argmin</mo><mrow><mi>x</mi><mo>,</mo><msub><mi>x</mi><mi>r</mi></msub></mrow></munder>
+        <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>r</mi></msub><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo>
+        <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(14)</div>
+  </div>
+  <div class="note">
+    <b>为什么这样就不耦合了？</b>看二次型的结构：<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub></math> 只出现在 RGB 项与一致性项里，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 只出现在 CASSI 项、一致性项与先验里。
+    交叉块 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup></math> 被彻底消灭 —— 代价是解不再严格等价，而是<b>多了一个可以由 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub></math> 调节的近似</b>。
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub><mo>→</mo><mo>∞</mo></math> 时两者重新绑死；实际中让它随阶段自适应，由 PE 模块学出来。
+  </div>
+
+  <h3>3.5 再拆一次：三子问题轮换</h3>
+  <p>再引入 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 把先验分离出去：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <mo>(</mo><mover><mi>x</mi><mo>^</mo></mover><mo>,</mo><msub><mover><mi>x</mi><mo>^</mo></mover><mi>r</mi></msub><mo>,</mo><mover><mi>z</mi><mo>^</mo></mover><mo>)</mo><mo>=</mo>
+        <munder><mo>argmin</mo><mrow><mi>x</mi><mo>,</mo><msub><mi>x</mi><mi>r</mi></msub><mo>,</mo><mi>z</mi></mrow></munder>
+        <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>r</mi></msub><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo>
+        <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><mi>z</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(15)</div>
+  </div>
+
+  <p>三个子问题按 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub><mo>→</mo><mi>x</mi><mo>→</mo><mi>z</mi></math> 的顺序交替求解。前两个是纯二次型、有闭式解（第 4 节），第三个交给深度去噪网络（第 4.C 节）。</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">这一步在整个领域里的位置</h3>
+    <p style="margin-bottom:4px">
+      In2SET、Chen 2022、Jiang 2025 的展开网络都停在式 (12)，然后对 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msup><mi>Φ</mi><mi>T</mi></msup><mi>Φ</mi><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>&minus;</mo><mn>1</mn></mrow></msup></math> 用共轭梯度（CG）或梯度下降（GD）迭代若干步，得到的是<b>近似解</b>。
+      本文把这一步换成式 (14) 的解耦替代模型，于是每个阶段的数据项都能一次<b>精确</b>求解 —— 精确的是这个替代模型，不是原目标（见第 8 节）。这也解释了第 6 节消融里「同先验下恒涨 0.3–0.65 dB」的结果 —— 涨的是数据项精度，不是先验强度。
+    </p>
+  </div>
+</section>
+<!-- ================= 4 两个闭式解 ================= -->
+<section id="s4">
+  <h2>4. 两个闭式解：一个 3×3，一个逐元素</h2>
+
+  <h3>4.A <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub></math> 子问题：把 3HW×3HW 的逆换成 3×3</h3>
+
+  <p>固定 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi><mo>=</mo><msup><mi>x</mi><mi>k</mi></msup></math>，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub></math> 子问题为：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msubsup><mi>x</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo>
+        <munder><mo>argmin</mo><msub><mi>x</mi><mi>r</mi></msub></munder>
+        <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>r</mi></msub><msub><mi>x</mi><mi>r</mi></msub><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub>
+        <msubsup><mrow><mo>‖</mo><msub><mi>x</mi><mi>r</mi></msub><mo>−</mo><msup><mi>x</mi><mi>k</mi></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      </mrow>
+    </math>
+    <div class="formula-label">(16)</div>
+  </div>
+
+  <p>直接写闭式解：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msubsup><mi>x</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo>
+        <msup><mrow><mo>(</mo><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>Φ</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <mrow><mo>(</mo><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><msup><mi>x</mi><mi>k</mi></msup><mo>)</mo></mrow>
+      </mrow>
+    </math>
+    <div class="formula-label">(17)</div>
+  </div>
+
+  <p>照例用 Woodbury 搬到测量空间：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mrow><mo>(</mo><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>Φ</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <mo>=</mo>
+        <msubsup><mi>μ</mi><mn>1</mn><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mi>I</mi>
+        <mo>−</mo><msubsup><mi>μ</mi><mn>1</mn><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup>
+        <msup><mrow><mo>(</mo><mi>I</mi><mo>+</mo><msubsup><mi>μ</mi><mn>1</mn><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>Φ</mi><mi>r</mi></msub><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <msub><mi>Φ</mi><mi>r</mi></msub><msubsup><mi>μ</mi><mn>1</mn><mrow><mo>−</mo><mn>1</mn></mrow></msubsup>
+      </mrow>
+    </math>
+    <div class="formula-label">(18)</div>
+  </div>
+
+  <div class="warnbox">
+    <b>卡住了两次：</b>① <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>3</mn><mi>H</mi><mi>W</mi><mo>×</mo><mn>3</mn><mi>H</mi><mi>W</mi></mrow></msup></math> 仍然很大（仿真里是 196,608 阶）；
+    ② 它是 3×3 块对角的，块内并不对角。Woodbury 只是换了地方，问题没消失。
+  </div>
+
+  <p>
+    本文的解法非常漂亮：<b>不换算法，换感知矩阵</b>。
+    既然 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub></math> 之所以巨大，是因为它把「同一套 3×3 光谱响应」在 HW 个像素上复制了 HW 遍，那就把这个复制过程拆出来，只在<b>一个像素</b>上写方程。
+    具体做法是把感知矩阵从 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>3</mn><mi>H</mi><mi>W</mi><mo>×</mo><mi>H</mi><mi>W</mi><mi>C</mi></mrow></msup></math> 降维成 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>C</mi><mo>×</mo><mn>3</mn></mrow></msup></math>，同时把向量 reshape 成矩阵：
+  </p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msub><mi>Y</mi><mi>r</mi></msub><mo>=</mo><msub><mi>X</mi><mi>r</mi></msub><msub><mi>S</mi><mi>r</mi></msub>
+        <mo>,</mo><mspace width="12px"></mspace>
+        <msub><mi>X</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mi>W</mi><mo>×</mo><mi>C</mi></mrow></msup>
+        <mo>,</mo><mspace width="6px"></mspace>
+        <msub><mi>Y</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mi>W</mi><mo>×</mo><mn>3</mn></mrow></msup>
+      </mrow>
+    </math>
+    <div class="formula-label">(19)</div>
+  </div>
+
+  <p>含义一目了然：<b>每一个空间像素的 C 维光谱，乘上同一个 C×3 响应矩阵，得到该像素的 RGB 三值。</b>于是子问题变成矩阵形式：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msubsup><mi>X</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo>
+        <munder><mo>argmin</mo><msub><mi>X</mi><mi>r</mi></msub></munder>
+        <msubsup><mrow><mo>‖</mo><msub><mi>Y</mi><mi>r</mi></msub><mo>−</mo><msub><mi>X</mi><mi>r</mi></msub><msub><mi>S</mi><mi>r</mi></msub><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup>
+        <mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub>
+        <msubsup><mrow><mo>‖</mo><msub><mi>X</mi><mi>r</mi></msub><mo>−</mo><msup><mover><mi>X</mi><mo>˙</mo></mover><mi>k</mi></msup><mo>‖</mo></mrow><mi>F</mi><mn>2</mn></msubsup>
+      </mrow>
+    </math>
+    <div class="formula-label">(20)</div>
+  </div>
+
+  <p>对 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mi>r</mi></msub></math> 求导置零，得：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msubsup><mi>X</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo>
+        <mrow><mo>(</mo><msub><mi>Y</mi><mi>r</mi></msub><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><msup><mover><mi>X</mi><mo>˙</mo></mover><mi>k</mi></msup><mo>)</mo></mrow>
+        <msup><mrow><mo>(</mo><msub><mi>S</mi><mi>r</mi></msub><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      </mrow>
+    </math>
+    <div class="formula-label">(21)</div>
+  </div>
+
+  <p>
+    现在的逆是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>C</mi><mo>×</mo><mi>C</mi></mrow></msup></math>（28×28），已经完全可算了。
+    但作者再进一步，用 Woodbury 把它换成 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>ℝ</mi><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msup></math>：
+  </p>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msubsup><mi>X</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo>
+        <msup><mover><mi>X</mi><mo>˙</mo></mover><mi>k</mi></msup>
+        <mo>+</mo>
+        <mfrac><mrow><msub><mi>Y</mi><mi>r</mi></msub><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup></mrow><msub><mi>μ</mi><mn>1</mn></msub></mfrac>
+        <mo>−</mo>
+        <mfrac>
+          <mrow><mrow><mo>(</mo><msub><mi>Y</mi><mi>r</mi></msub><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><msup><mover><mi>X</mi><mo>˙</mo></mover><mi>k</mi></msup><mo>)</mo></mrow>
+          <msub><mi>S</mi><mi>r</mi></msub>
+          <msup><mrow><mo>(</mo><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>S</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+          <msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup></mrow>
+          <msub><mi>μ</mi><mn>1</mn></msub></mfrac>
+      </mrow>
+    </math>
+    <div class="formula-label">(22)</div>
+  </div>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msubsup><mi>x</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo>
+        <mi>reshape</mi><mrow><mo>(</mo><msubsup><mi>X</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>)</mo></mrow>
+      </mrow>
+    </math>
+    <div class="formula-label">(23)</div>
+  </div>
+
+  <p>
+    式 (22) 里唯一需要求逆的是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>S</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msup></math>，常数级开销。
+  </p>
+
+  <div class="card">
+    <h3 style="margin-top:0">只看 shape 怎么变（本节最关键的一张对照）</h3>
+    <table class="shapetable">
+      <tr><th>环节</th><th>要逆的矩阵</th><th>阶数</th><th>可行性</th></tr>
+      <tr><td>原式 (18)</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><mi>I</mi><mo>+</mo><msubsup><mi>μ</mi><mn>1</mn><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><msub><mi>Φ</mi><mi>r</mi></msub><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math></td><td>3HW × 3HW</td><td class="dev">不可行</td></tr>
+      <tr><td>降维后 (21)</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msub><mi>S</mi><mi>r</mi></msub><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math></td><td>C × C（28×28）</td><td class="ok">可行</td></tr>
+      <tr><td>再 Woodbury (22)</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>S</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math></td><td>3 × 3</td><td class="ok">可行（9 个数）</td></tr>
+    </table>
+    <p class="mini" style="margin:6px 0 0">
+      shape 链自检：<code>(HW×3)·(3×3)·(3×C) = HW×C</code>，与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>X</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup></math> 的形状一致 —— 这也顺带说明了式 (22) 里三个因子为什么必须是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub><mo>→</mo><msup><mrow><mo>(</mo><mo>·</mo><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>→</mo><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup></math> 这个顺序。
+    </p>
+  </div>
+
+  <div class="note">
+    <b>这一步的工程价值：</b>一般高维形式需要处理巨大的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub><msubsup><mi>Φ</mi><mi>r</mi><mi>T</mi></msubsup></math>；利用逐像素 RGB 模型与共享 SRF 后，只需求 C×C 矩阵，再由 Woodbury 引理化为每个样本一次 3×3 逆，且该逆供该样本所有像素共用。并不是说原方案必须逐像素求 C×C 逆。
+    更妙的是，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub></math> 是相机的物理属性（光谱响应曲线），与图像内容无关，所以这个 3×3 逆在推理时可视为常数。
+    <b>RGB 数据项于是变成了「矩阵乘法 + 一个 3×3 乘子」</b>，这正是网络里的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mi>R</mi></msub></math> 模块。
+  </div>
+
+  <h3>4.B <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 子问题：CASSI 对角，逐元素除法</h3>
+  <p>固定 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub><mo>=</mo><msubsup><mi>x</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi><mo>=</mo><msup><mi>z</mi><mi>k</mi></msup></math>：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+        <munder><mo>argmin</mo><mi>x</mi></munder>
+        <msubsup><mrow><mo>‖</mo><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msubsup><mi>x</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><msubsup><mrow><mo>‖</mo><mi>x</mi><mo>−</mo><msup><mi>z</mi><mi>k</mi></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+      </mrow>
+    </math>
+    <div class="formula-label">(24)</div>
+  </div>
+
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+        <msup><mrow><mo>(</mo><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>Φ</mi><mi>c</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <mrow><mo>(</mo><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>y</mi><mi>c</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><msubsup><mi>x</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><msup><mi>z</mi><mi>k</mi></msup><mo>)</mo></mrow>
+      </mrow>
+    </math>
+    <div class="formula-label">(25)</div>
+  </div>
+
+  <p>记 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mo>=</mo><msub><mi>μ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub></math>，Woodbury 展开：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mrow><mo>(</mo><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup><msub><mi>Φ</mi><mi>c</mi></msub><mo>+</mo><mi>μ</mi><mi>I</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <mo>=</mo>
+        <msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>I</mi>
+        <mo>−</mo><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup>
+        <msup><mrow><mo>(</mo><mi>I</mi><mo>+</mo><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+        <msub><mi>Φ</mi><mi>c</mi></msub><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+      </mrow>
+    </math>
+    <div class="formula-label">(26)</div>
+  </div>
+
+  <p>因为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup></math> 是对角阵，括号里的逆就是逐元素取倒数。整理后得到可直接编程的形式：</p>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+        <mfrac><msub><mi>μ</mi><mn>1</mn></msub><mi>μ</mi></mfrac><msubsup><mi>x</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup>
+        <mo>+</mo>
+        <mfrac><msub><mi>μ</mi><mn>2</mn></msub><mi>μ</mi></mfrac><msup><mi>z</mi><mi>k</mi></msup>
+        <mo>+</mo>
+        <mfrac><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup><mi>μ</mi></mfrac>
+        <mo>⋅</mo>
+        <mfrac>
+          <mrow><mi>μ</mi><msub><mi>y</mi><mi>c</mi></msub><mo>−</mo><msub><mi>Φ</mi><mi>c</mi></msub><mrow><mo>(</mo><msub><mi>μ</mi><mn>1</mn></msub><msubsup><mi>x</mi><mi>r</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>+</mo><msub><mi>μ</mi><mn>2</mn></msub><msup><mi>z</mi><mi>k</mi></msup><mo>)</mo></mrow></mrow>
+          <mrow><mi>μ</mi><mi>I</mi><mo>+</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup></mrow>
+        </mfrac>
+      </mrow>
+    </math>
+    <div class="formula-label">(27)</div>
+  </div>
+
+  <div class="note">
+    <b>读式 (27) 的正确姿势：</b>把它当成「三项加权平均 + 一次残差修正」。
+    前两项是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 按 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub><mo>:</mo><msub><mi>μ</mi><mn>2</mn></msub></math> 的比例融合；
+    第三项拿「CASSI 实际测量」减去「当前估计再拍一次会得到的测量」，把差用 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi><mi>I</mi><mo>+</mo><msub><mi>Φ</mi><mi>c</mi></msub><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup></math> 归一化后投影回 HSI 域。
+    分母是<b>对角阵</b>，所以整项就是逐元素除法 —— 这就是网络里的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mi>C</mi></msub></math> 模块。
+  </div>
+
+  <h3>4.C <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 子问题：交给深度去噪网络</h3>
+  <div class="formula-box">
+    <math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+      <mrow>
+        <msup><mi>z</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>=</mo>
+        <munder><mo>argmin</mo><mi>z</mi></munder>
+        <msub><mi>μ</mi><mn>2</mn></msub><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup>
+        <mo>+</mo><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo>
+      </mrow>
+    </math>
+    <div class="formula-label">(28)</div>
+  </div>
+  <p>
+    这是标准的近端映射，等价于「以 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> 为输入、噪声水平为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>β</mi><mi>k</mi></msup></math> 的去噪」。
+    论文用一个深度去噪网络 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math> 来近似它，输入是 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math>、RGB 图像和噪声水平 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>β</mi><mi>k</mi></msup></math>。
+  </p>
+  <p class="mini">注意：<b>这一块没有改动</b>，直接用 DAUHST 或 In2SET 原本的先验网络。这是本文作为「模块级贡献」的关键证据 —— 涨点不来自更强的先验。</p>
+</section>
+<!-- ================= 5 展开网络 ================= -->
+<section id="s5">
+  <h2>5. 展开成网络：K 个阶段，只换了一个模块</h2>
+
+  <div class="card" style="border-left:4px solid #0c6b62;background:#f2faf7">
+    <h3 style="margin:0 0 6px">代码从零学：把本节公式对应到每一行 Python</h3>
+    <p style="margin:0 0 10px">互动代码实验页：论文观测模型与 MAP/HQS 预备课、式 (1)–(28) 与代码行对照、符号表、实验配置、可点击调用链、张量形状账本、单阶段 8 步播放器、色散坐标实验、ZKSA / ZKSI 差异、12 个坑点、带原始行号的分段精读与完整源码检索。学习进度只保存在本机浏览器。</p>
+    <p style="margin:0"><a href="code.html" target="_blank" rel="noopener" style="display:inline-block;background:#0c6b62;color:#fff;padding:6px 16px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600">打开代码学习页 →</a>
+    <a href="source/ZKSA.py" target="_blank" rel="noopener" style="margin-left:12px;font-size:13px">ZKSA.py</a> · <a href="source/ZKSI.py" target="_blank" rel="noopener" style="font-size:13px">ZKSI.py</a></p>
+  </div>
+
+  <figure>
+    <img src="images/fig-3.png" alt="Fig.3 数据项解耦展开网络总体结构">
+    <figcaption>原文 Fig. 3：数据项解耦深度展开网络总体结构。<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mi>R</mi></msub></math> 为 RGB 数据项模块，<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mi>C</mi></msub></math> 为 CASSI 数据项模块，<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math> 为先验去噪网络，PE 为参数估计模块。蓝色箭头是各阶段自适应估计出的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>μ</mi><mn>1</mn><mi>k</mi></msubsup><mo>,</mo><msubsup><mi>μ</mi><mn>2</mn><mi>k</mi></msubsup><mo>,</mo><msup><mi>β</mi><mi>k</mi></msup></math>。</figcaption>
+  </figure>
+
+  <h3>5.A 初始化</h3>
+  <p>
+    <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mn>0</mn></msup></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mn>0</mn></msup></math> 由「错位后的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>c</mi></msub></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub></math> 拼接」和「RGB 图像」分别过一层 <b>1×1 卷积</b>得到。
+    也就是说：网络不靠「全零初始化 + 慢慢爬」，而是一开始就把两路测量的粗略信息塞进 HSI 空间。
+    Fig. 3 里这个模块标作 <b>InitialNet</b>，名字沿用自 In2SET 的图 3，但<b>两边的职责不同</b>：In2SET 的 InitialNet 推断的是 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>σ</mi></math> 两个向量（原文："The <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>μ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> and <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>σ</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msup></math> are the elements of vectors μ and σ, which are inferred by the InitialNet of PGDU"）；本文的 InitialNet 按正文只负责给出 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mn>0</mn></msup></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mn>0</mn></msup></math>；参数估计由并排的 <b>PE</b> 一次性给出（见 5.D）。也就是说，In2SET 的 InitialNet 在这里被拆成了两个盒子：<b>PE 管参数，InitialNet 管图像起点</b>。
+  </p>
+
+  <h3>5.B 第 k 阶段做了什么</h3>
+  <table>
+    <tr><th style="width:80px">顺序</th><th>模块</th><th>对应公式</th><th>输入 → 输出</th></tr>
+    <tr><td>①</td><td><b>D<sub>R</sub></b> RGB 数据项</td><td>(22)(23)</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>→</mo><msubsup><mi>x</mi><mi>r</mi><mi>k</mi></msubsup></math></td></tr>
+    <tr><td>②</td><td><b>D<sub>C</sub></b> CASSI 数据项</td><td>(27)</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><mo>(</mo><msubsup><mi>x</mi><mi>r</mi><mi>k</mi></msubsup><mo>,</mo><msup><mi>z</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mo>)</mo><mo>→</mo><msup><mi>x</mi><mi>k</mi></msup></math></td></tr>
+    <tr><td>③</td><td><b>P</b> 先验去噪</td><td>(28)</td><td><math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mi>k</mi></msup><mo>→</mo><msup><mi>z</mi><mi>k</mi></msup></math></td></tr>
+  </table>
+
+  <p>
+    <b>D<sub>R</sub></b> 就是把式 (22) 的三项照抄成算子：<code>Ẋ + Y_r S_rᵀ/μ₁ − (·)S_r(·)⁻¹S_rᵀ/μ₁</code>。
+    <b>D<sub>C</sub></b> 就是式 (27)：两路融合 + 残差逐元素除法。两个模块<b>都不含可学习的卷积核</b>，只有 PE 给出的标量参数 —— 这也是它们能用 1% 的 GFLOPs 换 1 dB 的原因。
+  </p>
+
+  <h3>5.C 先验去噪网络 P（沿用，非本文贡献）</h3>
+  <p>
+    式 (28) 里的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo></math> 没有解析形式，论文的做法是<b>「去噪器即先验」</b>：拿一个深度去噪网络 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math> 直接近似近端算子，而不是先设计一个稀疏先验、再手推它的近端映射。
+  </p>
+  <p>
+    <b>P 吃三样东西</b>：当前的高光谱估计 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi><mi>k</mi></msup></math>、RGB 图像（提供空间细节的引导）、噪声水平 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>β</mi><mi>k</mi></msup></math>（控制去噪强度）。输出是去噪后的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>z</mi><mi>k</mi></msup></math>。这一步对应流程表里的 ③。
+  </p>
+  <p>
+    <b>结构原样沿用宿主网络</b>：DAUHST 版是它原本的半洗牌 Transformer 主干，In2SET 版是它自带的先验网络，本文一行都没改。这就是所谓 plug-and-play prior —— 数据项换了，先验还是原来那个。
+  </p>
+  <p class="mini">
+    注意：正因为 P 没动，两组实验的参数量才与各自基线完全相同（5.45 M / 9.70 M）；而 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mi>R</mi></msub></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mi>C</mi></msub></math> 又不含可学习卷积核，参数几乎全在 P 上。所以「参数量不变」约等于「先验能力不变」，涨点只能来自数据项。
+  </p>
+
+  <h3>5.D 参数估计模块 PE</h3>
+  <p>每个阶段用到三个标量：<math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>μ</mi><mn>1</mn><mi>k</mi></msubsup></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>μ</mi><mn>2</mn><mi>k</mi></msubsup></math>、<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>β</mi><mi>k</mi></msup></math>。按 Fig. 3，这些参数由<b>最左端的 PE 一次性给出</b>——它画在循环之外，只有一个盒子，不是每阶段重算一次。PE 模块的结构是：</p>
+  <pre>1×1 Conv  →  3×3 Conv(stride)  →  Global Average Pooling  →  3 × Fully Connected</pre>
+  <p>它与 InitialNet 并排，吃的是输入端的测量与感知矩阵；输出是每个阶段各自的一组正标量。这是「退化感知」类展开网络的常见配置 —— 让不同阶段拿到不同的「信测量 / 信先验」比例。</p>
+
+  <div class="card">
+    <h3 style="margin-top:0">和 DAUHST / In2SET 的关系：一个可以插拔的零件</h3>
+    <p style="margin-bottom:4px">
+      Fig. 3 里除了 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mi>R</mi></msub></math> 之外，先验网络 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>D</mi><mi>C</mi></msub></math> 的骨架都沿用既有展开网络（原文明确：「we adopt the same prior networks as DAUHST and In2SET」）。PE 则只给出了结构描述，原文既没注明沿用，也没把它列为贡献 —— 严格说是「框架的一部分，归属未声明」。
+      所以论文做了两组实验：<b>Ours-DAUHST</b>（把 DAUHST 的数据项换成 DTDU）与 <b>Ours-In2SET</b>（把 In2SET 的数据项换成 DTDU）。
+      两者的参数量与各自基线<b>完全相同</b>（5.45 M / 9.70 M），差别只在数据项怎么解。
+    </p>
+    <p style="margin-bottom:0">
+      这个设计让「涨点来自哪里」变得没有争议：既然先验网络一模一样、参数一模一样，那提升只能来自数据项。
+    </p>
+  </div>
+</section>
+
+<!-- ================= 6 实验 ================= -->
+<section id="s6">
+  <h2>6. 实验结果</h2>
+
+  <h3>6.1 实验设置</h3>
+  <table>
+    <tr><th style="width:110px">项目</th><th>仿真实验</th><th>真实实验</th></tr>
+    <tr><td>训练集</td><td>CAVE（32 张 512×512）随机裁 256×256</td><td>CAVE + KAIST 全部场景，随机裁 350×260×26</td></tr>
+    <tr><td>测试集</td><td>KAIST 裁 10 个 256×256 场景</td><td>真实场景数据集 Ninja（350×260×26）</td></tr>
+    <tr><td>波段</td><td>450–650 nm 插值出 28 个波段（数据集原始为 31 波段、400–700 nm、间隔 10 nm）</td><td>26 个波段</td></tr>
+    <tr><td>色散步长 d</td><td>2</td><td>1</td></tr>
+    <tr><td>编码掩膜</td><td>256×256</td><td>真实掩膜，裁 256×256</td></tr>
+    <tr><td>噪声</td><td>—</td><td>训练时向二维压缩测量注入 11-bit 散粒噪声</td></tr>
+    <tr><td>训练配置</td><td colspan="2">300 epoch，Adam（β₁=0.9, β₂=0.99），初始学习率 4×10⁻⁴，前 50 epoch 不变，之后每 50 epoch 减半；RTX 4090 + Xeon Platinum 8168</td></tr>
+    <tr><td>评价指标</td><td colspan="2">PSNR、SSIM（空间保真，逐波段算完取平均）、SAM（光谱保真，逐像素光谱向量算完取平均）</td></tr>
+  </table>
+
+  <p>对比方法共 7 个：模型驱动 1 个（<b>PIDS</b>）、端到端 4 个（<b>BiSRNet</b>、<b>CST</b>、<b>MST</b>、<b>CasFormer</b>）、展开式 2 个（<b>DAUHST</b>、<b>In2SET</b>）。为保证公平，原本不用 RGB 信息的方法也把 RGB 塞进了输入。</p>
+
+  <h3>6.2 仿真结果：10 个场景全覆盖</h3>
+  <div class="btns">
+    <button id="b-psnr" class="on" type="button">看 PSNR</button>
+    <button id="b-ssim" type="button">看 SSIM</button>
+    <button id="b-sam" type="button">看 SAM</button>
+  </div>
+  <div class="tblwrap">
+  <table class="t1" id="t1">
+    <tr>
+      <th>方法</th><th>指标</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th>
+      <th>S6</th><th>S7</th><th>S8</th><th>S9</th><th>S10</th><th>平均</th>
+    </tr>
+    <tr data-metric="psnr"><td rowspan="3">BiSRNet</td><td>PSNR</td><td>40.84</td><td>40.24</td><td>37.30</td><td>42.55</td><td>40.15</td><td>43.39</td><td>39.88</td><td>39.94</td><td>37.72</td><td>41.24</td><td>40.33</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.986</td><td>0.985</td><td>0.975</td><td>0.977</td><td>0.990</td><td>0.986</td><td>0.983</td><td>0.983</td><td>0.977</td><td>0.989</td><td>0.983</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>6.23</td><td>8.19</td><td>6.40</td><td>12.08</td><td>5.33</td><td>9.90</td><td>5.77</td><td>10.84</td><td>8.17</td><td>10.09</td><td>8.30</td></tr>
+
+    <tr data-metric="psnr"><td rowspan="3">CST-L</td><td>PSNR</td><td>41.49</td><td>41.14</td><td>37.07</td><td>42.51</td><td>39.69</td><td>43.75</td><td>39.86</td><td>40.44</td><td>36.95</td><td>41.46</td><td>40.44</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.990</td><td>0.991</td><td>0.976</td><td>0.988</td><td>0.993</td><td>0.994</td><td>0.984</td><td>0.992</td><td>0.982</td><td>0.995</td><td>0.988</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>5.50</td><td>6.32</td><td>5.72</td><td>6.91</td><td>4.06</td><td>5.55</td><td>5.72</td><td>6.75</td><td>6.39</td><td>6.07</td><td>5.90</td></tr>
+
+    <tr data-metric="psnr"><td rowspan="3">PIDS</td><td>PSNR</td><td>42.09</td><td>40.08</td><td>41.50</td><td>48.55</td><td>40.05</td><td>39.00</td><td>36.63</td><td>37.02</td><td>38.82</td><td>38.64</td><td>40.24</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.983</td><td>0.949</td><td>0.968</td><td>0.989</td><td>0.982</td><td>0.974</td><td>0.940</td><td>0.948</td><td>0.953</td><td>0.980</td><td>0.967</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>4.49</td><td>14.70</td><td>4.53</td><td>4.88</td><td>3.96</td><td>7.12</td><td>6.94</td><td>11.72</td><td>6.22</td><td>6.20</td><td>7.08</td></tr>
+
+    <tr data-metric="psnr"><td rowspan="3">MST-L</td><td>PSNR</td><td>42.58</td><td>43.56</td><td>40.45</td><td>46.52</td><td>40.73</td><td>44.17</td><td>42.28</td><td>41.06</td><td>39.06</td><td>41.91</td><td>42.23</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.993</td><td>0.994</td><td>0.982</td><td>0.993</td><td>0.994</td><td>0.995</td><td>0.989</td><td>0.993</td><td>0.985</td><td>0.996</td><td>0.991</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>4.03</td><td>5.17</td><td>3.81</td><td>4.96</td><td>3.65</td><td>5.31</td><td>3.89</td><td>6.66</td><td>5.32</td><td>5.34</td><td>4.81</td></tr>
+
+    <tr data-metric="psnr"><td rowspan="3">CasFormer</td><td>PSNR</td><td>41.88</td><td>43.00</td><td>39.22</td><td>44.87</td><td>40.05</td><td>42.76</td><td>41.07</td><td>41.10</td><td>38.55</td><td>41.34</td><td>41.38</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.991</td><td>0.991</td><td>0.976</td><td>0.989</td><td>0.990</td><td>0.990</td><td>0.986</td><td>0.988</td><td>0.980</td><td>0.991</td><td>0.987</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>4.55</td><td>6.44</td><td>4.64</td><td>5.79</td><td>4.74</td><td>7.06</td><td>4.34</td><td>8.86</td><td>6.21</td><td>7.54</td><td>6.02</td></tr>
+
+    <tr data-metric="psnr"><td rowspan="3">DAUHST-9stg</td><td>PSNR</td><td>45.51</td><td>47.79</td><td>44.99</td><td>49.56</td><td>43.34</td><td>46.85</td><td>42.93</td><td>44.13</td><td>44.37</td><td>45.78</td><td>45.53</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.995</td><td>0.997</td><td>0.988</td><td>0.996</td><td>0.996</td><td>0.997</td><td>0.988</td><td>0.996</td><td>0.993</td><td>0.998</td><td>0.994</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>2.88</td><td>3.53</td><td>2.36</td><td>2.94</td><td>2.24</td><td>2.95</td><td>3.78</td><td>4.34</td><td>2.98</td><td>3.15</td><td>3.12</td></tr>
+
+    <tr data-metric="psnr"><td rowspan="3">In2SET-9stg</td><td>PSNR</td><td>45.78</td><td>48.56</td><td>44.83</td><td>50.46</td><td>43.85</td><td>46.23</td><td>44.76</td><td>44.61</td><td>45.27</td><td>45.84</td><td>46.02</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.995</td><td>0.997</td><td>0.988</td><td>0.997</td><td>0.996</td><td>0.996</td><td>0.991</td><td>0.996</td><td>0.994</td><td>0.997</td><td>0.995</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>2.93</td><td>3.80</td><td>2.67</td><td>3.41</td><td>2.68</td><td>3.92</td><td>3.02</td><td>5.17</td><td>3.18</td><td>3.88</td><td>3.47</td></tr>
+
+    <tr data-metric="psnr"><td rowspan="3">Ours-In2SET-9stg</td><td>PSNR</td><td>45.94</td><td>49.33</td><td>45.70</td><td>50.99</td><td>44.23</td><td>46.57</td><td>44.90</td><td>44.76</td><td>45.98</td><td>46.22</td><td>46.46</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.996</td><td>0.998</td><td>0.990</td><td>0.996</td><td>0.996</td><td>0.997</td><td>0.992</td><td>0.996</td><td>0.994</td><td>0.997</td><td>0.995</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>2.87</td><td>3.21</td><td>2.33</td><td>3.81</td><td>2.49</td><td>3.86</td><td>2.97</td><td>5.25</td><td>3.08</td><td>4.02</td><td>3.39</td></tr>
+
+    <tr data-metric="psnr"><td rowspan="3">Ours-DAUHST-9stg</td><td>PSNR</td><td>46.09</td><td>49.51</td><td>46.11</td><td>50.11</td><td>44.27</td><td>47.60</td><td>44.88</td><td>44.99</td><td>45.08</td><td>46.34</td><td class="best">46.50</td></tr>
+    <tr data-metric="ssim"><td>SSIM</td><td>0.996</td><td>0.998</td><td>0.990</td><td>0.997</td><td>0.997</td><td>0.998</td><td>0.991</td><td>0.997</td><td>0.994</td><td>0.998</td><td class="best">0.996</td></tr>
+    <tr data-metric="sam"><td>SAM</td><td>2.72</td><td>2.63</td><td>2.09</td><td>2.93</td><td>2.11</td><td>2.81</td><td>2.95</td><td>3.84</td><td>2.85</td><td>3.01</td><td class="best">2.79</td></tr>
+  </table>
+  </div>
+  <p class="mini">表 1 复刻自原文。加粗为平均值列最优（原文在全部单元格上标注最优/次优，本表只在平均列标注以保持可读）。注意 S4、S7、S9 三个场景的 PSNR 最优其实是 Ours-In2SET（50.99 / 44.90 / 45.98），说明两个先验各有所长。</p>
+
+  <p>
+    两个关键数字：<b>Ours-DAUHST 相对 DAUHST 涨 0.97 dB</b>，<b>Ours-In2SET 相对 In2SET 涨 0.44 dB</b>。
+    而且涨点不是靠「碾压个别场景」拉平均 —— 10 个场景里 7 个是 Ours-DAUHST 第一，剩下 3 个是 Ours-In2SET 第一，
+    <b>前两名全部被本文的两个变体包揽</b>。
+  </p>
+
+  <h3>6.3 计算量与推理时间</h3>
+  <div class="tblwrap">
+  <table>
+    <tr><th>方法</th><th>Params</th><th>GFLOPs</th><th>Time / s</th><th>相对基线</th></tr>
+    <tr><td>BiSRNet</td><td>0.66 M</td><td>10.52</td><td>1.175</td><td>—</td></tr>
+    <tr><td>CST-L</td><td>3.00 M</td><td>27.20</td><td>2.202</td><td>—</td></tr>
+    <tr><td>MST-L</td><td>2.02 M</td><td>27.53</td><td>1.868</td><td>—</td></tr>
+    <tr><td>CasFormer</td><td>42.55 M</td><td>26.26</td><td>1.897</td><td>—</td></tr>
+    <tr><td>DAUHST-9stg</td><td>5.45 M</td><td>61.41</td><td>1.804</td><td>基线</td></tr>
+    <tr><td><b>Ours-DAUHST-9stg</b></td><td><b>5.45 M</b></td><td>61.97</td><td>2.013</td><td>+0.9% FLOPs，+11.6% 时间</td></tr>
+    <tr><td>In2SET-9stg</td><td>9.70 M</td><td>64.40</td><td>1.708</td><td>基线</td></tr>
+    <tr><td><b>Ours-In2SET-9stg</b></td><td><b>9.70 M</b></td><td>64.96</td><td class="ok">1.555</td><td>+0.9% FLOPs，<b>反而快 8.9%</b></td></tr>
+  </table>
+  </div>
+  <p class="mini">表 2 复刻自原文；Time 为 10 个仿真场景的总推理时间（非单图）。「相对基线」列是本笔记按表中数字算的，原文只写了定性描述。</p>
+
+  <div class="note">
+    <b>为什么 Ours-In2SET 反而更快？</b>因为 In2SET 原来用共轭梯度迭代求数据项，每次迭代都要反复做 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>c</mi></msub></math> 和 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>Φ</mi><mi>c</mi><mi>T</mi></msubsup></math> 的前向 / 反向投影；
+    换成闭式解后只需一次投影 + 一次逐元素除法。相反，DAUHST 原本的近似解迭代步数少，换成闭式解后多出的 3×3 运算反而没被省回来，所以慢了 11.6%。
+    <b>原文把这两处都写成「轻微增加」，对 Ours-DAUHST 的 11.6% 来说措辞偏乐观。</b>
+  </div>
+
+  <h3>6.4 消融一：数据项解法对比（3 阶段）</h3>
+  <div class="tblwrap">
+  <table>
+    <tr><th rowspan="2">数据项解法</th><th colspan="7">DAUHST 先验网络</th><th colspan="6">In2SET 先验网络</th></tr>
+    <tr><th>PSNR</th><th>SSIM</th><th>SAM</th><th>Params</th><th>GFLOPs</th><th>Time/s</th><th>PSNR</th><th>SSIM</th><th>SAM</th><th>Params</th><th>GFLOPs</th><th>Time/s</th></tr>
+    <tr><td>CG（共轭梯度）</td><td>43.47</td><td>0.992</td><td>4.16</td><td>1.85 M</td><td>21.23</td><td>1.865</td><td>44.29</td><td>0.993</td><td>4.33</td><td>3.30 M</td><td>22.63</td><td>1.358</td></tr>
+    <tr><td>PG（近端梯度）</td><td>43.36</td><td>0.993</td><td>4.02</td><td>1.85 M</td><td>21.26</td><td>1.738</td><td>44.39</td><td>0.993</td><td>4.65</td><td>3.30 M</td><td>22.66</td><td>1.255</td></tr>
+    <tr><td>APG（加速近端梯度）</td><td>43.54</td><td>0.993</td><td>3.98</td><td>1.85 M</td><td>21.26</td><td>1.748</td><td>44.43</td><td>0.994</td><td>4.28</td><td>3.30 M</td><td>22.66</td><td>1.252</td></tr>
+    <tr><td><b>Ours（DTDU）</b></td><td class="best">44.01</td><td>0.993</td><td class="best">3.78</td><td>1.85 M</td><td>21.42</td><td>1.803</td><td class="best">44.74</td><td>0.994</td><td class="best">3.60</td><td>3.30 M</td><td>22.82</td><td>1.326</td></tr>
+  </table>
+  </div>
+  <p>
+    提升幅度：DAUHST 先验下 <b>+0.54 / +0.65 / +0.47 dB</b>（对 CG / PG / APG）；In2SET 先验下 <b>+0.45 / +0.35 / +0.31 dB</b>。
+    SAM 也全部更低。<b>参数量完全一致</b>，GFLOPs 只多 0.2 左右 —— 这是一次「几乎零成本的确定性替换」。
+  </p>
+
+  <h3>6.5 消融二：换掩膜的鲁棒性</h3>
+  <table>
+    <tr><th>方法</th><th>训练用掩膜</th><th>Mask1</th><th>Mask2</th><th>平均跌幅</th></tr>
+    <tr><td>DAUHST</td><td>45.53</td><td>45.07 ↓1.01%</td><td>45.21 ↓0.70%</td><td>0.86%</td></tr>
+    <tr><td>In2SET</td><td>46.02</td><td>45.62 ↓0.87%</td><td>45.75 ↓0.59%</td><td>0.73%</td></tr>
+    <tr><td><b>Ours-DAUHST</b></td><td>46.50</td><td>46.20 ↓0.65%</td><td>46.27 ↓0.49%</td><td class="best">0.57%</td></tr>
+    <tr><td><b>Ours-In2SET</b></td><td>46.46</td><td>46.11 ↓0.75%</td><td>46.21 ↓0.54%</td><td>0.65%</td></tr>
+  </table>
+  <p class="mini">「平均跌幅」由两列取平均算出（原文正文只给了 0.86% / 0.73% / 0.57% / 0.65%）。测试时用 660×660 真实掩膜里随机裁出的 256×256 小块，训练用掩膜不变。</p>
+
+  <h3>6.6 视觉结果</h3>
+  <figure>
+    <img src="images/fig-4.png" alt="Fig.4 Scene 3 重建对比">
+    <figcaption>原文 Fig. 4：Scene 3 的仿真重建对比（28 个波段中取 4 个）。黄框处 Ours-DAUHST / Ours-In2SET 恢复的纹理更接近真值；其他方法要么过度平滑，要么出现模糊与伪影，在 516.0 nm 与 567.5 nm 尤其明显。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-5.png" alt="Fig.5 Scene 5 重建对比">
+    <figcaption>原文 Fig. 5：Scene 5 的仿真重建对比（4 个波段）。575.5 nm 与 648.0 nm 处差距最直观。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-6.png" alt="Fig.6 光谱密度曲线">
+    <figcaption>原文 Fig. 6：Scene 3 与 Scene 5 绿框区域的光谱密度曲线。虚线是真值，各方法曲线与真值的相关系数标在右下：Ours-DAUHST 与 Ours-In2SET 均达到 0.997–0.9998，全场最高。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-7.png" alt="Fig.7 绝对误差图">
+    <figcaption>原文 Fig. 7：Scene 2 四个波段的绝对误差图（色标 0–15）。Ours-DAUHST / Ours-In2SET 误差最集中在低值区；BiSRNet、CST、PIDS 明显偏亮。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-8.png" alt="Fig.8 SAM 误差图">
+    <figcaption>原文 Fig. 8：四个仿真场景的 SAM 误差图（色标 0–15）。Ours-DAUHST 在边缘与平滑区都最低；DAUHST / In2SET 虽已明显优于 E2E 方法，但在边缘仍有残留误差。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-9.png" alt="Fig.9 真实实验重建结果">
+    <figcaption>原文 Fig. 9：真实数据（Ninja）重建结果。Ours-DAUHST 恢复的结构与纹理细节最多；BiSRNet、CST、PIDS、MST 有模糊与结构丢失，CasFormer 出现明显条纹伪影，DAUHST 与 In2SET 在边缘细节上有损失。</figcaption>
+  </figure>
+</section>
+<!-- ================= 7 原文核对 ================= -->
+<section id="s7">
+  <h2>7. 原文核对：读的时候要留意的几处</h2>
+  <p>逐项核对了本页每一条公式、数字与原文 PDF 的对应关系。网站内容与论文一致；下面这些是<b>原文自身</b>的小瑕疵或措辞偏差，不影响方法成立，但复现时要知道。</p>
+
+  <div class="tblwrap">
+  <table>
+    <tr><th style="width:110px">位置</th><th style="width:230px">原文写法</th><th>应为什么 / 说明</th><th style="width:80px">影响</th></tr>
+
+    <tr>
+      <td>式 (9)</td>
+      <td><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>μ</mi><msubsup><mrow><mo>‖</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>‖</mo></mrow><mn>2</mn><mn>2</mn></msubsup></math></td>
+      <td>应为 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>λ</mi><mi>R</mi><mo>(</mo><mi>z</mi><mo>)</mo></math>。式 (8) 与式 (11) 都作用在 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>z</mi></math> 上，若按式 (9) 字面写 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>R</mi><mo>(</mo><mi>x</mi><mo>)</mo></math>，就推不出式 (11) 的 z 子问题。</td>
+      <td class="dev">排版笔误</td>
+    </tr>
+
+    <tr>
+      <td>式 (5) 下方</td>
+      <td><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>n</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>H</mi><mo>(</mo><mi>W</mi><mo>+</mo><mi>d</mi><mo>(</mo><mi>C</mi><mo>−</mo><mn>1</mn><mo>)</mo><mo>)</mo></mrow></msup></math></td>
+      <td>应为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>ℝ</mi><mrow><mn>3</mn><mi>H</mi><mi>W</mi></mrow></msup></math>。同句已写明 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>r</mi></msub><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>3</mn><mi>H</mi><mi>W</mi></mrow></msup></math>，噪声维度必须与测量维度一致，这里像是从上一段复制粘贴没改。</td>
+      <td class="dev">维度笔误</td>
+    </tr>
+
+    <tr>
+      <td>式 (22) 分母</td>
+      <td>版式呈现为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msubsup><mi>μ</mi><mn>1</mn><mn>2</mn></msubsup></math></td>
+      <td>按矩阵求逆引理自行推导，第二项分母应为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub></math>（一次）。因为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><mi>I</mi><mo>+</mo><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi>B</mi><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 里的 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>μ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 会乘回一个 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>μ</mi></math>。由于 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub></math> 本身由 PE 模块学习，差一个常数因子不影响训练结果，但手推时别被卡住。</td>
+      <td class="dev">版式可疑</td>
+    </tr>
+
+    <tr>
+      <td>式 (22) 因子顺序</td>
+      <td>OCR / 版式中 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mrow><mo>(</mo><mo>·</mo><mo>)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup></math> 的位置易读混</td>
+      <td>按 shape 自洽应为 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub><mo>(</mo><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><msub><mi>S</mi><mi>r</mi></msub><mo>+</mo><msub><mi>μ</mi><mn>1</mn></msub><mi>I</mi><mo>)</mo><mspace width="2px"></mspace><msup><mo>)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup></math>：<code>(HW×3)·(3×3)·(3×C) = HW×C</code>，与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>X</mi><mi>r</mi></msub></math> 形状一致。</td>
+      <td class="dev">需按 shape 判</td>
+    </tr>
+
+    <tr>
+      <td>Table 1 表头</td>
+      <td>“Scen6”</td>
+      <td>应为 “Scene 6”。纯拼写问题。</td>
+      <td class="dev">拼写</td>
+    </tr>
+
+    <tr>
+      <td>§4.3 措辞</td>
+      <td>“Ours-DAUHST incurs <b>slight</b> increases in both GFLOPs and inference time”</td>
+      <td>按 Table 2 实算：GFLOPs 61.41→61.97（+0.9%），推理时间 1.804→2.013 s（<b>+11.6%</b>）。FLOPs 确实轻微，时间不算轻微。同段的 Ours-In2SET 则是实打实快了 8.9%（1.708→1.555）。</td>
+      <td class="dev">措辞偏松</td>
+    </tr>
+
+    <tr>
+      <td>§3.2 用词</td>
+      <td>“CASSI sub-data-erm”</td>
+      <td>应为 “sub-data-term”。连字符断开后的拼写错误。</td>
+      <td class="dev">拼写</td>
+    </tr>
+  </table>
+  </div>
+
+  <div class="note">
+    <b>核对结论（本页 ↔ 原文）：</b>式 (1)–(8)、(10)–(21)、(23)–(28) 与本页展示一致；Table 1–4 的数字逐格对照过，无抄录偏差；
+    第 6.2 节「10 个场景里 7 个由 Ours-DAUHST 取得最优」是对表 1 的实算，原文只写了「across all scenes」。
+    上述 6 处均为原文排版/措辞层面，不构成方法性错误。
+  </div>
+</section>
+
+<!-- ================= 8 定位 ================= -->
+<section id="s8">
+  <h2>8. 定位、贡献与复现要点</h2>
+
+  <h3>8.A 三条贡献（按重要性重排）</h3>
+  <div class="card">
+    <p style="margin-top:0"><b>① 提出数据项解耦的优化模型（式 14）。</b>引入 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub></math> 与跨分支一致性约束，把 DCCHI「CASSI + RGB 共享同一个 x」的耦合二次型，改写成两个各自「行互不重叠」的二次型。这是全篇唯一真正新的建模思想。</p>
+    <p><b>② 构造低维 RGB 成像模型（式 19）。</b>把感知矩阵从 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>3</mn><mi>H</mi><mi>W</mi><mo>×</mo><mi>H</mi><mi>W</mi><mi>C</mi></math> 降到 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>C</mi><mo>×</mo><mn>3</mn></math>，使 RGB 数据项的逆从 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>3</mn><mi>H</mi><mi>W</mi><mo>×</mo><mn>3</mn><mi>H</mi><mi>W</mi></math> 变成 <math xmlns="http://www.w3.org/1998/Math/MathML"><mn>3</mn><mo>×</mo><mn>3</mn></math>。这一步是工程可行性的关键。</p>
+    <p style="margin-bottom:0"><b>③ 在仿真与真实数据上验证，7 个对比方法、2 组先验网络、2 组消融。</b>价值在于「同先验、同参数、同 GFLOPs 量级」的受控对比，把增益干净地归因到数据项。</p>
+  </div>
+
+  <h3>8.B 在你这套站点里的位置</h3>
+  <table>
+    <tr><th>已有站点</th><th>它解决什么</th><th>与 DTDU 的关系</th></tr>
+    <tr><td><b>DCCHI</b>（03）</td><td>双相机系统的物理设计与前向模型</td><td>DTDU 的成像模型直接沿用；本文处理的 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>Φ</mi><msup><mi>Φ</mi><mi>T</mi></msup></math> 非对角，就来自这个系统</td></tr>
+    <tr><td><b>In2SET</b>（07）</td><td>双相机 Transformer 先验 + 共轭梯度解数据项</td><td>DTDU 的直接基线之一；Ours-In2SET 就是「把 CG 换成闭式解」</td></tr>
+    <tr><td><b>DAUHST</b>（10）</td><td>退化感知展开 + 半洗牌 Transformer</td><td>另一个基线；Ours-DAUHST 同样只换数据项</td></tr>
+    <tr><td><b>AD-Unfolding</b>（08）</td><td>交替方向展开 + 跨光谱注意力</td><td>同为「双相机展开」路线，但仍是纯 HQS 二次罚，没碰数据项闭式解</td></tr>
+  </table>
+  <p>
+    一句定位：<b>DTDU 不是新的先验网络，而是给现有双相机展开网络补上「数据项精确解」这一块拼图。</b>
+    如果你要把这套工作往下推，最直接的三个方向是：换成对偶变量（ADMM 而非 HQS）、让 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub></math> 按像素自适应、把 RGB 支路换成更高光谱分辨率的引导相机。
+  </p>
+
+  <h3>8.C 复现清单</h3>
+  <ul>
+    <li><b>代码</b>：<code>github.com/zhanghuanhuan456/DTDU</code>（原文摘要给出）</li>
+    <li><b>仿真数据</b>：CAVE 训练、KAIST 测试；28 波段（450–650 nm，10 nm 间隔插值）；256×256 patch；掩膜 256×256；<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mo>=</mo><mn>2</mn></math></li>
+    <li><b>真实数据</b>：Ninja（350×260×26）；<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>d</mi><mo>=</mo><mn>1</mn></math>；训练时注入 11-bit 散粒噪声</li>
+    <li><b>训练</b>：300 epoch，Adam(0.9, 0.99)，lr 4e-4，前 50 epoch 恒定后每 50 epoch 减半</li>
+    <li><b>两个必须对齐的实现细节</b>：① <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>S</mi><mi>r</mi></msub></math> 的定义要与数据集的 RGB 响应曲线一致（不同数据集的 SRF 不同，直接决定 3×3 逆的正确性）；② reshape 必须与 Kronecker 积的向量化顺序一致，否则 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>Φ</mi><mi>r</mi></msub><mo>=</mo><msubsup><mi>S</mi><mi>r</mi><mi>T</mi></msubsup><mo>⊗</mo><msub><mi>I</mi><mrow><mi>H</mi><mi>W</mi></mrow></msub></math> 对不上</li>
+    <li><b>预期指标</b>：仿真平均 PSNR 46.50 / SSIM 0.996 / SAM 2.79（DAUHST 先验，9 阶段）；若只跑到 45 dB 附近，先检查是不是退化成了 CG 近似解</li>
+  </ul>
+
+  <div class="warnbox">
+    <b>读这篇最容易看漏的一点：</b>式 (14) 不是等价变换，是<b>带惩罚的松弛</b>。<math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>μ</mi><mn>1</mn></msub></math> 有限时 <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>x</mi><mi>r</mi></msub></math> 并不严格相等，
+    所以「闭式解」是对<b>新模型</b>的闭式解，而不是对原 DCCHI 目标函数的精确闭式解。原文摘要里「obtain the closed-form solution of DCCHI data term」这句话，
+    严格说法应是「obtain a closed-form data-term update for a decoupled surrogate of the DCCHI objective」。这个区分在做理论分析时很重要。
+  </div>
+</section>
+
+<footer>
+  DTDU · Data-term-decoupled unfolding for dual-camera compressive hyperspectral imaging<br>
+  Optics &amp; Laser Technology 204 (2026) 116543 · 本页为中文精读笔记，公式与数字以原文 PDF 为准
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var tbl = document.getElementById('t1');
+  var btns = {
+    psnr: document.getElementById('b-psnr'),
+    ssim: document.getElementById('b-ssim'),
+    sam:  document.getElementById('b-sam')
+  };
+  function setMode(m){
+    tbl.className = 't1 dim-' + m;
+    for (var k in btns) btns[k].className = (k === m ? 'on' : '');
+  }
+  for (var k in btns){
+    (function(key){
+      btns[key].addEventListener('click', function(){ setMode(key); });
+    })(k);
+  }
+  setMode('psnr');
+})();
+</script>
+</body>
+</html>

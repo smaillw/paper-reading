@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DDUT 论文学习站 · 双域深度展开 Transformer</title>
+<style>
+  :root{
+    --ink:#1c2333; --ink2:#4a5568; --mut:#8a94a6;
+    --acc:#2456c8; --acc2:#0e7c66; --warn:#b4531a;
+    --bg:#f6f7fa; --card:#ffffff; --line:#e3e7ee;
+    --code:#f0f3f8; --chain:#eef4ff; --violet:#6b4bb5;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:104px;}
+  body{
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:15.5px;
+  }
+  .topbar{
+    position:fixed; top:34px; left:0; right:0; z-index:50; height:52px;
+    background:rgba(255,255,255,.94); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 22px;
+  }
+  .topbar b{font-size:15px; color:var(--acc); white-space:nowrap;}
+  .topnav{display:flex; gap:2px; overflow-x:auto; scrollbar-width:none;}
+  .topnav a{color:var(--ink2); text-decoration:none; font-size:13px; padding:4px 10px; border-radius:14px; white-space:nowrap;}
+  .topnav a:hover{background:var(--chain); color:var(--acc);}
+  .wrap{max-width:1060px; margin:0 auto; padding:110px 22px 60px;}
+  section{margin:48px 0;}
+  h1{font-size:30px; line-height:1.3; letter-spacing:.5px;}
+  h2{font-size:22px; margin-bottom:14px; padding-left:12px; border-left:4px solid var(--acc); letter-spacing:.5px;}
+  h3{font-size:17px; margin:22px 0 10px; color:var(--ink);}
+  p{margin:9px 0; color:var(--ink2);}
+  p b, li b{color:var(--ink);}
+  ul,ol{margin:8px 0 8px 24px; color:var(--ink2);}
+  li{margin:4px 0;}
+  .lead{font-size:16.5px;}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px;}
+  .badge{font-size:12.5px; padding:3px 11px; border-radius:12px; font-weight:600; background:var(--chain); color:var(--acc); border:1px solid #d4e0f7;}
+  .badge.g{background:#e8f6f1; color:var(--acc2); border-color:#c8e8dd;}
+  .badge.o{background:#fdf1e7; color:var(--warn); border-color:#f5ddc8;}
+  .badge.v{background:#f1edfb; color:var(--violet); border-color:#ddd3f5;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin:14px 0; box-shadow:0 1px 3px rgba(20,40,80,.04);}
+  .note{border-left:4px solid var(--acc2); background:#f2faf7; padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);}
+  .warnbox{border-left:4px solid var(--warn); background:#fdf6ef; padding:10px 16px; border-radius:0 10px 10px 0; margin:12px 0; font-size:14.5px; color:var(--ink2);}
+  .orig{background:#fffef5; border-left:4px solid #d4a017; padding:10px 16px; border-radius:0 10px 10px 0; margin:10px 0; font-size:13.5px; color:#6b5a1a; font-family:Georgia,serif; font-style:italic;}
+  .orig b{color:#8a6d1b; font-weight:700; font-style:normal; display:block; margin-bottom:4px; font-size:12px;}
+  table{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; background:var(--card);}
+  th{background:#edf1f8; color:var(--ink); font-weight:600; text-align:left;}
+  th,td{border:1px solid var(--line); padding:7px 12px; vertical-align:top;}
+  tr:nth-child(even) td{background:#fafbfd;}
+  .ok{color:var(--acc2); font-weight:700;}
+  .dev{color:var(--warn); font-weight:700;}
+  math{font-size:17px; font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Segoe UI Symbol",serif;}
+  .note math{font-size:0.95em;}
+  .eqwrap{overflow-x:auto; padding:4px 0;}
+  figure{margin:18px 0; text-align:center;}
+  figure img{max-width:100%; border:1px solid var(--line); border-radius:10px; background:#fff;}
+  figcaption{font-size:13px; color:var(--mut); margin-top:8px; text-align:left;}
+  .toc{display:none;}
+  @media(min-width:1500px){
+    .toc{display:block; position:fixed; left:calc(50% - 720px); top:120px; width:180px; font-size:13px;}
+    .toc a{display:block; color:var(--mut); text-decoration:none; padding:3px 0 3px 12px; border-left:2px solid var(--line);}
+    .toc a:hover{color:var(--acc); border-left-color:var(--acc);}
+  }
+  footer{margin-top:60px; padding-top:20px; border-top:1px solid var(--line); font-size:13px; color:var(--mut); text-align:center;}
+  .formula-box{background:#fafbff; border:1px solid #d4e0f7; border-radius:10px; padding:14px 18px; margin:14px 0; text-align:center; overflow-x:auto;}
+  .formula-label{font-size:12px; color:var(--acc); font-weight:700; text-align:right; margin-top:-4px;}
+  .keynum{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:18px 0 6px;}
+  .kn{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 16px;}
+  .kn .v{font-size:23px; font-weight:700; color:var(--acc); line-height:1.2;}
+  .kn .k{font-size:12px; color:var(--mut); margin-top:2px;}
+  .tblwrap{overflow-x:auto; margin:14px 0;}
+  .tblwrap table{margin:0; min-width:900px;}
+  .t1 th, .t1 td{text-align:center; padding:5px 7px; font-size:12.5px;}
+  .t1 td:first-child, .t1 th:first-child{text-align:left; white-space:nowrap;}
+  .t1 tr[data-metric="ssim"] td, .t1 tr[data-metric="sam"] td{background:#fcfcfd;}
+  .t1.dim-psnr tr[data-metric="ssim"] td,
+  .t1.dim-ssim tr[data-metric="psnr"] td,
+  .t1.dim-sam  tr[data-metric="psnr"] td{opacity:.30;}
+  .t1.dim-psnr tr[data-metric="sam"] td,
+  .t1.dim-ssim tr[data-metric="sam"] td,
+  .t1.dim-sam  tr[data-metric="ssim"] td{opacity:.30;}
+  .btns{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0;}
+  .btns button{font:inherit; font-size:13px; padding:4px 14px; border-radius:14px; cursor:pointer; border:1px solid #cfd9ec; background:#fff; color:var(--ink2);}
+  .btns button.on{background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600;}
+  .best{font-weight:700; color:#173f9e;}
+  .second{text-decoration:underline; text-decoration-color:#9db4e4;}
+  .mini{font-size:12.5px; color:var(--mut);}
+  .prob-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:12px; margin:16px 0;}
+  .prob{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; box-shadow:0 1px 3px rgba(20,40,80,.04);}
+  .prob .no{font-size:12px; font-weight:700; color:var(--mut); letter-spacing:1px;}
+  .prob h4{font-size:15px; margin:2px 0 6px;}
+  .prob p{font-size:13.5px; margin:4px 0;}
+  .prob .fixed{display:inline-block; margin-top:6px; font-size:12px; color:var(--acc2); background:#e8f6f1; border-radius:10px; padding:1px 9px; font-weight:600;}
+  .pipe{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:14px 0; font-size:13px;}
+  .pipe span{padding:5px 12px; border-radius:9px; border:1px solid var(--line); background:#fff;}
+  .pipe span.hl{background:var(--chain); border-color:#c9d8f5; color:var(--acc); font-weight:600;}
+  .pipe span.g{background:#e8f6f1; border-color:#c8e8dd; color:var(--acc2); font-weight:600;}
+  .pipe .arrow{color:var(--mut); border:0; background:none; padding:0 2px;}
+  .shape td:first-child{font-family:"Cambria Math","Cambria",serif; white-space:nowrap;}
+  .shape td:nth-child(2){font-family:Consolas,monospace; font-size:12.5px; white-space:nowrap;}
+  .shape td:nth-child(3){color:var(--ink2);}
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:760px){.two-col{grid-template-columns:1fr;}}
+  .gnav{
+    position:fixed; top:0; left:0; right:0; z-index:200; height:34px;
+    display:flex; align-items:center; gap:2px; padding:0 12px;
+    background:#222b3d; color:#dfe6f5; font-size:12.5px;
+    font-family:"Segoe UI","Microsoft YaHei",sans-serif;
+    white-space:nowrap; overflow-x:auto; scrollbar-width:none;
+    box-shadow:0 1px 0 rgba(0,0,0,.16);
+  }
+  .gnav::-webkit-scrollbar{display:none;}
+  .gnav a{color:#a9b6cd; text-decoration:none; padding:3px 8px; border-radius:10px;}
+  .gnav a:hover{color:#fff; background:rgba(255,255,255,.14);}
+  .gnav .home{color:#8fb4ff; font-weight:700;}
+  .gnav .cur{color:#fff; background:rgba(80,140,255,.34); font-weight:600; padding:3px 8px; border-radius:10px;}
+  .gnav .sep{color:#4a5568; padding:0 2px;}
+</style>
+</head>
+<body>
+
+<div class="gnav"><a class="home" href="../../../index.html" title="返回论文总目录" target="_blank">← 总目录</a><span class="sep">|</span><a href="../../11_U-Net/website/index.html" title="U-Net：卷积网络用于生物医学图像分割" target="_blank">U-Net</a><span class="sep">|</span><a href="../../01_CASSI/website/index.html" title="CASSI：单色散器编码孔径快照光谱成像（2008）" target="_blank">CASSI</a><span class="sep">|</span><a href="../../02_ISS-DIP/website/index.html" title="PG-SIP：结构相似性 + 深度图像先验" target="_blank">ISS-DIP</a><span class="sep">|</span><a href="../../03_DCCHI/website/index.html" title="DCCHI：双相机编码孔径快照光谱成像" target="_blank">DCCHI</a><span class="sep">|</span><a href="../../04_DCCHI-DIP-GF/website/index.html" title="DCCHI-DIP-GF：深度图像先验 + 引导滤波" target="_blank">DCCHI-GF</a><span class="sep">|</span><a href="../../05_DSPP/website/index.html" title="DSPP：深度子空间投影先验" target="_blank">DSPP</a><span class="sep">|</span><a href="../../06_In2SET/website/index.html" title="In2SET：内部-外部相似性 Transformer" target="_blank">In2SET</a><span class="sep">|</span><a href="../../07_AD-Unfolding/website/index.html" title="ADU-CSAP：交替方向展开 + 跨光谱注意力" target="_blank">AD-UNF</a><span class="sep">|</span><a href="../../10_MST/website/index.html" title="MST：掩膜引导光谱 Transformer" target="_blank">MST</a><span class="sep">|</span><a href="../../09_DAUHST/website/index.html" title="DAUHST：退化感知展开半洗牌 Transformer" target="_blank">DAUHST</a><span class="sep">|</span><a href="../../08_DTDU/website/index.html" title="DTDU：数据项解耦展开" target="_blank">DTDU</a><span class="sep">|</span><span class="cur" title="DDUT（原文缩写 DUT）：双域深度展开 Transformer">DDUT</span><span class="sep">|</span><a href="../../13_PADUT/website/index.html" title="PADUT：像素自适应深度展开 Transformer" target="_blank">PADUT</a><span class="sep">|</span></div>
+
+<div class="topbar">
+  <b>DDUT 学习站</b>
+  <nav class="topnav">
+    <a href="#s0">概览</a><a href="#s1">三个缺口</a><a href="#s2">成像模型</a>
+    <a href="#s3">HQS 展开</a><a href="#s4">总体架构</a><a href="#s5">DSA</a>
+    <a href="#s6">GDSI</a><a href="#s7">NE</a><a href="#s8">实验</a>
+    <a href="#s9">消融</a><a href="#s10">定位</a><a href="#s11">核对</a>
+  </nav>
+</div>
+
+<nav class="toc">
+  <a href="#s0">0 论文信息</a>
+  <a href="#s1">1 三个缺口</a>
+  <a href="#s2">2 CASSI 观测模型</a>
+  <a href="#s3">3 HQS 展开骨架</a>
+  <a href="#s4">4 DUT 总体架构</a>
+  <a href="#s5">5 双域自注意力 DSA</a>
+  <a href="#s6">6 门控阶段交互 GDSI</a>
+  <a href="#s7">7 噪声估计 NE</a>
+  <a href="#s8">8 实验</a>
+  <a href="#s9">9 消融</a>
+  <a href="#s10">10 定位与站内关系</a>
+  <a href="#s11">11 原文核对 / 复现</a>
+</nav>
+
+<div class="wrap">
+
+<section id="s0">
+  <h1>Dual-domain deep unfolding Transformer for spectral compressive imaging reconstruction<br><span style="font-size:20px;color:var(--ink2)">双域深度展开 Transformer（原文缩写 DUT，本站目录名 DDUT）</span></h1>
+  <div class="badges">
+    <span class="badge">Han Zhou · Yusheng Lian* · Zilong Liu · Jin Li · Xuheng Cao · Chao Ma · Jieyu Tian</span>
+    <span class="badge g">Optics and Lasers in Engineering 186 (2025) 108754</span>
+    <span class="badge g">北京印刷学院 · 中国计量院 · 北航 · 同济</span>
+    <span class="badge o">单相机 CASSI · 双域注意力 · 参数共享</span>
+  </div>
+
+  <p class="lead">
+    这篇论文只回答一个问题：<b>展开网络的每个阶段，能不能既在图像域去噪，又在频域重建，还能让前后阶段“只传有用的东西”？</b>
+    作者的答案是把先验去噪模块换成 <b>DSA（双域自注意力）</b>，把阶段之间的连接换成 <b>GDSI（门控深度卷积阶段交互）</b>，再用 <b>NE</b> 给每个阶段、每个像素估一张三维噪声图。
+    三个模块合起来，使 7 阶段模型在 10 个仿真场景上平均 <b>40.47 dB / 0.981 / 3.02</b>，比 DAUHST-L 高 <b>2.11 dB</b>，参数量只有 <b>2.81M</b>（7 阶段）。
+  </p>
+
+  <div class="keynum">
+    <div class="kn"><div class="v">40.47 dB</div><div class="k">DUT-7stg 平均 PSNR（10 场景）</div></div>
+    <div class="kn"><div class="v">+2.11 dB</div><div class="k">相对 DAUHST-L 的平均 PSNR 提升</div></div>
+    <div class="kn"><div class="v">2.81 M</div><div class="k">参数量（7 阶段，表 3；表 2 记 3.03M）</div></div>
+    <div class="kn"><div class="v">0.76 s</div><div class="k">10 个 HSI 场景的总推理时间</div></div>
+  </div>
+
+  <div class="note">
+    <b>一句话看懂全篇：</b>普通展开阶段是「D 数据项 → P 先验项」串联。DUT 在这条链上动三刀：
+    ① P 内部把通道劈成两半，一半走 <b>FFT + 可学习滤波器 W</b>，一半走 <b>光谱自注意力</b>；
+    ② 相邻阶段之间加一个 <b>Sigmoid 门</b>，从前一阶段的编码器/解码器特征里挑出有用的再乘进当前阶段，从而让各阶段 P <b>共享同一套参数</b>；
+    ③ 用当前阶段的 <b>x<sup>k</sup>、y、Φ</b> 估出逐像素的 <b>α<sub>k</sub></b>，告诉 P 哪里该多去噪。
+  </div>
+
+  <div class="warnbox">
+    <b>命名提醒：</b>论文正文把模型缩写为 <b>DUT</b>（Dual-domain deep unfolding Transformer），文件名与本站目录使用 <b>DDUT</b>。两者是同一个模型；阅读原文时看到 DUT 不要误认为是另一篇。
+  </div>
+</section>
+
+<section id="s1">
+  <h2>1 三个缺口：频域、阶段、噪声</h2>
+  <p>作者把现有展开方法的瓶颈拆成三条，每条都对应一个模块。这个「问题—模块」一一对应的结构，是读全篇最省力的线索。</p>
+
+  <div class="prob-grid">
+    <div class="prob">
+      <div class="no">GAP 01</div>
+      <h4>频域特征被忽视</h4>
+      <p>现有先验去噪模块几乎都在图像域做卷积/注意力。频域的振幅与相位携带了不同的结构信息，尤其对边缘与纹理有用，但展开网络没有显式重建它。</p>
+      <span class="fixed">→ DSA 的频域分支</span>
+    </div>
+    <div class="prob">
+      <div class="no">GAP 02</div>
+      <h4>阶段之间缺少筛选与融合</h4>
+      <p>直接 concat 会造成特征空间错位；直接相加无法筛选有用信息，也阻碍各阶段共享参数，参数量随阶段数线性膨胀。</p>
+      <span class="fixed">→ GDSI + 参数共享 PSM</span>
+    </div>
+    <div class="prob">
+      <div class="no">GAP 03</div>
+      <h4>每阶段的噪声水平没有建模</h4>
+      <p>展开越往后，残差里的噪声结构会变。用一个固定去噪强度，无法匹配每个阶段、每个像素的真实噪声水平。</p>
+      <span class="fixed">→ NE 逐像素三维噪声估计</span>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>原文指出的问题</th><th>对应设计</th><th>作用位置</th><th>直接收益</th></tr></thead>
+    <tbody>
+      <tr><td>频域重建缺失</td><td>DSA：频域分支 + 图像域分支</td><td>先验去噪模块 P 内部</td><td>消融 +1.16 dB（A→B）</td></tr>
+      <tr><td>阶段交互无法筛选、无法共享参数</td><td>GDSI：1×1 → DW3×3 → GELU → Sigmoid 门</td><td>相邻阶段的编码器/解码器特征之间</td><td>消融 +0.53 dB（B→C）；参数 10.07M → 3.03M（D→H）</td></tr>
+      <tr><td>噪声水平未建模</td><td>NE：y、Φ、x<sup>k</sup> 估 α<sub>k</sub></td><td>每个阶段 P 的输入</td><td>消融 +0.31 dB（C→D）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s2">
+  <h2>2 CASSI 观测模型</h2>
+  <p>DUT 面向的是<b>单相机 CASSI</b>，不是双相机 DCCHI。理解这一步只需记住三个动作：<b>掩膜调制 → 棱镜色散 → 探测器逐波段求和</b>。</p>
+
+  <figure>
+    <img src="images/fig-1.png" alt="CASSI 成像流程">
+    <figcaption>图 1　CASSI 成像流程：场景 → 掩膜 → 编码场景 → 色散棱镜 → 平移后的编码场景 → 二维测量。对应原文 Fig. 1。</figcaption>
+  </figure>
+
+  <p>设三维 HSI 数据块 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D417;</mi><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>H</mi><mo>&#x000D7;</mo><mi>W</mi><mo>&#x000D7;</mo><mi>C</mi></mrow></msup></mrow></math>，掩膜 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D40C;</mi><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>H</mi><mo>&#x000D7;</mo><mi>W</mi></mrow></msup></mrow></math>。第 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>l</mi></mrow></math> 个波段先被掩膜逐元素调制：</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x1D417;</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>:</mi><mo>&#x0002C;</mo><mi>:</mi><mo>&#x0002C;</mo><mi>l</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x1D417;</mi><mo stretchy="false">&#x00028;</mo><mi>:</mi><mo>&#x0002C;</mo><mi>:</mi><mo>&#x0002C;</mo><mi>l</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02299;</mo><mi>&#x1D40C;</mi></mrow></math>
+    <div class="formula-label">(1)</div>
+  </div>
+
+  <p>随后，色散棱镜让不同波段产生不同的水平位移。设第 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math> 个通道相对参考波长的位移为 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo stretchy="false">&#x00028;</mo><msub><mi>l</mi><mi>c</mi></msub><mo>&#x02212;</mo><msub><mi>l</mi><mi>n</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math>，倾斜后的数据块为 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x1D417;</mi><mi>&#x02033;</mi></msup><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>H</mi><mo>&#x000D7;</mo><mo stretchy="false">&#x00028;</mo><mi>W</mi><mo>&#x0002B;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x000D7;</mo><mi>C</mi></mrow></msup></mrow></math>：</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x1D417;</mi><mi>&#x02033;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>u</mi><mo>&#x0002C;</mo><mi>v</mi><mo>&#x0002C;</mo><msub><mi>l</mi><mi>c</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>&#x1D417;</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo>&#x0002B;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><msub><mi>l</mi><mi>c</mi></msub><mo>&#x02212;</mo><msub><mi>l</mi><mi>n</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mi>l</mi><mo stretchy="false">&#x00029;</mo></mrow></math>
+    <div class="formula-label">(2)</div>
+  </div>
+
+  <p>最后，探测器把所有波段叠回一张二维图，并叠加成像噪声：</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x1D418;</mi><mo>&#x0003D;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>l</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>C</mi></mrow></msubsup><msup><mi>&#x1D417;</mi><mi>&#x02033;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>:</mi><mo>&#x0002C;</mo><mi>:</mi><mo>&#x0002C;</mo><mi>l</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x1D40D;</mi></mrow></math>
+    <div class="formula-label">(3)</div>
+  </div>
+
+  <p>于是重建任务就是：从 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D418;</mi><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>H</mi><mo>&#x000D7;</mo><mo stretchy="false">&#x00028;</mo><mi>W</mi><mo>&#x0002B;</mo><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></msup></mrow></math> 反解 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D417;</mi><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>H</mi><mo>&#x000D7;</mo><mi>W</mi><mo>&#x000D7;</mo><mi>C</mi></mrow></msup></mrow></math>。在 256×256×28、位移步长 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><mn>2</mn></mrow></math> 的仿真设置下，测量图尺寸为 <b>256×310</b>。</p>
+
+  <div class="note">
+    <b>为什么这一步决定后面所有公式：</b>CASSI 的传感矩阵 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow></mrow></math> 是「掩膜 + 平移」的稀疏结构，所以 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><msup><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><mrow><mi>T</mi></mrow></msup></mrow></math> 近似对角，式 (9) 的求逆才能变成逐元素除法。DUT 的 D 模块正是吃这个结构红利。
+  </div>
+</section>
+
+<section id="s3">
+  <h2>3 HQS 展开骨架：D 与 P 是怎么来的</h2>
+  <p>所有展开网络都从同一个 MAP 目标出发。DUT 没有换优化算法，仍是 HQS（半二次分裂）；它换的是 P 的内部结构，以及阶段之间怎么传特征。</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover accent="true"><mrow><mi>&#x1D431;</mi></mrow><mo>&#x0005E;</mo></mover><mo>&#x0003D;</mo><munder><mrow><mo>argmin</mo></mrow><mrow><mi>&#x1D431;</mi></mrow></munder><mtext>&#x000A0;</mtext><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D432;</mi><mo>&#x02212;</mo><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><mi>&#x1D431;</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>R</mi><mo stretchy="false">&#x00028;</mo><mi>&#x1D431;</mi><mo stretchy="false">&#x00029;</mo></mrow></math>
+    <div class="formula-label">(4) MAP 目标：数据保真 + 先验正则</div>
+  </div>
+
+  <p>引入辅助变量 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D433;</mi></mrow></math>，把先验从 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D431;</mi></mrow></math> 上拆开，得到约束问题；再用二次罚项松弛：</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><mover accent="true"><mrow><mi>&#x1D431;</mi></mrow><mo>&#x0005E;</mo></mover><mo>&#x0002C;</mo><mover accent="true"><mrow><mi>&#x1D433;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munder><mrow><mo>argmin</mo></mrow><mrow><mi>&#x1D431;</mi><mo>&#x0002C;</mo><mi>&#x1D433;</mi></mrow></munder><mtext>&#x000A0;</mtext><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D432;</mi><mo>&#x02212;</mo><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><mi>&#x1D431;</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mi>R</mi><mo stretchy="false">&#x00028;</mo><mi>&#x1D433;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mfrac><mrow><mi>&#x003BC;</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D433;</mi><mo>&#x02212;</mo><mi>&#x1D431;</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup></mrow></math>
+    <div class="formula-label">(6) HQS 增广目标</div>
+  </div>
+
+  <p>交替优化就得到两个子问题：<b>x 子问题</b>只做数据保真，<b>z 子问题</b>只做先验去噪。把 x 子问题求闭式解，再用矩阵求逆引理把 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><mrow><mi>T</mi></mrow></msup><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><mo>&#x0002B;</mo><mi>&#x003BC;</mi><mi>&#x1D408;</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math> 化成逐元素运算：</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x1D431;</mi><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msup><mo>&#x0003D;</mo><msup><mi>&#x1D433;</mi><mrow><mi>k</mi></mrow></msup><mo>&#x0002B;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003BC;</mi></mrow></mfrac><msup><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><mrow><mi>T</mi></mrow></msup><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><msup><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><mrow><mi>T</mi></mrow></msup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>&#x1D432;</mi><mo>&#x02212;</mo><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><msup><mi>&#x1D433;</mi><mrow><mi>k</mi></mrow></msup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+    <div class="formula-label">(10) 数据保真模块 D 的理论原型</div>
+  </div>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x1D433;</mi><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msup><mo>&#x0003D;</mo><msub><mi>&#x1D40F;</mi><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msup><mi>&#x1D431;</mi><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+    <div class="formula-label">(11) 先验去噪模块 P：用深层网络替代 prox 算子</div>
+  </div>
+
+  <p>式 (10) 里的 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>1</mn><mo>&#x0002B;</mo><mi>&#x003BC;</mi></mrow></mfrac></mrow></math> 不是固定常数。作者让它由前一阶段结果和 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow></mrow></math> 经通道注意力动态生成——这就是 D 模块里那个 <b>CA</b> 小块。这样每一步的步长可以随内容自适应。</p>
+
+  <div class="warnbox">
+    <b>读式提醒：</b>原文式 (7) 的 x 子问题写作 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac><mo fence="false" stretchy="false">&#x02016;</mo><mi>&#x1D432;</mi><mo>&#x02212;</mo><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow><mi>&#x1D431;</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup><mo>&#x0002B;</mo><mi>&#x003BC;</mi><mo fence="false" stretchy="false">&#x02016;</mo><msup><mi>&#x1D433;</mi><mrow><mi>k</mi></mrow></msup><mo>&#x02212;</mo><mi>&#x1D431;</mi><msubsup><mo fence="false" stretchy="false">&#x02016;</mo><mn>2</mn><mn>2</mn></msubsup></mrow></math>，罚项系数是 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math> 而不是式 (6) 的 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0002F;</mo><mn>2</mn></mrow></math>，两式系数不一致。按 HQS 的标准推导应为 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0002F;</mo><mn>2</mn></mrow></math>；本站保留原文写法，推导时以式 (6) 为准。
+  </div>
+</section>
+
+<section id="s4">
+  <h2>4 DUT 总体架构：一条阶段链，三个新零件</h2>
+  <p>图 2(a) 是整体框架。每个阶段先 <b>D</b>（data fidelity）再 <b>P</b>（prior denoising），NE 悬在 P 上方，为它提供 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B1;</mi><mi>k</mi></msub></mrow></math>。所有阶段的 P 共享参数，这是 GDSI 带来的直接好处。</p>
+
+  <figure>
+    <img src="images/fig-2.png" alt="DUT 总体架构">
+    <figcaption>图 2　DUT 架构：(a) K 阶段总体框架；(b) 数据保真模块；(c) 先验去噪模块（U 形，DAB + Down/Up）；(d) Gated-Dconv Stage Interaction。对应原文 Fig. 2。</figcaption>
+  </figure>
+
+  <div class="pipe">
+    <span class="hl">y, Φ, z<sup>k-1</sup></span><span class="arrow">→</span>
+    <span>D：CA 调制步长 + 残差回填</span><span class="arrow">→</span>
+    <span>x<sup>k</sup></span><span class="arrow">→</span>
+    <span class="g">P：U-Net + DAB + GDSI</span><span class="arrow">→</span>
+    <span>z<sup>k</sup></span><span class="arrow">→</span>
+    <span>下一阶段</span>
+  </div>
+
+  <h3>4.1 每个阶段的数据流</h3>
+  <table class="shape">
+    <thead><tr><th>符号 / 张量</th><th>形状（仿真）</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>y</td><td>256 × 310</td><td>二维压缩测量</td></tr>
+      <tr><td>Φ</td><td>256 × 310 × 256 × 28（隐式）</td><td>掩膜 + 平移构成的传感矩阵</td></tr>
+      <tr><td>x<sup>k</sup>, z<sup>k</sup></td><td>256 × 256 × 28</td><td>第 k 阶段重建的 HSI 数据块</td></tr>
+      <tr><td>α<sub>k</sub></td><td>256 × 256 × 28</td><td>NE 预测的逐像素三维噪声水平</td></tr>
+      <tr><td>F<sub>enc</sub><sup>k</sup>, F<sub>dec</sub><sup>k</sup></td><td>多尺度特征图</td><td>P 的编码器/解码器输出，供下一阶段 GDSI 使用</td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 P 的 U 形骨架</h3>
+  <p>P 不是普通 U-Net：编码器每层一个 <b>DAB</b> + 一个 <b>GDSI</b>，解码器同样；瓶颈层也放一个 DAB。DAB 内部就是 DSA + FFN，外加两个 LayerNorm。作者刻意把 DAB 数量控制在每层一个，以平衡性能与计算量。</p>
+
+  <div class="note">
+    <b>为什么 NE 的 α<sub>k</sub> 是三维的：</b>它不是给整张图一个标量噪声等级，而是给 <b>每个像素、每个波段</b> 一个值，形状与 x<sup>k</sup> 完全相同。这样才能让 P 在不同区域用不同强度去噪；图 9 的噪声图也证明，亮区对应复杂纹理，暗区对应平滑区域。
+  </div>
+</section>
+
+<section id="s5">
+  <h2>5 DSA：把通道劈成两半，一半看图像，一半看频率</h2>
+  <p>DSA 是 DAB 的核心。思路很直接：输入 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D417;</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>H</mi><mo>&#x000D7;</mo><mi>W</mi><mo>&#x000D7;</mo><mi>C</mi></mrow></msup></mrow></math> 沿通道一分为二，<math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D417;</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow></msub></mrow></math> 走图像域光谱自注意力，<math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D417;</mi><mrow><mi>f</mi><mi>d</mi></mrow></msub></mrow></math> 走频域滤波，最后 concat 回 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math> 通道。</p>
+
+  <figure>
+    <img src="images/fig-3.png" alt="DAB 与 DSA 结构">
+    <figcaption>图 3　(a) DAB = LayerNorm + DSA + LayerNorm + FFN；(b) DSA 的双路结构：上支 FFT → W ⊙ → IFFT，下支 AvgPool → Q/K/V → 光谱注意力。对应原文 Fig. 3。</figcaption>
+  </figure>
+
+  <h3>5.1 频域分支</h3>
+  <p>先做 1×1 卷积聚合跨通道信息，再做 3×3 深度卷积补局部空间细节，然后转到傅里叶域：</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D417;</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mtext>DwConv</mtext><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mtext>Conv</mtext><mrow><mn>1</mn><mo>&#x000D7;</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>&#x1D417;</mi><mrow><mi>f</mi><mi>d</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+    <div class="formula-label">(12)</div>
+  </div>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>&#x1D417;</mi><mrow><mi>f</mi><mi>d</mi></mrow><mi>&#x02032;</mi></msubsup><mo>&#x0003D;</mo><msup><mi>&#x02131;</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>&#x1D416;</mi><mo>&#x02299;</mo><mi>&#x02131;</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>&#x1D417;</mi><mn>1</mn></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+    <div class="formula-label">(13) W 是可学习的频域滤波器</div>
+  </div>
+
+  <p><b>关键点：</b><math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D416;</mi></mrow></math> 不是手工设计的低通/高通，而是网络学出来的复数滤波器。它与频域特征逐点相乘，相当于在频域做一次「按内容选频」；逆变换后得到增强后的空域特征。这与 PADUT 只在阶段之间交换振幅/相位是两回事——DUT 是在每个 DAB 内部真正重建频域特征。</p>
+
+  <h3>5.2 图像域分支</h3>
+  <p>先用平均池化把空间尺寸降到 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mi>H</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x000D7;</mo><mfrac><mrow><mi>W</mi></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>，既省算力，也扩大感受野；再用 1×1 + 3×3 深度卷积生成 Q/K/V：</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x1D410;</mi><mo>&#x0003D;</mo><msubsup><mi>&#x1D416;</mi><mn>1</mn><mrow><mi>Q</mi></mrow></msubsup><msubsup><mi>&#x1D416;</mi><mn>2</mn><mrow><mi>Q</mi></mrow></msubsup><msubsup><mi>&#x1D417;</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow><mrow><mi>d</mi></mrow></msubsup><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x1D40A;</mi><mo>&#x0003D;</mo><msubsup><mi>&#x1D416;</mi><mn>1</mn><mrow><mi>K</mi></mrow></msubsup><msubsup><mi>&#x1D416;</mi><mn>2</mn><mrow><mi>K</mi></mrow></msubsup><msubsup><mi>&#x1D417;</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow><mrow><mi>d</mi></mrow></msubsup><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x1D415;</mi><mo>&#x0003D;</mo><msubsup><mi>&#x1D416;</mi><mn>1</mn><mrow><mi>V</mi></mrow></msubsup><msubsup><mi>&#x1D416;</mi><mn>2</mn><mrow><mi>V</mi></mrow></msubsup><msubsup><mi>&#x1D417;</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow><mrow><mi>d</mi></mrow></msubsup></mrow></math>
+    <div class="formula-label">(14)</div>
+  </div>
+
+  <p>然后按光谱维做自注意力。这里注意矩阵方向：<math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mover accent="true"><mrow><mi>&#x1D40A;</mi></mrow><mo>&#x0005E;</mo></mover><mrow><mi>T</mi></mrow></msup><mover accent="true"><mrow><mi>&#x1D410;</mi></mrow><mo>&#x0005E;</mo></mover></mrow></math> 得到的是 <b>C/2 × C/2</b> 的通道—通道注意力图，而不是空间—空间图，所以它建模的是「哪些波段和哪些波段相关」。</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Attention</mtext><mo stretchy="false">&#x00028;</mo><mover accent="true"><mrow><mi>&#x1D410;</mi></mrow><mo>&#x0005E;</mo></mover><mo>&#x0002C;</mo><mover accent="true"><mrow><mi>&#x1D40A;</mi></mrow><mo>&#x0005E;</mo></mover><mo>&#x0002C;</mo><mover accent="true"><mrow><mi>&#x1D415;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>&#x1D415;</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mtext>softmax</mtext><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msup><mover accent="true"><mrow><mi>&#x1D40A;</mi></mrow><mo>&#x0005E;</mo></mover><mrow><mi>T</mi></mrow></msup><mover accent="true"><mrow><mi>&#x1D410;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+    <div class="formula-label">(15)</div>
+  </div>
+
+  <p>注意力输出 reshape + 双线性上采样回 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>H</mi><mo>&#x000D7;</mo><mi>W</mi></mrow></math>，再与频域分支 concat，1×1 卷积融合回 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math>：</p>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D417;</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>&#x0003D;</mo><msub><mtext>Conv</mtext><mrow><mn>1</mn><mo>&#x000D7;</mo><mn>1</mn></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mtext>Concat</mtext><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mi>&#x1D417;</mi><mrow><mi>i</mi><mi>m</mi><mi>g</mi></mrow><mi>&#x02032;</mi></msubsup><mo>&#x0002C;</mo><msubsup><mi>&#x1D417;</mi><mrow><mi>f</mi><mi>d</mi></mrow><mi>&#x02032;</mi></msubsup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+    <div class="formula-label">(17)</div>
+  </div>
+
+  <h3>5.3 形状账本</h3>
+  <table class="shape">
+    <thead><tr><th>步骤</th><th>形状</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>X<sub>in</sub></td><td>H × W × C</td><td>DAB 输入</td></tr>
+      <tr><td>Split</td><td>H × W × C/2（两份）</td><td>沿通道等分，省一半算力</td></tr>
+      <tr><td>X<sub>fd</sub> → FFT</td><td>H × W × C/2（复数）</td><td>W 与频域特征逐点乘</td></tr>
+      <tr><td>X<sub>img</sub> → AvgPool</td><td>H/2 × W/2 × C/2</td><td>降空间尺寸</td></tr>
+      <tr><td>Q, K, V → reshape</td><td>HW/4 × C/2</td><td>把空间维拉平</td></tr>
+      <tr><td>K<sup>T</sup>Q</td><td>C/2 × C/2</td><td>通道—通道注意力图</td></tr>
+      <tr><td>Concat + Conv1×1</td><td>H × W × C</td><td>两路融合回原通道</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="s6">
+  <h2>6 GDSI：给阶段之间装一个「有用信息门」</h2>
+  <p>展开网络越深，前一阶段的有益特征越容易被后续阶段冲淡。GDSI 的做法不是简单相加，也不是直接 concat，而是用前一阶段的编码器/解码器特征生成一个 <b>Sigmoid 门</b>，再逐元素乘到当前阶段的 DAB 输出上。</p>
+
+  <div class="pipe">
+    <span>F<sub>enc</sub><sup>k-1</sup></span><span class="arrow">→</span>
+    <span>1×1 → DW3×3</span><span class="arrow">→</span>
+    <span class="hl">⊙</span><span class="arrow">←</span>
+    <span>GELU ← 1×1 ← DW3×3</span><span class="arrow">←</span>
+    <span>F<sub>dec</sub><sup>k-1</sup></span>
+    <span class="arrow">→</span><span class="g">Sigmoid → ⊙ F<sup>k</sup></span>
+  </div>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D417;</mi><mrow><mi>f</mi><mi>u</mi><mi>s</mi><mi>e</mi></mrow></msub><mo>&#x0003D;</mo><msubsup><mi>&#x1D416;</mi><mi>d</mi><mrow><mn>1</mn></mrow></msubsup><msubsup><mi>&#x1D416;</mi><mi>p</mi><mrow><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mi>&#x1D405;</mi><mrow><mi>e</mi></mrow><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msubsup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x02299;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>&#x003D5;</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mi>&#x1D416;</mi><mi>d</mi><mrow><mn>2</mn></mrow></msubsup><msubsup><mi>&#x1D416;</mi><mi>p</mi><mrow><mn>2</mn></mrow></msubsup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mi>&#x1D405;</mi><mrow><mi>d</mi></mrow><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msubsup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+    <div class="formula-label">(18) W<sub>p</sub>：1×1 逐点卷积；W<sub>d</sub>：3×3 深度卷积；φ：GELU</div>
+  </div>
+
+  <div class="formula-box">
+    <math style="font-size:17px;vertical-align:middle;margin:2px auto" xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>&#x1D405;</mi><mrow><mi>g</mi></mrow><mrow><mi>k</mi></mrow></msubsup><mo>&#x0003D;</mo><msup><mi>&#x1D405;</mi><mrow><mi>k</mi></mrow></msup><mo>&#x02299;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mtext>Sigmoid</mtext><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>&#x1D417;</mi><mrow><mi>f</mi><mi>u</mi><mi>s</mi><mi>e</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math>
+    <div class="formula-label">(19) 门控后的当前阶段特征</div>
+  </div>
+
+  <h3>6.1 为什么这能带来参数共享</h3>
+  <p>如果每个阶段都独立学一套 P，参数会随阶段数线性增长。GDSI 把「阶段差异」交给一个轻量门控来建模：P 本身只学「怎么去噪」这套共性能力，阶段特有的信息由前一阶段特征经门控注入。于是所有阶段可以共用同一个 P，参数量从 10.07M 降到 3.03M（表 4 的 D → H），而 PSNR 还从 40.16 升到 40.47。</p>
+
+  <div class="note">
+    <b>与 RDLUF 的区别：</b>RDLUF 也用前一阶段输出生成调制参数，但只用简单卷积，学习能力不足，无法筛选有益特征。GDSI 用了「1×1 → DW3×3 → GELU → 逐元素乘 → Sigmoid」的完整门控路径，既能筛特征，又能控制流量。
+  </div>
+</section>
+
+<section id="s7">
+  <h2>7 NE：给每个阶段、每个像素估一张噪声图</h2>
+  <p>NE 是图 2(a) 里那个紫色小块。它把三样东西拼在一起：当前阶段输入 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x1D431;</mi><mrow><mi>k</mi></mrow></msup></mrow></math>、二维测量 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D432;</mi></mrow></math>、传感矩阵 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="bold-italic">&#x003A6;</mi></mrow></mrow></math>。三路先各自 1×1 投影到同一噪声特征空间，再 concat，最后过 1×1 + DW3×3 + GELU，输出 <math style="font-size:1.02em;vertical-align:-2px" xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B1;</mi><mi>k</mi></msub><mo>&#x02208;</mo><msup><mi>&#x0211D;</mi><mrow><mi>H</mi><mo>&#x000D7;</mo><mi>W</mi><mo>&#x000D7;</mo><mi>C</mi></mrow></msup></mrow></math>。</p>
+
+  <div class="pipe">
+    <span>x<sup>k</sup></span><span class="arrow">+</span>
+    <span>y</span><span class="arrow">+</span>
+    <span>Φ</span><span class="arrow">→</span>
+    <span>1×1 投影</span><span class="arrow">→</span>
+    <span>Concat</span><span class="arrow">→</span>
+    <span class="hl">1×1 → DW3×3 → GELU</span><span class="arrow">→</span>
+    <span class="g">α<sub>k</sub>（H×W×C）</span>
+  </div>
+
+  <p>它的物理含义是：<b>已知测量 y 和掩膜 Φ，当前重建 x<sup>k</sup> 在每个位置还剩多少噪声</b>。把 α<sub>k</sub> 送进 P，P 就能在复杂纹理处多去噪、在平滑处少去噪。图 9 把 α<sub>k</sub> 可视化：亮区对应复杂纹理/细节，暗区对应平滑/低频区域，且随阶段推进会逐渐变化。</p>
+
+  <figure>
+    <img src="images/fig-9.png" alt="NE 预测的噪声水平图">
+    <figcaption>图 9　NE 在 Scene 5 与 Scene 2 选定波段上预测的噪声水平，按阶段 1→7 排列。亮 = 噪声高（复杂纹理），暗 = 噪声低（平滑区域）。对应原文 Fig. 9。</figcaption>
+  </figure>
+</section>
+
+<section id="s8">
+  <h2>8 实验：40.47 dB 是怎么来的</h2>
+  <h3>8.1 设置</h3>
+  <table>
+    <tbody>
+      <tr><th style="width:150px">数据集</th><td>CAVE（32 幅 512×512）训练；KAIST（30 幅 2704×3376）选 10 个场景测试；28 个波段，450–650 nm</td></tr>
+      <tr><th>仿真测量</th><td>随机裁 256×256 块；色散步长 s = 2；测量图 256×310</td></tr>
+      <tr><th>真实数据</th><td>CAVE + KAIST 全部场景重训；裁 660×660；测量图 660×714；注入 11-bit 散粒噪声</td></tr>
+      <tr><th>训练</th><td>Adam（β₁=0.9，β₂=0.99），300 epoch，初始学习率 4×10⁻⁴，每 50 epoch 减半，L1 损失</td></tr>
+      <tr><th>硬件</th><td>NVIDIA RTX 4090 + Intel Xeon Platinum 8168</td></tr>
+      <tr><th>对比</th><td>TwIST、GAP-TV、DeSCI、λ-Net、TSA-Net、MST-L、DGSMP、RDFNet、GAP-CSCoT、DAUHST-L</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 10 个仿真场景：完整表 1</h3>
+  <p>下表按原文 Table 1 全量录入。点按钮可只看某一指标；<b>粗体</b>为每列最优，<u>下划线</u>为次优。PSNR / SSIM 越大越好，SAM 越小越好。</p>
+
+  <div class="btns">
+    <button data-metric-btn="psnr" class="on" type="button">看 PSNR</button>
+    <button data-metric-btn="ssim" type="button">看 SSIM</button>
+    <button data-metric-btn="sam" type="button">看 SAM</button>
+  </div>
+
+  <div class="tblwrap"><table class="t1 dim-psnr" id="ddut-t1">
+<thead><tr><th>方法</th><th>指标</th><th>Scene1</th><th>Scene2</th><th>Scene3</th><th>Scene4</th><th>Scene5</th><th>Scene6</th><th>Scene7</th><th>Scene8</th><th>Scene9</th><th>Scene10</th><th>Average</th></tr></thead>
+<tbody>
+<tr data-metric="psnr"><td rowspan="3">TwIST</td><td>PSNR</td><td>25.16</td><td>23.02</td><td>21.40</td><td>30.19</td><td>21.41</td><td>20.95</td><td>22.20</td><td>21.82</td><td>22.42</td><td>22.67</td><td>23.12</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.700</td><td>0.604</td><td>0.711</td><td>0.851</td><td>0.635</td><td>0.644</td><td>0.643</td><td>0.650</td><td>0.690</td><td>0.569</td><td>0.669</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>17.41</td><td>20.36</td><td>19.56</td><td>27.42</td><td>20.12</td><td>29.36</td><td>18.31</td><td>31.24</td><td>19.86</td><td>31.08</td><td>23.47</td></tr>
+<tr data-metric="psnr"><td rowspan="3">GAP-TV</td><td>PSNR</td><td>26.82</td><td>22.89</td><td>26.31</td><td>30.65</td><td>23.64</td><td>21.85</td><td>23.76</td><td>21.98</td><td>22.63</td><td>23.10</td><td>24.36</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.754</td><td>0.610</td><td>0.802</td><td>0.852</td><td>0.703</td><td>0.663</td><td>0.688</td><td>0.655</td><td>0.682</td><td>0.584</td><td>0.669</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>16.26</td><td>21.22</td><td>16.87</td><td>27.49</td><td>19.82</td><td>29.12</td><td>16.92</td><td>30.98</td><td>18.32</td><td>29.98</td><td>22.70</td></tr>
+<tr data-metric="psnr"><td rowspan="3">DeSCI</td><td>PSNR</td><td>27.13</td><td>23.04</td><td>26.62</td><td>34.96</td><td>23.94</td><td>22.38</td><td>24.45</td><td>22.03</td><td>24.56</td><td>23.59</td><td>25.27</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.748</td><td>0.620</td><td>0.818</td><td>0.897</td><td>0.706</td><td>0.683</td><td>0.743</td><td>0.673</td><td>0.732</td><td>0.587</td><td>0.721</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>15.54</td><td>20.06</td><td>16.12</td><td>25.58</td><td>19.54</td><td>28.86</td><td>16.12</td><td>29.36</td><td>17.68</td><td>28.49</td><td>21.74</td></tr>
+<tr data-metric="psnr"><td rowspan="3">λ-Net</td><td>PSNR</td><td>30.10</td><td>28.49</td><td>27.73</td><td>37.01</td><td>26.19</td><td>28.64</td><td>26.47</td><td>26.09</td><td>27.50</td><td>27.13</td><td>28.53</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.849</td><td>0.805</td><td>0.870</td><td>0.934</td><td>0.817</td><td>0.853</td><td>0.806</td><td>0.831</td><td>0.826</td><td>0.816</td><td>0.841</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>14.13</td><td>17.41</td><td>15.60</td><td>24.04</td><td>16.35</td><td>26.04</td><td>14.08</td><td>27.57</td><td>15.86</td><td>26.02</td><td>19.71</td></tr>
+<tr data-metric="psnr"><td rowspan="3">TSA-Net</td><td>PSNR</td><td>31.26</td><td>26.88</td><td>30.03</td><td>39.90</td><td>28.89</td><td>31.30</td><td>25.16</td><td>29.69</td><td>30.03</td><td>28.32</td><td>30.15</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.887</td><td>0.855</td><td>0.921</td><td>0.964</td><td>0.878</td><td>0.895</td><td>0.887</td><td>0.887</td><td>0.903</td><td>0.848</td><td>0.893</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>9.60</td><td>11.06</td><td>6.71</td><td>9.37</td><td>7.21</td><td>11.27</td><td>7.88</td><td>12.35</td><td>7.81</td><td>10.19</td><td>9.34</td></tr>
+<tr data-metric="psnr"><td rowspan="3">DGSMP</td><td>PSNR</td><td>33.26</td><td>32.09</td><td>33.06</td><td>40.54</td><td>28.86</td><td>33.08</td><td>30.74</td><td>31.55</td><td>31.66</td><td>31.44</td><td>32.63</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.915</td><td>0.898</td><td>0.925</td><td>0.964</td><td>0.882</td><td>0.937</td><td>0.886</td><td>0.923</td><td>0.911</td><td>0.925</td><td>0.917</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>9.22</td><td>11.92</td><td>7.74</td><td>7.74</td><td>9.88</td><td>8.28</td><td>8.08</td><td>10.91</td><td>8.34</td><td>7.37</td><td>8.95</td></tr>
+<tr data-metric="psnr"><td rowspan="3">RDFNet</td><td>PSNR</td><td>33.40</td><td>32.38</td><td>34.47</td><td>37.70</td><td>32.67</td><td class="second">35.80</td><td>27.67</td><td class="second">33.09</td><td>34.66</td><td>31.54</td><td>33.34</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td class="second">0.950</td><td class="second">0.954</td><td>0.961</td><td>0.976</td><td class="second">0.957</td><td class="second">0.963</td><td>0.939</td><td class="second">0.956</td><td class="second">0.958</td><td class="second">0.949</td><td class="second">0.956</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>9.27</td><td>10.44</td><td>9.54</td><td>8.49</td><td>9.15</td><td>8.84</td><td>11.21</td><td>9.21</td><td>9.15</td><td>9.48</td><td>9.48</td></tr>
+<tr data-metric="psnr"><td rowspan="3">MST</td><td>PSNR</td><td>35.40</td><td>35.87</td><td>36.51</td><td>42.27</td><td>32.77</td><td>34.80</td><td>33.66</td><td>32.67</td><td>35.39</td><td class="second">32.50</td><td>35.18</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.941</td><td>0.944</td><td>0.953</td><td>0.973</td><td>0.947</td><td>0.955</td><td>0.925</td><td>0.948</td><td>0.949</td><td>0.949</td><td>0.948</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>7.03</td><td class="second">8.12</td><td>6.09</td><td>7.42</td><td>5.80</td><td>7.85</td><td class="second">6.27</td><td>10.34</td><td>7.47</td><td>8.36</td><td>7.48</td></tr>
+<tr data-metric="psnr"><td rowspan="3">GAP-CSCoT</td><td>PSNR</td><td class="second">35.68</td><td class="second">36.48</td><td class="second">38.62</td><td class="second">43.97</td><td class="second">33.67</td><td>34.14</td><td class="second">34.78</td><td>32.23</td><td class="second">36.85</td><td>31.86</td><td class="second">35.83</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.942</td><td>0.948</td><td class="second">0.966</td><td class="second">0.981</td><td>0.954</td><td>0.955</td><td class="second">0.941</td><td>0.946</td><td>0.953</td><td>0.929</td><td>0.951</td></tr>
+<tr data-metric="sam"><td>SAM</td><td class="second">7.00</td><td>8.19</td><td class="second">5.13</td><td class="second">6.17</td><td class="second">4.97</td><td class="second">6.56</td><td>6.78</td><td class="second">8.48</td><td class="second">5.76</td><td class="second">6.80</td><td class="second">6.58</td></tr>
+<tr data-metric="psnr"><td rowspan="3">DAUHST_L</td><td>PSNR</td><td class="best">37.25</td><td class="best">39.02</td><td class="best">41.05</td><td class="best">46.15</td><td class="best">35.80</td><td class="best">37.08</td><td class="best">37.57</td><td class="best">35.10</td><td class="best">40.02</td><td class="best">34.59</td><td class="best">38.36</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td class="best">0.958</td><td class="best">0.967</td><td class="best">0.971</td><td class="best">0.983</td><td class="best">0.969</td><td class="best">0.970</td><td class="best">0.963</td><td class="best">0.966</td><td class="best">0.970</td><td class="best">0.956</td><td class="best">0.967</td></tr>
+<tr data-metric="sam"><td>SAM</td><td class="best">5.20</td><td class="best">6.04</td><td class="best">3.45</td><td class="best">5.57</td><td class="best">3.62</td><td class="best">6.09</td><td class="best">4.20</td><td class="best">7.59</td><td class="best">4.37</td><td class="best">6.21</td><td class="best">5.23</td></tr>
+<tr data-metric="psnr"><td rowspan="3">DUT-3stg</td><td>PSNR</td><td>37.82</td><td>39.80</td><td>42.57</td><td>47.73</td><td>36.87</td><td>37.01</td><td>37.45</td><td>35.65</td><td>34.79</td><td>40.92</td><td>39.06</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.965</td><td>0.976</td><td>0.981</td><td>0.993</td><td>0.974</td><td>0.975</td><td>0.965</td><td>0.974</td><td>0.963</td><td>0.978</td><td>0.974</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>4.56</td><td>4.67</td><td>2.56</td><td>2.75</td><td>2.75</td><td>4.20</td><td>4.05</td><td>5.32</td><td>4.67</td><td>3.29</td><td>3.88</td></tr>
+<tr data-metric="psnr"><td rowspan="3">DUT-5stg</td><td>PSNR</td><td>38.34</td><td>40.71</td><td>42.96</td><td>47.95</td><td>37.26</td><td>37.58</td><td>37.73</td><td>35.95</td><td>41.55</td><td>35.46</td><td>39.55</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td>0.966</td><td>0.978</td><td>0.981</td><td>0.994</td><td>0.977</td><td>0.976</td><td>0.969</td><td>0.974</td><td>0.981</td><td>0.976</td><td>0.976</td></tr>
+<tr data-metric="sam"><td>SAM</td><td>4.24</td><td>4.26</td><td>2.41</td><td>2.52</td><td>2.69</td><td>3.90</td><td>3.87</td><td>5.11</td><td>2.88</td><td>3.54</td><td>3.54</td></tr>
+<tr data-metric="psnr"><td rowspan="3">DUT-7stg</td><td>PSNR</td><td class="best">38.74</td><td class="best">41.90</td><td class="best">43.91</td><td class="best">48.15</td><td class="best">38.45</td><td class="best">37.98</td><td class="best">39.43</td><td class="best">36.05</td><td class="best">43.33</td><td class="best">36.28</td><td class="best">40.47</td></tr>
+<tr data-metric="ssim"><td>SSIM</td><td class="best">0.973</td><td class="best">0.986</td><td class="best">0.984</td><td class="best">0.993</td><td class="best">0.982</td><td class="best">0.979</td><td class="best">0.977</td><td class="best">0.979</td><td class="best">0.986</td><td class="best">0.973</td><td class="best">0.981</td></tr>
+<tr data-metric="sam"><td>SAM</td><td class="best">3.51</td><td class="best">3.19</td><td class="best">2.12</td><td class="best">2.43</td><td class="best">2.17</td><td class="best">3.53</td><td class="best">3.41</td><td class="best">4.33</td><td class="best">2.54</td><td class="best">2.98</td><td class="best">3.02</td></tr>
+</tbody></table></div>
+
+  <p class="mini">表 1　10 个仿真测试场景（Scene 1–10）上的 PSNR / SSIM / SAM。粗体 = 10 个对比方法中的最优，下划线 = 次优；DUT 三行属本文方法的变体，不参与排名，只有当该格优于全部对比方法时才加粗。DUT-7stg 平均 40.47 dB / 0.981 / 3.02，10 个场景的三个指标均优于所有对比方法。</p>
+
+  <div class="note">
+    <b>三个读数：</b>① DUT-3stg 已有 39.06 dB，10 个场景均值已超过全部对比方法（最强对手 DAUHST-L 为 38.36）；② DUT-5stg 39.55 dB；③ DUT-7stg 40.47 dB，比 DAUHST-L 高 2.11 dB，SSIM 0.981、SAM 3.02 在三个变体里也是最佳。阶段数从 5 到 7 的增益（+0.92 dB）反而大于 3 到 5（+0.49 dB），作者认为 7 阶段更能匹配数据复杂度。
+  </div>
+
+  <h3>8.3 计算成本</h3>
+  <div class="tblwrap">
+  <table class="t1" style="min-width:760px">
+    <thead><tr><th>方法</th><th>PSNR</th><th>SSIM</th><th>SAM</th><th>Params</th><th>FLOPs</th><th>10 场景推理</th></tr></thead>
+    <tbody>
+      <tr><td>TwIST</td><td>22.44</td><td>0.703</td><td>23.47</td><td>—</td><td>—</td><td>19.23 s</td></tr>
+      <tr><td>GAP-TV</td><td>23.73</td><td>0.683</td><td>22.70</td><td>—</td><td>—</td><td>24.21 s</td></tr>
+      <tr><td>DeSCI</td><td>25.86</td><td>0.785</td><td>21.74</td><td>—</td><td>—</td><td>809.46 s</td></tr>
+      <tr><td>λ-Net</td><td>29.25</td><td>0.886</td><td>19.71</td><td>62.64 M</td><td>117.98 G</td><td>0.65 s</td></tr>
+      <tr><td>TSA-Net</td><td>30.15</td><td>0.893</td><td>9.34</td><td>44.25 M</td><td>110.06 G</td><td>1.36 s</td></tr>
+      <tr><td>DGSMP</td><td>32.63</td><td>0.917</td><td>8.95</td><td>3.76 M</td><td>646.65 G</td><td>1.42 s</td></tr>
+      <tr><td>RDFNet</td><td>33.34</td><td>0.956</td><td>9.48</td><td>1.29 M</td><td>604.88 G</td><td>3.29 s</td></tr>
+      <tr><td>MST-L</td><td>35.18</td><td>0.948</td><td>7.48</td><td>2.03 M</td><td>28.15 G</td><td>0.86 s</td></tr>
+      <tr><td>GAP-CSCoT</td><td>35.83</td><td>0.951</td><td>6.58</td><td>30.67 M</td><td>86.46 G</td><td>3.34 s</td></tr>
+      <tr><td>DAUHST-L</td><td>38.36</td><td>0.967</td><td>5.47</td><td>6.15 M</td><td>79.50 G</td><td>0.77 s</td></tr>
+      <tr><td><b>DUT</b></td><td class="best">40.47</td><td class="best">0.981</td><td class="best">3.02</td><td>3.03 M</td><td>71.52 G</td><td class="best">0.76 s</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="mini">表 2　仿真数据集 10 个测试场景上的计算量、模型规模与性能。DUT 的 FLOPs 与推理时间均为展开方法中最低。</p>
+
+  <div class="warnbox">
+    <b>原文数字对不上：</b>表 2 把 DUT 记为 40.47 dB / 3.03M；表 3 却记 7 阶段 2.81M、9 阶段 3.03M。40.47 dB 对应 7 阶段，若按表 2 的 3.03M 则应为 9 阶段，但 9 阶段 PSNR 只有 40.21。两表至少有一处口径不一致，引用时请注明「7 阶段性能、9 阶段参数」或直接以表 1、表 3 为准。此外，表 2 中 DeSCI / λ-Net 的 PSNR 与表 1 平均值不一致（25.86 vs 25.27、29.25 vs 28.53），DAUHST-L 的 SAM 也不一致（5.47 vs 5.23），表 2 按原表照录。
+  </div>
+
+  <h3>8.4 视觉结果</h3>
+  <figure>
+    <img src="images/fig-4.png" alt="Scene 2 视觉对比">
+    <figcaption>图 4　Scene 2 在四个波段上的视觉对比与光谱曲线。本文方法边缘最锐、最接近真值。对应原文 Fig. 4。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/fig-5.png" alt="Scene 5 视觉对比">
+    <figcaption>图 5　Scene 5 的视觉对比：杯子上的字母“I”在 GAP-CSCoT / MST-L 中明显发虚，本文方法保留最清楚。对应原文 Fig. 5。</figcaption>
+  </figure>
+
+  <figure>
+    <img src="images/fig-8.png" alt="真实数据视觉对比">
+    <figcaption>图 8　真实数据四个场景：水果、乐高小人、花朵、草莓。本文方法在纹理、轮廓与光泽上最接近参考 RGB。对应原文 Fig. 8。</figcaption>
+  </figure>
+
+  <h3>8.5 噪声鲁棒性</h3>
+  <figure>
+    <img src="images/fig-10.png" alt="不同噪声水平下的性能">
+    <figcaption>图 10　向二维测量注入 SNR = 70/60/50/40/30/20 的高斯噪声后的 PSNR / SSIM / SAM 曲线。SNR 降到 30 以下时 DUT 下降最平缓。对应原文 Fig. 10。</figcaption>
+  </figure>
+</section>
+
+<section id="s9">
+  <h2>9 消融：每个模块到底贡献多少</h2>
+
+  <h3>9.1 阶段数</h3>
+  <table>
+    <thead><tr><th>阶段数</th><th>Params</th><th>PSNR</th><th>SSIM</th><th>SAM</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td>3</td><td>2.59 M</td><td>39.06</td><td>0.974</td><td>3.88</td><td>已超过多数对比方法</td></tr>
+      <tr><td>5</td><td>2.70 M</td><td>39.55</td><td>0.976</td><td>3.54</td><td>+0.49 dB</td></tr>
+      <tr><td><b>7</b></td><td><b>2.81 M</b></td><td class="best">40.47</td><td class="best">0.981</td><td class="best">3.02</td><td>最佳；+0.92 dB</td></tr>
+      <tr><td>9</td><td>3.03 M</td><td>40.21</td><td>0.980</td><td>3.26</td><td>过深，开始过拟合</td></tr>
+    </tbody>
+  </table>
+  <p class="mini">表 3　阶段数消融。7 阶段是性能拐点；9 阶段参数更多但指标回落。</p>
+
+  <h3>9.2 逐项拆解</h3>
+  <table>
+    <thead><tr><th>方法</th><th>MSA</th><th>DSA</th><th>GDSI</th><th>NE</th><th>PSM</th><th>Params</th><th>PSNR</th><th>SSIM</th><th>SAM</th></tr></thead>
+    <tbody>
+      <tr><td>A（基线）</td><td>✓</td><td>×</td><td>×</td><td>×</td><td>×</td><td>3.92 M</td><td>38.16</td><td>0.966</td><td>5.33</td></tr>
+      <tr><td>B</td><td>×</td><td>✓</td><td>×</td><td>×</td><td>×</td><td>9.32 M</td><td>39.32</td><td>0.972</td><td>3.69</td></tr>
+      <tr><td>C</td><td>×</td><td>✓</td><td>✓</td><td>×</td><td>×</td><td>9.86 M</td><td>39.85</td><td>0.977</td><td>3.31</td></tr>
+      <tr><td>D</td><td>×</td><td>✓</td><td>✓</td><td>✓</td><td>×</td><td>10.07 M</td><td>40.16</td><td>0.980</td><td>3.18</td></tr>
+      <tr><td>E</td><td>×</td><td>✓</td><td>×</td><td>×</td><td>✓</td><td>2.26 M</td><td>39.21</td><td>0.976</td><td>3.45</td></tr>
+      <tr><td>F</td><td>×</td><td>✓</td><td>×</td><td>✓</td><td>✓</td><td>2.47 M</td><td>39.56</td><td>0.978</td><td>3.34</td></tr>
+      <tr><td>G</td><td>×</td><td>✓</td><td>✓</td><td>×</td><td>✓</td><td>2.82 M</td><td>40.06</td><td>0.980</td><td>3.18</td></tr>
+      <tr><td><b>H（完整）</b></td><td>×</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td class="best">3.03 M</td><td class="best">40.47</td><td class="best">0.981</td><td class="best">3.02</td></tr>
+    </tbody>
+  </table>
+  <p class="mini">表 4　逐项消融。A–D 不共享阶段参数，E–H 共享（PSM）。注意 E 的正确组合是 DSA + PSM（不含 GDSI / NE），G 是 DSA + GDSI + PSM（不含 NE）；原文该行列示较挤，按正文描述与差值反推得到此组合。</p>
+
+  <div class="note">
+    <b>四个增量：</b>DSA +1.16 dB（A→B）；GDSI +0.53 dB（B→C）；NE +0.31 dB（C→D）；PSM 把 10.07M 压到 3.03M，同时再 +0.31 dB（D→H）。这说明 GDSI 不只是「省参数」，它本身也在提升精度。
+  </div>
+
+  <h3>9.3 噪声估计可视化</h3>
+  <p>图 9 已在上文给出：α<sub>k</sub> 的亮区与复杂纹理对齐，暗区与平滑区域对齐，并且随阶段推进逐步调整。作者认为，这使网络能在不同区域自适应去噪，而不是全图一个强度。</p>
+</section>
+
+<section id="s10">
+  <h2>10 定位与站内关系：它在这条谱系里补哪一块</h2>
+  <p>DDUT 与 DTDU 同出北京印刷学院 Yusheng Lian 课题组，但解决的问题不同：<b>DTDU 修的是双相机 DCCHI 的数据项闭式解；DDUT 修的是单相机 CASSI 的先验去噪模块与阶段交互。</b>把两篇放在一起看，正好覆盖「数据项」和「先验项」两端。</p>
+
+  <table>
+    <thead><tr><th>维度</th><th>DDUT（本文，原文缩写 DUT）</th><th>PADUT</th><th>DTDU</th><th>DAUHST</th></tr></thead>
+    <tbody>
+      <tr><td>系统</td><td>单相机 CASSI</td><td>单相机 CASSI</td><td>双相机 DCCHI（CASSI + RGB/PAN）</td><td>单相机 CASSI</td></tr>
+      <tr><td>数据项</td><td>标准 HQS 闭式解 + CA 学习步长</td><td>像素自适应步长 F<sub>σ</sub>（3D 参数）</td><td>数据项解耦：RGB 3×3 求逆 + CASSI 逐元素除法</td><td>退化感知参数控制迭代</td></tr>
+      <tr><td>先验项</td><td>DSA（图像 + 频域双路）+ GDSI</td><td>NST（非局部光谱注意力）+ FFT-SF</td><td>沿用 DAUHST 先验，验证数据项补丁</td><td>半洗牌 Transformer（HST）</td></tr>
+      <tr><td>阶段交互</td><td>GDSI 门控 + 全阶段参数共享</td><td>FFT-SF：只交换振幅/相位</td><td>沿用 DAUHST 的阶段机制</td><td>跨阶段特征交互</td></tr>
+      <tr><td>关键数字</td><td>40.47 dB / 0.981 / 3.02；2.81M（7stg）</td><td>38.89 dB / 0.974（12stg）；5.38M</td><td>46.50 dB（双相机口径）</td><td>38.36 dB / 0.967；6.15M</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>一条很值得记的「批评链」：</b>DDUT 在相关工作里直接点名 PADUT [50]——「只交换前一阶段多尺度特征的振幅与相位再加到当前阶段，仍无法学习频域丰富信息，也无法筛选有益特征，存在特征空间错位风险」。DDUT 的 DSA 与 GDSI 就是对着这句话设计的。读 PADUT 站时，建议把这段对照打开看。
+  </div>
+
+  <h3>10.1 与站内其它篇的读法</h3>
+  <ul>
+    <li><b>先读 PADUT</b>：理解「像素自适应步长 + FFT 阶段融合」这条线，再看 DDUT 如何把频域从「阶段间交换」推进到「阶段内重建」。</li>
+    <li><b>再读 DTDU</b>：理解双相机数据项为什么难求闭式解；DDUT 不碰这块，它假设单相机 ΦΦᵀ 仍近似对角。</li>
+    <li><b>对照 DAUHST</b>：两者都从退化/噪声估计切入，但 DAUHST 用半洗牌 Transformer，DDUT 用双域注意力 + 门控阶段交互；DDUT 的基线正是 DAUHST-L。</li>
+    <li><b>对照 MST</b>：MST 是单阶段端到端强基线，DDUT 的 3 阶段版本已明显超过 MST-L，说明展开框架的物理约束仍然值钱。</li>
+  </ul>
+</section>
+
+<section id="s11">
+  <h2>11 原文核对与复现要点</h2>
+  <h3>11.1 读原文时容易踩的坑</h3>
+  <table>
+    <thead><tr><th>位置</th><th>原文写法</th><th>问题 / 建议</th></tr></thead>
+    <tbody>
+      <tr><td>标题与摘要</td><td>模型缩写 DUT</td><td>文件、目录、本站用 DDUT；引用时写「DUT (a.k.a. DDUT)」避免混淆</td></tr>
+      <tr><td>式 (2)</td><td>s(l<sub>c</sub> − l<sub>n</sub>)</td><td>l<sub>n</sub> 未定义，按上下文应为参考波长索引；实现时直接用通道位移量</td></tr>
+      <tr><td>式 (7)</td><td>+ μ‖z<sup>k</sup> − x‖²</td><td>式 (6) 用 μ/2，式 (7) 用 μ；标准 HQS 应为 μ/2</td></tr>
+      <tr><td>式 (18) 段落</td><td>“The GDIS can be expressed as”</td><td>缩写拼写不一致，应为 GDSI</td></tr>
+      <tr><td>表 1 Scene 8</td><td>DUT-7stg = 36.049</td><td>多一位小数，应为 36.04 或 36.05；不影响平均 40.47</td></tr>
+      <tr><td>表 2 / 表 3</td><td>DUT 40.47 dB / 3.03M；表 3 7stg 2.81M、9stg 3.03M</td><td>性能与参数口径错位，见 8.3 的提示</td></tr>
+      <tr><td>表 2 DAUHST-L</td><td>SAM = 5.47</td><td>表 1 为 5.23；两处不一致，引用时注明来源表号</td></tr>
+      <tr><td>表 1 加粗规则</td><td>变体行也参与加粗（DUT-3stg Scene10 = 40.92 加粗）</td><td>与正文「DUT-7stg 在所有场景均为最优」自相矛盾：Scene10 上 7 阶段只有 36.28。本站改为只对 10 个对比方法排名，主打模型超额更高时才加粗</td></tr>
+      <tr><td>表 1 平均列</td><td>DUT-7stg 平均 PSNR = 40.47</td><td>按表内 10 个两位小数场景值算得 40.42，差 0.05（已到两位数舍入误差的边界），引用以 40.47 为准并注明</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.2 复现清单</h3>
+  <ul>
+    <li><b>数据</b>：CAVE 训练（32 幅 512×512），KAIST 测试（10 场景）；28 波段 450–650 nm；仿真裁 256×256，步长 s = 2。</li>
+    <li><b>真实</b>：CAVE + KAIST 全量重训，裁 660×660，注入 11-bit 散粒噪声；测试用 TSA-Net 的真实数据。</li>
+    <li><b>优化</b>：Adam（0.9, 0.99），300 epoch，4×10⁻⁴，每 50 epoch 减半，L1 损失。</li>
+    <li><b>结构</b>：每编码层/解码层各 1 个 DAB，瓶颈 1 个；DSA 通道对半劈；GDSI 在所有相邻阶段；NE 输入 x<sup>k</sup>、y、Φ。</li>
+    <li><b>阶段</b>：性能用 7 阶段；若要复现表 2 的 3.03M，需要 9 阶段，但 PSNR 会降到 40.21。</li>
+    <li><b>代码</b>：https://github.com/Vzhouhan/DUT</li>
+  </ul>
+
+  <div class="note">
+    <b>一句话带走：</b>DDUT 不是「又一个 Transformer」，而是把展开网络的两端同时补上：<b>D 端保留 CASSI 闭式解</b>，<b>P 端用 DSA 同时吃图像与频域</b>，<b>阶段间用 GDSI 筛选并共享参数</b>，<b>每阶段用 NE 估逐像素噪声</b>。四件事各自可单独复用，这是它比单纯涨点更有价值的地方。
+  </div>
+</section>
+
+<footer>Optics and Lasers in Engineering 186 (2025) 108754 · 本页为中文精读笔记，公式、数字与图注以原文 PDF 为准 · 原文模型缩写 DUT，本站记作 DDUT</footer>
+</div>
+
+<script>
+(function(){
+  var table=document.getElementById('METRIC_TABLE');
+  if(!table) return;
+  var bs=[].slice.call(document.querySelectorAll('[data-metric-btn]'));
+  bs.forEach(function(b){
+    b.addEventListener('click',function(){
+      bs.forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      table.className='t1 dim-'+b.getAttribute('data-metric-btn');
+    });
+  });
+})();
+</script>
+</body>
+</html>
+
+
